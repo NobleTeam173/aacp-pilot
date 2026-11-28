@@ -200,6 +200,7 @@
   <div class="cohort-bar">
     <span class="cohort-label">Inaugural Cohorts</span>
     <div class="cohort-item"><span class="cohort-dot">●</span> December 14, 2026</div>
+    <div class="cohort-item"><span class="cohort-dot">●</span> January 11, 2027</div>
     <div class="cohort-item" style="margin-left:auto;color:var(--muted);"><span style="font-weight:700;color:var(--text);">1 Week</span></div>
   </div>
 
@@ -275,6 +276,7 @@
         <label for="cohort">Preferred Cohort Start Date</label>
         <select id="cohort" name="preferredCohort" required>
           <option value="dec_14_2026">December 14, 2026</option>
+          <option value="jan_11_2027">January 11, 2027</option>
           <option value="either">Either date works for me</option>
         </select>
       </div>
@@ -357,7 +359,7 @@
   // Pre-select cohort from URL param ?cohort=nov_23_2026 etc.
   var params = new URLSearchParams(window.location.search);
   var cohortParam = params.get('cohort');
-  var validCohorts = ['dec_14_2026', 'either'];
+  var validCohorts = ['dec_14_2026', 'jan_11_2027', 'either'];
   if (cohortParam && validCohorts.includes(cohortParam)) {
     var sel = form.querySelector('[name="preferredCohort"]');
     if (sel) sel.value = cohortParam;
