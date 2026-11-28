@@ -3063,20 +3063,20 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 
   <p class="stripe-note">Payments secured by Stripe &middot; Cancel anytime &middot; Alberta GST applied at checkout</p>
 
-  <div style="margin-top:28px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)" id="oscaBox">
-    <p style="font-size:13px;font-weight:600;margin-bottom:4px">OSCA 2026 Early Access</p>
-    <p style="font-size:12px;color:var(--fg3);line-height:1.6;margin-bottom:14px">OSCA 2026 participants receive a complimentary 30-day Premium trial. Enter the code from your workshop facilitator to activate — no credit card required.</p>
-    <div id="oscaForm" style="display:flex;flex-direction:column;gap:10px">
-      <input id="oscaEmail" type="email" placeholder="Your email address" autocomplete="email"
+  <div style="margin-top:28px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)" id="pilotBox">
+    <p style="font-size:13px;font-weight:600;margin-bottom:4px">Have an access code?</p>
+    <p style="font-size:12px;color:var(--fg3);line-height:1.6;margin-bottom:14px">If your school or program gave you an access code, enter it here to activate complimentary Premium access — no credit card required.</p>
+    <div id="pilotForm" style="display:flex;flex-direction:column;gap:10px">
+      <input id="pilotEmail" type="email" placeholder="Your email address" autocomplete="email"
         style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg);font-size:13px;outline:none">
       <div style="display:flex;gap:8px">
-        <input id="oscaCode" type="text" placeholder="Access code (e.g. OSCA-2026-XXXX)" autocomplete="off" spellcheck="false"
+        <input id="pilotCode" type="text" placeholder="Access code" autocomplete="off" spellcheck="false"
           style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg);font-size:13px;text-transform:uppercase;letter-spacing:.04em;outline:none">
         <button onclick="redeemPilotCode()" style="padding:9px 16px;background:var(--gold);color:#000;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Activate</button>
       </div>
-      <p id="oscaError" style="display:none;font-size:12px;color:#e55;margin:0"></p>
+      <p id="pilotError" style="display:none;font-size:12px;color:#e55;margin:0"></p>
     </div>
-    <div id="oscaSuccess" style="display:none;padding:12px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:var(--radius-sm)">
+    <div id="pilotSuccess" style="display:none;padding:12px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:var(--radius-sm)">
       <p style="font-size:13px;font-weight:600;color:var(--gold);margin:0 0 4px">Pilot access activated!</p>
       <p style="font-size:12px;color:var(--fg2);margin:0">Your Premium access is now active. Explore the full Career Navigator above.</p>
     </div>
@@ -5791,15 +5791,15 @@ async function generateAdvisorCode() {
 }
 
 async function redeemPilotCode() {
-  const email = document.getElementById('oscaEmail').value.trim();
-  const code  = document.getElementById('oscaCode').value.trim().toUpperCase();
-  const errEl = document.getElementById('oscaError');
+  const email = document.getElementById('pilotEmail').value.trim();
+  const code  = document.getElementById('pilotCode').value.trim().toUpperCase();
+  const errEl = document.getElementById('pilotError');
   errEl.style.display = 'none';
 
   if (!email) { errEl.textContent = 'Please enter your email address.'; errEl.style.display = ''; return; }
   if (!code)  { errEl.textContent = 'Please enter your access code.';  errEl.style.display = ''; return; }
 
-  const btn = document.querySelector('#oscaForm button');
+  const btn = document.querySelector('#pilotForm button');
   btn.disabled = true; btn.textContent = 'Activating…';
 
   try {
@@ -5818,8 +5818,8 @@ async function redeemPilotCode() {
     // Store token and activate premium UI
     localStorage.setItem('navigatorToken', data.token);
     navigatorPlan = data.plan || 'premium_student';
-    document.getElementById('oscaForm').style.display = 'none';
-    document.getElementById('oscaSuccess').style.display = '';
+    document.getElementById('pilotForm').style.display = 'none';
+    document.getElementById('pilotSuccess').style.display = '';
     // Update chat banner
     const banner = document.getElementById('chatUpgradeBanner');
     if (banner) {

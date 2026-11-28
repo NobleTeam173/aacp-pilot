@@ -1963,7 +1963,7 @@ async function runMigrations(db) {
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_red_code ON navigator_invite_redemptions(code_id)`).run().catch(() => {});
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_red_user ON navigator_invite_redemptions(redeemed_by)`).run().catch(() => {});
 
-  // navigator_pilot_codes — admin-generated complimentary access codes (OSCA / pilot cohort).
+  // navigator_pilot_codes — admin-generated complimentary access codes (pilot cohorts).
   // Grants free premium access without Stripe, creates/links a navigator user on redemption.
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS navigator_pilot_codes (
@@ -16390,7 +16390,7 @@ async function handleAdminNavigatorDashboard(request, user, env) {
 async function handleAdminNavigatorPilotCodesCreate(request, user, env) {
   const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
   const body = await request.json().catch(() => ({}));
-  const label         = String(body.label ?? 'OSCA-2026').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  const label         = String(body.label ?? 'PILOT-2026').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
   const count         = Math.min(Math.max(Number(body.count) || 1, 1), 50);
   const maxRedemptions = body.max_redemptions != null ? Number(body.max_redemptions) : null;
   const expiresAt     = body.expires_at || null;

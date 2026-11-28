@@ -91,7 +91,7 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 
     <div id="genForm" style="display:none;padding:16px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:16px">
       <div class="form-row">
-        <div><label>Label prefix (e.g. OSCA-2026)</label><input id="gLabel" placeholder="OSCA-2026" style="text-transform:uppercase"></div>
+        <div><label>Label prefix (e.g. PILOT-2026)</label><input id="gLabel" placeholder="PILOT-2026" style="text-transform:uppercase"></div>
         <div><label>Plan</label>
           <select id="gPlan">
             <option value="premium_student">Premium Student ($9.99/mo)</option>
@@ -120,7 +120,8 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 </div>
 
 <script>
-const API = 'https://api.aviationaerospacecompetency.com';
+// Career Navigator runs on AWS Canada: CloudFront routes /auth/* and /admin/* on this domain to the ca-central-1 servers.
+const API = /(^|\.)aviationaerospacecompetency\.com$/.test(location.hostname) ? location.origin : 'https://careers.aviationaerospacecompetency.com';
 let adminToken = null;
 
 async function doLogin() {
@@ -225,7 +226,7 @@ function renderCodes(codes) {
 }
 
 async function generateCodes() {
-  const label   = document.getElementById('gLabel').value.trim().toUpperCase() || 'OSCA-2026';
+  const label   = document.getElementById('gLabel').value.trim().toUpperCase() || 'PILOT-2026';
   const plan    = document.getElementById('gPlan').value;
   const count   = Number(document.getElementById('gCount').value) || 1;
   const maxR    = document.getElementById('gMax').value ? Number(document.getElementById('gMax').value) : null;
