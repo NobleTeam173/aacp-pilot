@@ -2920,9 +2920,25 @@ const CONTACT_EMAIL = 'info@aviationaerospacecompetency.com';
 const NAVIGATOR_URL = 'https://careers.aviationaerospacecompetency.com/career-navigator.html';
 
 // Core send — throws on failure so callers can log the actual Resend error.
-async function sendEmail(env, { event, to, subject, text, html }) {
+async function sendEmail(env, { event, to, subject, text, html, canada = false }) {
   const toMasked = to.replace(/(?<=.{2}).(?=.*@)/g, '*');
   console.log(`[email] EVENT=${event} TO=${toMasked} SUBJECT="${subject}"`);
+
+  // Career Navigator email stays in Canada: on AWS it goes through Amazon SES in
+  // ca-central-1 (env.SEND_EMAIL_CANADA, provided by src/env-builder.js). Until SES is
+  // fully set up (domain DKIM + production access) a rejected send falls back to Resend,
+  // unless EMAIL_CANADA_ONLY is 'true'.
+  if (env.SEND_EMAIL_CANADA && (canada || String(event).startsWith('navigator_'))) {
+    try {
+      const sesId = await env.SEND_EMAIL_CANADA({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject, text, html });
+      console.log(`[email] DELIVERED event=${event} to=${toMasked} via=ses-ca-central-1 ses_id=${sesId}`);
+      return sesId;
+    } catch (e) {
+      console.error(`[email] SES_CA_ERROR event=${event} to=${toMasked} error=${e?.name || ''}: ${e?.message || e}`);
+      if (env.EMAIL_CANADA_ONLY === 'true') throw e;
+      console.warn(`[email] FALLBACK event=${event} to=${toMasked} via=resend`);
+    }
+  }
 
   if (!env.RESEND_API_KEY) {
     console.error(`[email] FAILED event=${event} reason=RESEND_API_KEY_NOT_SET to=${toMasked}`);
@@ -4070,7 +4086,7 @@ async function emailPasswordReset(env, { name, email, token, resetUrl: customUrl
       eP('This link expires in <strong>1 hour</strong>.') +
       eNote(`If you did not request a reset, please ignore this email — your password remains unchanged.<br>If the button does not work, copy this link: <a href="${resetUrl}" style="color:#80011f">${resetUrl}</a>`),
   });
-  return sendEmail(env, { event: 'password_reset', to: email, subject: `${product} — Reset your password`, text: `${greeting}\n\nReset your ${product} password here: ${resetUrl}\n\nThis link expires in 1 hour.\n\nIf you did not request this, ignore this email.`, html });
+  return sendEmail(env, { event: 'password_reset', canada: /Career Navigator/.test(product), to: email, subject: `${product} — Reset your password`, text: `${greeting}\n\nReset your ${product} password here: ${resetUrl}\n\nThis link expires in 1 hour.\n\nIf you did not request this, ignore this email.`, html });
 }
 
 // ── Navigator: email verification link ────────────────────────────────────────
