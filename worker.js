@@ -1988,6 +1988,27 @@ async function runMigrations(db) {
   await db.prepare(`ALTER TABLE navigator_pilot_codes ADD COLUMN access_days INTEGER`).run().catch(() => {});
   // The OSCA 2026 free trial is a one-month trial (owner decision, 2026-11-28).
   await db.prepare(`UPDATE navigator_pilot_codes SET access_days = 30 WHERE code = 'OSCA2026-TRY30' AND access_days IS NULL`).run().catch(() => {});
+  // Students who redeemed the OSCA trial before access_days existed were given access to
+  // Aug 31 (school year end). Owner decision 2026-11-28: cut them to 30 days from their
+  // own redemption. Only touches unpaid pilot subscriptions still on the Aug 31 end date.
+  try {
+    const redeemed = await db.prepare(
+      `SELECT user_id, MIN(timestamp) AS redeemed_at FROM audit_log
+        WHERE action = 'navigator_pilot_redeem' AND details LIKE ? GROUP BY user_id`
+    ).bind('%"code":"OSCA2026-TRY30"%').all();
+    for (const r of redeemed.results ?? []) {
+      if (!r.user_id || !r.redeemed_at) continue;
+      const sub = await db.prepare(
+        `SELECT trial_ends_at, stripe_subscription_id FROM navigator_subscriptions WHERE user_id = ?`
+      ).bind(r.user_id).first();
+      if (!sub || sub.stripe_subscription_id || !String(sub.trial_ends_at || '').startsWith('2027-08-31')) continue;
+      const ends = new Date(new Date(r.redeemed_at).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      await db.prepare(
+        `UPDATE navigator_subscriptions SET trial_ends_at = ?, updated_at = ? WHERE user_id = ? AND trial_ends_at = ?`
+      ).bind(ends, new Date().toISOString(), r.user_id, sub.trial_ends_at).run();
+      console.log(`[osca-trial] ${r.user_id}: trial_ends_at ${sub.trial_ends_at} -> ${ends}`);
+    }
+  } catch (e) { console.error('[osca-trial] adjust failed:', e?.message || e); }
 
   // navigator_profiles — navigator-role and pathway data for self-registered users.
   await db.prepare(`
