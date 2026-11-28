@@ -253,6 +253,33 @@ header::before {
 .audience-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .audience-card p { font-size: 13px; color: var(--fg3); line-height: 1.5; }
 
+/* ── Product screenshots ── */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+.shot {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+.shot-frame {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.shot-frame span { width: 9px; height: 9px; border-radius: 50%; background: var(--border2); }
+.shot img { display: block; width: 100%; height: auto; background: #f4f1f6; }
+.shot figcaption { padding: 16px 20px 18px; }
+.shot figcaption strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.shot figcaption span { font-size: 13px; color: var(--fg2); line-height: 1.55; }
+
 /* ── Feature rows ── */
 .feature-row {
   display: grid;
@@ -518,6 +545,27 @@ footer nav a:hover { color: var(--fg); }
   <div class="trust-item"><strong>Privacy</strong><span>PIPEDA-Aligned Reporting</span></div>
   <div class="trust-item"><strong>CA</strong><span>Canadian Aviation Focus</span></div>
 </div>
+
+<!-- Product screenshots -->
+<section class="section section-alt" aria-labelledby="shotsTitle">
+  <div class="section-inner">
+    <div class="section-label">Inside the Platform</div>
+    <h2 class="section-title" id="shotsTitle">What Your Students Will See</h2>
+    <p class="section-lead">Students explore verified aviation and aerospace pathways, then compare careers side by side using Canadian labour market data.</p>
+    <div class="shots">
+      <figure class="shot">
+        <div class="shot-frame" aria-hidden="true"><span></span><span></span><span></span></div>
+        <img src="/images/navigator/preview-explore-careers.webp" width="934" height="568" loading="lazy" decoding="async" alt="Career Navigator Explore Careers screen with sectors including flight operations, maintenance and engineering, air traffic and navigation, airport and ground operations, and aerospace and technology">
+        <figcaption><strong>Explore 15 Verified Pathways</strong><span>Browse careers across every aviation and aerospace sector, from the flight deck to the hangar floor.</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot-frame" aria-hidden="true"><span></span><span></span><span></span></div>
+        <img src="/images/navigator/preview-compare-careers.webp" width="1060" height="654" loading="lazy" decoding="async" alt="Career Navigator Compare Careers chart showing estimated earnings over five years for Commercial Pilot and Air Traffic Controller">
+        <figcaption><strong>Compare Careers Side by Side</strong><span>Estimated earnings, time to paid work and training costs, all in one view.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <!-- Who it's for -->
 <section class="section">

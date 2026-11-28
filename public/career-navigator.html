@@ -2115,7 +2115,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
   <div class="hero">
     <div class="hero-label">AACP™ Career Navigator</div>
     <h1>Find Your Path in Canadian Aviation</h1>
-    <p>Explore 14 verified aviation and aerospace career pathways — from Transport Canada licensed roles to emerging UAV and aerospace engineering careers.</p>
+    <p>Explore 15 verified aviation and aerospace career pathways — from Transport Canada licensed roles to emerging UAV and aerospace engineering careers.</p>
     <div class="hero-cta-row">
       <button class="btn-primary" onclick="scrollToSectors()">Browse Pathways</button>
       <button class="btn-secondary" onclick="showTab('discovery')">Take the Assessment</button>
@@ -7229,6 +7229,8 @@ function renderCompare() {
   else if (cmpView === 'entry') renderEntryView();
   else if (cmpView === 'earnings') renderEarningsView();
   else if (cmpView === 'demand') { if (!isFreeUser) renderDemandView(); }
+  // Keep the "Careers shown" checkboxes in step with what's actually charted.
+  buildCmpToggles();
 }
 
 function renderPathwayView() {
