@@ -459,7 +459,7 @@
     .p-step-num{width:38px;height:38px;color:var(--crimson-text);background:var(--crimson-glow);border:1px solid var(--crimson-line);border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;font-family:Fraunces,serif;font-size:12px;font-weight:900;display:flex}
     .p-step h4{margin-bottom:4px;font-size:.9rem;font-weight:700}
     .p-step p{color:var(--muted);font-size:.82rem;line-height:1.72}
-    @media(width<=900px){.process-layout{grid-template-columns:1fr;gap:44px}}
+    @media(width<=900px){.process-layout{grid-template-columns:1fr;gap:44px}.who-outcomes-grid{grid-template-columns:1fr!important;gap:48px!important}}
 
     /* ── COHORT DATES ── */
     .dates-section{padding:108px 6vw;background:var(--bg)}
@@ -1187,46 +1187,98 @@
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
+<!-- WHO THIS IS FOR + OUTCOMES -->
 <section class="process-section">
   <div class="process-inner">
-    <div class="process-layout">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;max-width:1200px;margin:0 auto" class="who-outcomes-grid">
+
+      <!-- WHO THIS IS FOR -->
       <div class="fade-in">
-        <span class="section-eyebrow">How to Join</span>
-        <h2 class="section-title" style="text-align:left">Your Path into the RPAS Workforce Hub</h2>
+        <span class="section-eyebrow">Who This Is For</span>
+        <h2 class="section-title" style="text-align:left">No Prior Experience Required.</h2>
         <div class="intro-divider" style="margin:16px 0"></div>
-        <p class="section-sub">Cohort spaces are limited. Acceptance is based on AACP™ review of your expression of interest — typically within 5 business days.</p>
+        <p class="section-sub" style="margin-bottom:28px">The RPAS Workforce Hub is designed for people who are curious about drone technology and want to understand where it's going — not just pilots.</p>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:18px;line-height:1;margin-top:1px">🎓</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Recent Graduates &amp; Students</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Exploring career paths in aviation, aerospace, technology or business</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:18px;line-height:1;margin-top:1px">🔄</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Career Changers</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Professionals from any background looking to understand RPAS and its industry applications</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:18px;line-height:1;margin-top:1px">🚁</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Drone Enthusiasts &amp; Hobbyists</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Ready to understand the commercial and regulatory landscape beyond recreational flying</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:18px;line-height:1;margin-top:1px">🏗️</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Industry Professionals</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Working in construction, agriculture, inspection, logistics or public safety and exploring RPAS integration</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="process-steps fade-in" style="transition-delay:.08s">
-        <div class="p-step">
-          <div class="p-step-num">01</div>
-          <div>
-            <h4>Submit your expression of interest</h4>
-            <p>Tell us about your background, experience and interest in the RPAS Workforce Hub. There are no formal prerequisites.</p>
+
+      <!-- WHAT YOU'LL COME AWAY WITH -->
+      <div class="fade-in" style="transition-delay:.08s">
+        <span class="section-eyebrow">Program Outcomes</span>
+        <h2 class="section-title" style="text-align:left">What You'll Come Away With.</h2>
+        <div class="intro-divider" style="margin:16px 0"></div>
+        <p class="section-sub" style="margin-bottom:28px">Five days of applied learning designed to give you clarity on where you fit in Canada's growing RPAS sector.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="color:var(--crimson-text);font-size:14px;margin-top:2px;flex-shrink:0">▸</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Your ACIA™ Competency Profile</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Understand your existing strengths and how they map to RPAS career pathways</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="color:var(--crimson-text);font-size:14px;margin-top:2px;flex-shrink:0">▸</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Applied Technical Knowledge</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Aircraft systems, flight principles and Canadian RPAS regulations explained in practical terms</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="color:var(--crimson-text);font-size:14px;margin-top:2px;flex-shrink:0">▸</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Real Industry Exposure</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Commercial drone applications, employer insights and team research across live industry problems</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="color:var(--crimson-text);font-size:14px;margin-top:2px;flex-shrink:0">▸</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Career Direction &amp; Next Steps</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Clarity on roles, specializations and development paths available to you in the RPAS sector</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="color:var(--crimson-text);font-size:14px;margin-top:2px;flex-shrink:0">▸</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Industry Network</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">Connections with instructors, peers and employer partners operating in Canada's RPAS ecosystem</div>
+            </div>
           </div>
         </div>
-        <div class="p-step">
-          <div class="p-step-num">02</div>
-          <div>
-            <h4>AACP™ reviews your application</h4>
-            <p>We review your background and interest and respond within 5 business days. We look for genuine curiosity about RPAS career opportunities — no prior experience required.</p>
-          </div>
-        </div>
-        <div class="p-step">
-          <div class="p-step-num">03</div>
-          <div>
-            <h4>Confirm your place and fee</h4>
-            <p>Individuals whose expressions of interest are accepted will receive next-step instructions, including payment arrangements. Your place is confirmed once the $795 CAD program fee has been received.</p>
-          </div>
-        </div>
-        <div class="p-step">
-          <div class="p-step-num">04</div>
-          <div>
-            <h4>Complete the RPAS Workforce Hub</h4>
-            <p>Drone technology, technical knowledge, industry applications and emerging career opportunities — delivered over five structured days.</p>
-          </div>
+        <div style="margin-top:32px;padding:20px;background:rgba(128,1,31,.08);border:1px solid var(--crimson-line);border-radius:10px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--crimson-text);margin-bottom:8px">Spaces Are Limited</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:0">Cohort acceptance is based on AACP™ review of your expression of interest. No prior RPAS experience is required — we look for genuine curiosity and industry interest.</p>
         </div>
       </div>
+
     </div>
   </div>
 </section>
