@@ -1983,6 +1983,11 @@ async function runMigrations(db) {
   await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_nav_pilot_code   ON navigator_pilot_codes(code)`).run().catch(() => {});
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_pilot_label  ON navigator_pilot_codes(label)`).run().catch(() => {});
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_pilot_status ON navigator_pilot_codes(status)`).run().catch(() => {});
+  // access_days — optional fixed access length for a code (e.g. a 30-day free trial).
+  // NULL keeps the default: premium_student → end of school year, other plans → 30 days.
+  await db.prepare(`ALTER TABLE navigator_pilot_codes ADD COLUMN access_days INTEGER`).run().catch(() => {});
+  // The OSCA 2026 free trial is a one-month trial (owner decision, 2026-11-28).
+  await db.prepare(`UPDATE navigator_pilot_codes SET access_days = 30 WHERE code = 'OSCA2026-TRY30' AND access_days IS NULL`).run().catch(() => {});
 
   // navigator_profiles — navigator-role and pathway data for self-registered users.
   await db.prepare(`
@@ -16311,7 +16316,7 @@ async function handleNavigatorPilotRedeem(request, env) {
 
   // Validate pilot code
   const pc = await env.DB.prepare(
-    `SELECT id, plan, max_redemptions, redemptions_used, expires_at, status FROM navigator_pilot_codes WHERE code = ?`
+    `SELECT id, plan, max_redemptions, redemptions_used, expires_at, status, access_days FROM navigator_pilot_codes WHERE code = ?`
   ).bind(code).first();
 
   if (!pc || pc.status !== 'active') return err('Invalid or inactive pilot code');
@@ -16333,10 +16338,14 @@ async function handleNavigatorPilotRedeem(request, env) {
 
   // Upsert navigator subscription (pilot tier — no Stripe IDs)
   const plan = pc.plan || 'premium_student';
-  // premium_student pilot codes expire Aug 31 (school year end); others get 30 days
-  const pilotExpiry = plan === 'premium_student'
-    ? schoolYearExpiry()
-    : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  // A code's access_days wins (e.g. the 30-day OSCA trial); otherwise premium_student
+  // pilot codes expire Aug 31 (school year end) and others get 30 days.
+  const accessDays = Number(pc.access_days) > 0 ? Number(pc.access_days) : null;
+  const pilotExpiry = accessDays
+    ? new Date(Date.now() + accessDays * 24 * 60 * 60 * 1000).toISOString()
+    : plan === 'premium_student'
+      ? schoolYearExpiry()
+      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   await env.DB.prepare(`
     INSERT INTO navigator_subscriptions
       (id, user_id, plan, status, invites_remaining, trial_ends_at, created_at, updated_at)
