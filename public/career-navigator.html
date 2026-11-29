@@ -4365,10 +4365,7 @@ function navIncomingShareRows(inc) {
 function navIsEducator() { return navigatorRole === 'teacher' || navigatorRole === 'advisor'; }
 function navRenderEducatorStudents(d) {
   var inc = (d && d.sharedWithMe) || [];
-  var email = '';
-  try { var t = navShareToken(); email = t ? (JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '') : ''; } catch (e) {}
-  var empty = '<p class="share-meta">No students have shared a plan with you yet. Students can invite you from <strong>Account &amp; Plans → Share my plan</strong>' +
-    (email ? ' using your email, <strong>' + escHtml(email) + '</strong>' : '') + '. Invitations appear here for you to accept.</p>';
+  var empty = '<p class="share-meta">No students have shared a plan with you yet. Students can invite you from <strong>Account &amp; Plans → Share my plan</strong>. Invitations appear here for you to accept.</p>';
   document.querySelectorAll('[data-edu-list]').forEach(function (el) { el.innerHTML = inc.length ? navIncomingShareRows(inc) : empty; });
 }
 async function navLoadEducatorStudents() {
