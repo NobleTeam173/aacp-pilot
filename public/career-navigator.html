@@ -1211,7 +1211,6 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 .acia-actions button{background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--fg);font:inherit;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer}
 .acia-actions button:hover:not(:disabled){border-color:var(--crimson)}
 .acia-actions button:disabled{color:#1f8a73;cursor:default}
-.chat-privacy{font-size:11px;color:var(--fg3);margin:6px 14px 0;line-height:1.4}
 .fy-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
 .fy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .fy-clear{background:none;border:none;color:var(--fg3);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
@@ -2672,7 +2671,6 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         What would you like to explore?
       </div>
     </div>
-    <p class="chat-privacy">ACIA™ remembers which careers and topics you ask about — never your messages — to recommend pathways for you. Only you can see this, and you can clear it from your dashboard.</p>
     <div class="chat-input-row">
       <textarea class="chat-input" id="chatInput" placeholder="Ask about a career, licence, or training program…" rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
       <button class="chat-send" onclick="sendChat()" aria-label="Send">&#8250;</button>
