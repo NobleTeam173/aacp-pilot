@@ -15639,6 +15639,8 @@ async function handleNavigatorSharingAction(request, user, env, shareId, action)
   if (s.status !== 'pending' && s.status !== 'active') return json({ id: shareId, status: s.status });
   await env.DB.prepare(`UPDATE navigator_plan_shares SET status = 'revoked', revoked_at = ?, revoked_by = ? WHERE id = ?`).bind(now, isStudent ? 'student' : 'viewer', shareId).run();
   await audit(env.DB, 'navigator_share_revoke', user.sub, 'navigator_plan_share', { id: shareId, by: isStudent ? 'student' : 'viewer' });
+  await ensureReviewTable(env.DB).catch(() => {});
+  await env.DB.prepare(`UPDATE navigator_pathway_reviews SET status = 'closed', closed_at = ?, updated_at = ? WHERE share_id = ? AND status = 'requested'`).bind(now, now, shareId).run().catch(() => {});
   return json({ id: shareId, status: 'revoked' });
 }
 
@@ -15666,10 +15668,200 @@ async function handleNavigatorSharingView(request, user, env, shareId) {
     roadmap: pathway.roadmap && typeof pathway.roadmap === 'object' ? pathway.roadmap : null,
     nextSteps: Array.isArray(pathway.nextSteps) ? pathway.nextSteps.slice(0, 50) : [],
   } : null;
+  await ensureReviewTable(env.DB);
+  const reviews = await env.DB.prepare(
+    `SELECT id, status, request_note, feedback, suggested_steps, requested_at, completed_at, closed_at
+       FROM navigator_pathway_reviews WHERE share_id = ? ORDER BY requested_at DESC LIMIT 50`
+  ).bind(s.id).all();
   return json({
+    reviews: (reviews.results ?? []).map(r => ({
+      id: r.id, status: r.status, note: r.request_note || '', feedback: r.feedback || '', steps: reviewSteps(r.suggested_steps),
+      requestedAt: r.requested_at, completedAt: r.completed_at, closedAt: r.closed_at,
+    })),
     id: s.id, relationship: s.relationship, studentCode: student,
     pathway: p, pathwayUpdatedAt: profile?.updated_at ?? null,
     coursePlan, coursePlanUpdatedAt: course?.updated_at ?? null,
+  });
+}
+
+// ── Pathway reviews (Career Navigator) ───────────────────────────────────────
+// A student asks a teacher or guidance counsellor they already share their plan with
+// for a review; the educator answers with written feedback and suggested next steps.
+// Educators see reviews only while the share is active; the student keeps every
+// review they received, even after they stop sharing (owner decision, 2026-11-28).
+const REVIEW_RELATIONSHIPS = ['teacher', 'counsellor'];
+const REVIEW_NOTE_MAX = 500, REVIEW_FEEDBACK_MAX = 4000, REVIEW_STEP_MAX = 200, REVIEW_STEPS_MAX = 10;
+let reviewTableReady = false;
+async function ensureReviewTable(db) {
+  if (reviewTableReady) return;
+  await ensureShareTable(db);
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS navigator_pathway_reviews (
+      id               TEXT PRIMARY KEY,
+      share_id         TEXT NOT NULL REFERENCES navigator_plan_shares(id),
+      student_user_id  TEXT NOT NULL REFERENCES users(id),
+      educator_user_id TEXT NOT NULL REFERENCES users(id),
+      status           TEXT NOT NULL DEFAULT 'requested',
+      request_note     TEXT,
+      feedback         TEXT,
+      suggested_steps  TEXT,
+      requested_at     TEXT NOT NULL,
+      completed_at     TEXT,
+      closed_at        TEXT,
+      updated_at       TEXT NOT NULL
+    )
+  `).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_reviews_student ON navigator_pathway_reviews(student_user_id)`).run().catch(() => {});
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_reviews_educator ON navigator_pathway_reviews(educator_user_id, status)`).run().catch(() => {});
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_reviews_share ON navigator_pathway_reviews(share_id)`).run().catch(() => {});
+  reviewTableReady = true;
+}
+function reviewSteps(raw) {
+  try { const a = JSON.parse(raw || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch { return []; }
+}
+function isErasedEmail(e) { return !e || /@deleted\.invalid$/i.test(e); }
+
+// POST /navigator/reviews — body { shareId, note? } — the student asks for a review
+async function handleNavigatorReviewCreate(request, user, env, ctx) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  const body = await request.json().catch(() => null);
+  const shareId = String(body?.shareId ?? '');
+  const note = String(body?.note ?? '').trim();
+  if (note.length > REVIEW_NOTE_MAX) return err(`Keep your message under ${REVIEW_NOTE_MAX} characters.`);
+  const consentErr = await requireNavigatorConsent(env, user.sub, 'sharing'); if (consentErr) return consentErr;
+  await ensureReviewTable(env.DB);
+  const s = await env.DB.prepare(
+    `SELECT s.id, s.viewer_user_id, s.relationship, u.email AS viewer_email FROM navigator_plan_shares s JOIN users u ON u.id = s.viewer_user_id
+      WHERE s.id = ? AND s.student_user_id = ? AND s.status = 'active'`
+  ).bind(shareId, user.sub).first();
+  if (!s) return err('Share your plan with this person, and wait for them to accept, before asking for a review.', 404);
+  if (!REVIEW_RELATIONSHIPS.includes(s.relationship)) return err('Reviews can be requested from a teacher or guidance counsellor.');
+  const open = await env.DB.prepare(`SELECT id FROM navigator_pathway_reviews WHERE share_id = ? AND status = 'requested'`).bind(shareId).first();
+  if (open) return err('You already asked this person for a review. You can cancel it and ask again.', 409);
+  const rlKey = `nav_review:${user.sub}`;
+  if (await countAllAttempts(env.DB, rlKey, 24 * 60 * 60 * 1000) >= 10) return err('Too many review requests today. Please try again tomorrow.', 429);
+  await recordAttempt(env.DB, rlKey, true);
+
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO navigator_pathway_reviews (id, share_id, student_user_id, educator_user_id, status, request_note, requested_at, updated_at)
+     VALUES (?, ?, ?, ?, 'requested', ?, ?, ?)`
+  ).bind(id, shareId, user.sub, s.viewer_user_id, note || null, now, now).run();
+  await audit(env.DB, 'navigator_review_request', user.sub, 'navigator_pathway_review', { id, share_id: shareId });
+  const studentCode = await studentCodeFor(env.DB, user.sub);
+  if (ctx) fireEmail(ctx, emailNavigatorReviewRequest(env, { educatorEmail: s.viewer_email, studentCode, relationship: s.relationship }), 'navigator_review_request');
+  return json({ id, status: 'requested', shareId, requestedAt: now }, 201);
+}
+
+// GET /navigator/reviews — { mine: reviews this student asked for, toReview: open requests for this educator }
+async function handleNavigatorReviewList(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureReviewTable(env.DB);
+  await ensureStudentCodeTable(env.DB);
+  const [mine, todo] = await Promise.all([
+    env.DB.prepare(`
+      SELECT r.id, r.share_id, r.status, r.request_note, r.feedback, r.suggested_steps, r.requested_at, r.completed_at, r.closed_at,
+             s.relationship, s.status AS share_status, u.email AS educator_email
+        FROM navigator_pathway_reviews r
+        JOIN navigator_plan_shares s ON s.id = r.share_id
+        JOIN users u ON u.id = r.educator_user_id
+       WHERE r.student_user_id = ? ORDER BY r.requested_at DESC LIMIT 50
+    `).bind(user.sub).all(),
+    env.DB.prepare(`
+      SELECT r.id, r.share_id, r.request_note, r.requested_at, s.relationship, c.code AS student_code
+        FROM navigator_pathway_reviews r
+        JOIN navigator_plan_shares s ON s.id = r.share_id
+        LEFT JOIN navigator_student_codes c ON c.user_id = r.student_user_id
+       WHERE r.educator_user_id = ? AND r.status = 'requested' AND s.status = 'active'
+       ORDER BY r.requested_at ASC LIMIT 100
+    `).bind(user.sub).all(),
+  ]);
+  return json({
+    mine: (mine.results ?? []).map(r => ({
+      id: r.id, shareId: r.share_id, status: r.status, note: r.request_note || '', feedback: r.feedback || '',
+      steps: reviewSteps(r.suggested_steps), requestedAt: r.requested_at, completedAt: r.completed_at, closedAt: r.closed_at,
+      relationship: r.relationship, shareActive: r.share_status === 'active',
+      educatorEmail: isErasedEmail(r.educator_email) ? null : r.educator_email,
+    })),
+    toReview: (todo.results ?? []).map(r => ({
+      id: r.id, shareId: r.share_id, note: r.request_note || '', requestedAt: r.requested_at,
+      relationship: r.relationship, studentCode: r.student_code || 'AACP student',
+    })),
+  });
+}
+
+// POST /navigator/reviews/:id/complete — body { feedback, steps[] } — the educator answers
+// POST /navigator/reviews/:id/cancel   — the student withdraws an open request
+async function handleNavigatorReviewAction(request, user, env, ctx, reviewId, action) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureReviewTable(env.DB);
+  const r = await env.DB.prepare(
+    `SELECT r.id, r.student_user_id, r.educator_user_id, r.status, s.status AS share_status
+       FROM navigator_pathway_reviews r JOIN navigator_plan_shares s ON s.id = r.share_id WHERE r.id = ?`
+  ).bind(reviewId).first();
+  const now = new Date().toISOString();
+  if (action === 'cancel') {
+    if (!r || r.student_user_id !== user.sub) return err('Review request not found.', 404);
+    if (r.status !== 'requested') return err('This review request is no longer open.', 409);
+    await env.DB.prepare(`UPDATE navigator_pathway_reviews SET status = 'cancelled', closed_at = ?, updated_at = ? WHERE id = ? AND status = 'requested'`).bind(now, now, reviewId).run();
+    await audit(env.DB, 'navigator_review_cancel', user.sub, 'navigator_pathway_review', { id: reviewId });
+    return json({ id: reviewId, status: 'cancelled' });
+  }
+  // complete — only the educator, only while the student still shares with them
+  if (!r || r.educator_user_id !== user.sub || r.share_status !== 'active') return err('This review request is no longer available.', 404);
+  if (r.status !== 'requested') return err('This review has already been completed or closed.', 409);
+  const body = await request.json().catch(() => null);
+  const feedback = String(body?.feedback ?? '').trim();
+  if (!feedback) return err('Write some feedback for the student.');
+  if (feedback.length > REVIEW_FEEDBACK_MAX) return err(`Keep feedback under ${REVIEW_FEEDBACK_MAX} characters.`);
+  const rawSteps = Array.isArray(body?.steps) ? body.steps : [];
+  const steps = rawSteps.map(x => String(x ?? '').trim()).filter(Boolean);
+  if (steps.length > REVIEW_STEPS_MAX) return err(`Suggest up to ${REVIEW_STEPS_MAX} next steps.`);
+  if (steps.some(x => x.length > REVIEW_STEP_MAX)) return err(`Keep each next step under ${REVIEW_STEP_MAX} characters.`);
+  await env.DB.prepare(
+    `UPDATE navigator_pathway_reviews SET status = 'completed', feedback = ?, suggested_steps = ?, completed_at = ?, updated_at = ? WHERE id = ? AND status = 'requested'`
+  ).bind(feedback, JSON.stringify(steps), now, now, reviewId).run();
+  await audit(env.DB, 'navigator_review_complete', user.sub, 'navigator_pathway_review', { id: reviewId, steps: steps.length });
+  const student = await env.DB.prepare(`SELECT email FROM users WHERE id = ?`).bind(r.student_user_id).first();
+  if (ctx && !isErasedEmail(student?.email)) fireEmail(ctx, emailNavigatorReviewCompleted(env, { studentEmail: student.email }), 'navigator_review_completed');
+  return json({ id: reviewId, status: 'completed', completedAt: now });
+}
+
+async function emailNavigatorReviewRequest(env, { educatorEmail, studentCode, relationship }) {
+  const url = `${NAVIGATOR_URL}?reviews=1`;
+  const who = htmlEsc(studentCode);
+  const html = emailLayout({
+    preheader: 'A student asked you to review their career plan.',
+    body: eH1('A student asked for a pathway review') +
+      eP('Hello,') +
+      eP(`The student with AACP™ Student ID <strong>${who}</strong>, who shares their AACP Career Navigator plan with you as their ${SHARE_LABEL[relationship]}, has asked you to review it.`) +
+      eBtn('Open Pathway Reviews', url) +
+      eNote('Sign in with this email address and open your dashboard. You can read their plan and send written feedback and suggested next steps.'),
+  });
+  return sendEmail(env, {
+    event: 'navigator_review_request', to: educatorEmail,
+    subject: 'A student asked for a pathway review — AACP Career Navigator',
+    text: `Hello,\n\nThe student with AACP Student ID ${studentCode}, who shares their AACP Career Navigator plan with you as their ${SHARE_LABEL[relationship]}, has asked you to review it.\n\nSign in with this email address and open your dashboard: ${url}`,
+    html,
+  });
+}
+
+async function emailNavigatorReviewCompleted(env, { studentEmail }) {
+  const url = `${NAVIGATOR_URL}?reviews=1`;
+  const html = emailLayout({
+    preheader: 'Your pathway review is ready.',
+    body: eH1('Your pathway review is ready') +
+      eP('Hello,') +
+      eP('An educator you share your AACP Career Navigator plan with has reviewed it and left feedback for you.') +
+      eBtn('See your review', url) +
+      eNote('Sign in, then open My Career Plan → Pathway reviews. You can add any suggested next steps to your plan.'),
+  });
+  return sendEmail(env, {
+    event: 'navigator_review_completed', to: studentEmail,
+    subject: 'Your pathway review is ready — AACP Career Navigator',
+    text: `Hello,\n\nAn educator you share your AACP Career Navigator plan with has reviewed it and left feedback for you.\n\nSign in and open My Career Plan → Pathway reviews: ${url}`,
+    html,
   });
 }
 
@@ -16211,6 +16403,8 @@ async function handleNavigatorAccountDelete(request, user, env, ctx) {
   await run(`UPDATE navigator_subscriptions SET plan = 'free', status = 'canceled', cancel_at_period_end = 0, invites_remaining = 0, updated_at = ? WHERE user_id = ?`, now, row.id);
   await run(`UPDATE navigator_invite_codes SET status = 'revoked', updated_at = ? WHERE advisor_user_id = ?`, now, row.id);
   await run(`UPDATE navigator_plan_shares SET status = 'revoked', revoked_at = ?, revoked_by = 'deleted' WHERE (student_user_id = ? OR viewer_user_id = ?) AND status IN ('pending','active')`, now, row.id, row.id);
+  await run(`UPDATE navigator_pathway_reviews SET request_note = NULL, feedback = NULL, suggested_steps = NULL, status = CASE WHEN status = 'requested' THEN 'closed' ELSE status END, updated_at = ? WHERE student_user_id = ?`, now, row.id);
+  await run(`UPDATE navigator_pathway_reviews SET status = 'closed', closed_at = ?, updated_at = ? WHERE educator_user_id = ? AND status = 'requested'`, now, now, row.id);
 
   // Anonymise the account row.
   const cols = new Set(await getTableColumns(db, 'users'));
@@ -16527,7 +16721,7 @@ let navGuardPgReady = false;
 async function ensureNavigatorGuardPg(env) {
   if (navGuardPgReady || env.CONSENT_STORE_ROLE !== 'store') return;
   const db = env.DB;
-  await ensureCoursePlanTable(db); await ensureShareTable(db); await ensureStudentCodeTable(db);
+  await ensureCoursePlanTable(db); await ensureShareTable(db); await ensureStudentCodeTable(db); await ensureReviewTable(db);
   const run = sql => db.prepare(sql).run();
   await run(`CREATE TABLE IF NOT EXISTS navigator_accounts (user_id TEXT PRIMARY KEY, registered_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))`);
   await run(`CREATE TABLE IF NOT EXISTS navigator_guard_override (id SERIAL PRIMARY KEY, reason TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))`);
@@ -16563,7 +16757,7 @@ async function ensureNavigatorGuardPg(env) {
   }
   await run(`DROP TRIGGER IF EXISTS nav_guard_users ON users`);
   await run(`CREATE TRIGGER nav_guard_users BEFORE DELETE OR UPDATE OF role ON users FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
-  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes']) {
+  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes', 'navigator_pathway_reviews']) {
     await run(`DROP TRIGGER IF EXISTS nav_guard_${t} ON ${t}`);
     await run(`CREATE TRIGGER nav_guard_${t} BEFORE DELETE ON ${t} FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
   }
@@ -17203,6 +17397,12 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/consent/guardian' && request.method === 'POST') return handleNavigatorGuardianRequest(request, user, env, ctx);
     if (path === '/navigator/sharing'      && request.method === 'GET')  return handleNavigatorSharingList(request, user, env);
     if (path === '/navigator/sharing'      && request.method === 'POST') return handleNavigatorSharingCreate(request, user, env, ctx);
+    if (path === '/navigator/reviews'      && request.method === 'GET')  return handleNavigatorReviewList(request, user, env);
+    if (path === '/navigator/reviews'      && request.method === 'POST') return handleNavigatorReviewCreate(request, user, env, ctx);
+    {
+      const rm = path.match(/^\/navigator\/reviews\/([0-9a-f-]{36})\/(complete|cancel)$/);
+      if (rm && request.method === 'POST') return handleNavigatorReviewAction(request, user, env, ctx, rm[1], rm[2]);
+    }
     {
       const m = path.match(/^\/navigator\/sharing\/([0-9a-f-]{36})\/(accept|decline|revoke|view)$/);
       if (m && m[2] === 'view' && request.method === 'GET') return handleNavigatorSharingView(request, user, env, m[1]);

@@ -707,6 +707,32 @@ header{
 .edu-students-sub{margin:0 0 10px}
 .edu-refresh{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg2);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
 .edu-refresh:hover{border-color:var(--crimson);color:var(--fg)}
+.sr-back{background:none;border:none;color:var(--crimson);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0;margin:0 0 14px}
+.sr-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px}
+.sr-card h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin:0 0 10px}
+.sr-card h4{font-size:14px;font-weight:700;margin:14px 0 4px}
+.sr-card h4:first-of-type{margin-top:0}
+.sr-card ul{margin:0 0 6px 18px;padding:0;font-size:14px;line-height:1.6}
+.rv-form .share-field{display:flex;margin-top:12px}
+.rv-form textarea,.rv-ask textarea,.rv-step-row input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--fg);font:inherit;font-size:14px}
+.rv-form textarea{min-height:130px;resize:vertical}
+.rv-ask{flex:1 1 100%;display:flex;flex-direction:column;gap:8px}
+.rv-ask[hidden]{display:none}
+.rv-ask textarea{min-height:70px;resize:vertical}
+.rv-step-row{display:flex;gap:8px;margin-top:8px}
+.rv-step-row input{flex:1;min-width:0}
+.rv-note{background:var(--surface2);border-left:3px solid var(--crimson);padding:10px 12px;border-radius:var(--radius-sm);font-size:14px;margin:8px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-item{padding:12px 0;border-top:1px solid var(--border)}
+.rv-item:first-child{border-top:none;padding-top:0}
+.rv-feedback{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;color:var(--fg)}
+.rv-card{padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.rv-steps{list-style:none;margin:8px 0 0;padding:0}
+.rv-steps li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-top:1px dashed var(--border)}
+.rv-steps li span{min-width:0;overflow-wrap:anywhere}
+.rv-add{flex:0 0 auto;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg2);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.rv-add:hover:not(:disabled){border-color:var(--crimson);color:var(--fg)}
+.rv-add:disabled{cursor:default;color:#1f8a73;border-color:transparent}
+.share-badge.review{background:color-mix(in srgb,var(--crimson) 14%,transparent);color:var(--crimson)}
 .dash-section-title{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3);margin-bottom:12px}
 /* Per-role visibility */
 .dash-student,.dash-teacher,.dash-advisor{display:none}
@@ -1573,6 +1599,11 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div data-edu-list><p class="share-meta">Loading…</p></div>
       <div class="share-msg" data-edu-msg role="status"></div>
     </section>
+    <section class="edu-students" aria-label="Pathway Reviews">
+      <div class="edu-students-head"><div class="dash-section-title" style="margin:0">Pathway Reviews</div></div>
+      <p class="share-meta edu-students-sub">Students who asked you to review their plan. Open their record to read it and send feedback.</p>
+      <div data-edu-reviews><p class="share-meta">Loading…</p></div>
+    </section>
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Activities</div>
@@ -1615,6 +1646,11 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div data-edu-list><p class="share-meta">Loading…</p></div>
       <div class="share-msg" data-edu-msg role="status"></div>
     </section>
+    <section class="edu-students" aria-label="Pathway Reviews">
+      <div class="edu-students-head"><div class="dash-section-title" style="margin:0">Pathway Reviews</div></div>
+      <p class="share-meta edu-students-sub">Students who asked you to review their plan. Open their record to read it and send feedback.</p>
+      <div data-edu-reviews><p class="share-meta">Loading…</p></div>
+    </section>
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Guidance</div>
@@ -1636,13 +1672,17 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <div class="dash-card-sub">Compare salary, training time, and entry routes to build a client career plan.</div>
         
       </button>
-      <div class="dash-card" style="cursor:default;opacity:.6">
-        <div class="dash-card-title">Pathway Reviews <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--fg3);margin-left:6px;vertical-align:middle">Coming Soon</span></div>
-        <div class="dash-card-sub">Review shared student goals and milestones submitted for guidance.</div>
-      </div>
     </div>
   </div>
 
+</main>
+
+<!-- ── Student record (teachers and career advisors) ────────────── -->
+<main class="tab-panel" id="tab-studentrecord" role="tabpanel" aria-labelledby="srTitle">
+  <button type="button" class="sr-back" onclick="showTab('dashboard')">&larr; My Students</button>
+  <h1 class="dash-welcome" id="srTitle">Student record</h1>
+  <p class="dash-sub" id="srSub" style="margin-bottom:20px"></p>
+  <div id="srBody"></div>
 </main>
 
 <main class="tab-panel active" id="tab-discovery" role="tabpanel">
@@ -2843,6 +2883,12 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
     </form>
     <p id="shareMsg" class="share-msg" role="status" aria-live="polite"></p>
     <div id="shareOutList" class="share-list"></div>
+
+    <div id="reviewWrap" style="display:none">
+      <h3 class="share-h3">Pathway reviews</h3>
+      <p class="share-sub" style="margin-bottom:10px">Feedback from teachers and counsellors you asked to review your plan. You keep these even if you stop sharing.</p>
+      <div id="reviewList" class="share-list"></div>
+    </div>
 
     <div id="shareInWrap" style="display:none">
       <h3 class="share-h3">Shared with me</h3>
@@ -4275,6 +4321,7 @@ async function navLoadSharing() {
   sec.style.display = '';
   try {
     var d = await navShareApi('', 'GET');
+    try { navReviews = await navReviewApi('', 'GET'); } catch (e) { navReviews = null; }
     navRenderSharing(d);
     return d;
   } catch (e) { navShareMsg(e.message, 'err'); return null; }
@@ -4286,8 +4333,10 @@ function navRenderSharing(d) {
     var badge = s.status === 'active' ? '<span class="share-badge active">Can view</span>' : '<span class="share-badge pending">Invited — waiting</span>';
     return '<div class="share-row"><div class="share-who"><div class="share-name">' + escHtml(s.viewerEmail) + badge + '</div>' +
       '<div class="share-meta">' + escHtml(SHARE_REL_LABEL[s.relationship] || '') + ' · since ' + escHtml(navShareDate(s.respondedAt || s.createdAt)) + '</div></div>' +
-      '<div class="share-actions"><button type="button" class="btn-secondary" onclick="navShareAct(\'' + s.id + '\',\'revoke\')">' + (s.status === 'active' ? 'Stop sharing' : 'Cancel invite') + '</button></div></div>';
+      '<div class="share-actions">' + navReviewButtons(s) + '<button type="button" class="btn-secondary" onclick="navShareAct(\'' + s.id + '\',\'revoke\')">' + (s.status === 'active' ? 'Stop sharing' : 'Cancel invite') + '</button></div>' +
+      navReviewAskForm(s) + '</div>';
   }).join('') : '<p class="share-meta">You aren’t sharing your plan with anyone.</p>';
+  navRenderStudentReviews();
 
   var inc = d.sharedWithMe || [];
   document.getElementById('shareInWrap').style.display = inc.length ? '' : 'none';
@@ -4305,7 +4354,8 @@ function navIncomingShareRows(inc) {
         '<div class="share-actions"><button type="button" class="btn-primary" onclick="navShareAct(\'' + s.id + '\',\'accept\')">Accept</button>' +
         '<button type="button" class="btn-secondary" onclick="navShareAct(\'' + s.id + '\',\'decline\')">Decline</button></div></div>';
     }
-    return '<div class="share-row"><div class="share-who"><div class="share-name">' + who + '<span class="share-badge active">Shared with you</span></div>' +
+    var asked = navReviews && (navReviews.toReview || []).some(function (r) { return r.shareId === s.id; });
+    return '<div class="share-row"><div class="share-who"><div class="share-name">' + who + '<span class="share-badge active">Shared with you</span>' + (asked ? '<span class="share-badge review">Review requested</span>' : '') + '</div>' +
       '<div class="share-meta">As their ' + rel + ' · since ' + escHtml(navShareDate(s.respondedAt || s.createdAt)) + '</div></div>' +
       '<div class="share-actions"><button type="button" class="btn-primary" onclick="navShareView(\'' + s.id + '\')">View plan</button>' +
       '<button type="button" class="btn-secondary" onclick="navShareAct(\'' + s.id + '\',\'revoke\')">Remove</button></div></div>';
@@ -4328,8 +4378,182 @@ async function navLoadEducatorStudents() {
     lists.forEach(function (el) { el.innerHTML = '<p class="share-meta">Sign in to see students who shared their plan with you.</p>'; });
     return;
   }
-  try { navRenderEducatorStudents(await navShareApi('', 'GET')); }
+  try {
+    var res = await Promise.all([navShareApi('', 'GET'), navReviewApi('', 'GET').catch(function () { return null; })]);
+    navReviews = res[1];
+    navRenderEducatorStudents(res[0]);
+    navRenderEducatorReviews(res[1]);
+  }
   catch (e) { lists.forEach(function (el) { el.innerHTML = '<p class="share-meta">' + escHtml(e.message) + '</p>'; }); }
+}
+/* ── Pathway reviews ─────────────────────────────────────────────────────
+   Students ask a teacher or guidance counsellor they share with for a review;
+   the educator answers from the student record with feedback and suggested next
+   steps. Server: /navigator/reviews (AWS Canada). */
+var navReviews = null;
+var REVIEW_RELS = ['teacher', 'counsellor'];
+async function navReviewApi(path, method, body) {
+  var token = navShareToken();
+  if (!token) throw new Error('Please sign in first.');
+  var res = await fetch(NAV_API + '/navigator/reviews' + path, {
+    method: method || 'GET',
+    headers: Object.assign({ 'Authorization': 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined
+  });
+  var data = await res.json().catch(function () { return {}; });
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+function navRelLower(rel) { return escHtml((SHARE_REL_LABEL[rel] || '').toLowerCase()); }
+function navReviewOpenFor(shareId) {
+  return navReviews ? (navReviews.mine || []).filter(function (r) { return r.shareId === shareId && r.status === 'requested'; })[0] : null;
+}
+// Educator dashboard: open review requests.
+function navRenderEducatorReviews(d) {
+  var list = (d && d.toReview) || [];
+  var html = list.length ? list.map(function (r) {
+    return '<div class="share-row"><div class="share-who"><div class="share-name">Student ' + escHtml(r.studentCode) + '<span class="share-badge review">Review requested</span></div>' +
+      '<div class="share-meta">As their ' + navRelLower(r.relationship) + ' · asked ' + escHtml(navShareDate(r.requestedAt)) + '</div>' +
+      (r.note ? '<div class="rv-note">' + escHtml(r.note) + '</div>' : '') + '</div>' +
+      '<div class="share-actions"><button type="button" class="btn-primary" onclick="navOpenStudentRecord(\'' + r.shareId + '\')">Open record</button></div></div>';
+  }).join('') : '<p class="share-meta">No review requests right now. Students who share their plan with you can ask for a review from their account.</p>';
+  document.querySelectorAll('[data-edu-reviews]').forEach(function (el) { el.innerHTML = d ? html : '<p class="share-meta">Reviews couldn’t be loaded. Try Refresh.</p>'; });
+}
+// Educator: full-page student record (plan, open request with review form, review history).
+async function navOpenStudentRecord(shareId) {
+  showTab('studentrecord');
+  window.scrollTo(0, 0);
+  var body = document.getElementById('srBody');
+  document.getElementById('srTitle').textContent = 'Student record';
+  document.getElementById('srSub').textContent = '';
+  body.innerHTML = '<p class="share-meta">Loading…</p>';
+  try {
+    var v = await navShareApi('/' + shareId + '/view', 'GET');
+    document.getElementById('srTitle').textContent = 'Student ' + (v.studentCode || '');
+    document.getElementById('srSub').textContent = 'Shared with you as their ' + (SHARE_REL_LABEL[v.relationship] || '').toLowerCase() + '. View only — the student can stop sharing at any time.';
+    var reviews = v.reviews || [];
+    var open = reviews.filter(function (r) { return r.status === 'requested'; })[0];
+    var done = reviews.filter(function (r) { return r.status === 'completed'; });
+    var h = open ? navReviewFormHtml(open, shareId) : '';
+    h += '<section class="sr-card"><h3>Career plan</h3>' + navPlanHtml(v) + '</section>';
+    h += '<section class="sr-card"><h3>Your reviews</h3>' + (done.length ? done.map(function (r) {
+      return '<div class="rv-item"><div class="share-meta">Sent ' + escHtml(navShareDate(r.completedAt)) + (r.note ? ' · they asked: “' + escHtml(r.note) + '”' : '') + '</div>' +
+        '<div class="rv-feedback">' + escHtml(r.feedback) + '</div>' +
+        (r.steps.length ? '<ul>' + r.steps.map(function (x) { return '<li>' + escHtml(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    }).join('') : '<p class="share-meta">No reviews yet.' + (open ? '' : ' The student can ask you for one from their account.') + '</p>') + '</section>';
+    body.innerHTML = h;
+    if (open) navReviewAddStep();
+  } catch (e) {
+    body.innerHTML = '<p class="share-msg err">' + escHtml(e.message) + '</p>';
+  }
+}
+function navReviewFormHtml(r, shareId) {
+  return '<section class="sr-card rv-form" aria-labelledby="rvFormTitle"><h3 id="rvFormTitle">Review requested</h3>' +
+    '<p class="share-meta" style="margin:0">Asked ' + escHtml(navShareDate(r.requestedAt)) + (r.note ? ' — their message:' : '') + '</p>' +
+    (r.note ? '<div class="rv-note">' + escHtml(r.note) + '</div>' : '') +
+    '<label class="share-field"><span>Your feedback</span><textarea id="rvFeedback" maxlength="4000" placeholder="What looks strong in their plan, what to think about, and where to go next."></textarea></label>' +
+    '<div class="share-field"><span>Suggested next steps <span class="share-meta" style="font-weight:400">— optional, up to 10. The student can add these to their plan.</span></span><div id="rvSteps"></div>' +
+    '<button type="button" class="rv-add" style="align-self:flex-start;margin-top:8px" onclick="navReviewAddStep()">+ Add a step</button></div>' +
+    '<div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn-primary" id="rvSubmit" onclick="navReviewSubmit(\'' + r.id + '\',\'' + shareId + '\')">Send review</button>' +
+    '<span class="share-msg" id="rvMsg" role="status" style="margin:0"></span></div></section>';
+}
+function navReviewAddStep() {
+  var wrap = document.getElementById('rvSteps'); if (!wrap) return;
+  if (wrap.children.length >= 10) return;
+  var row = document.createElement('div');
+  row.className = 'rv-step-row';
+  row.innerHTML = '<input type="text" maxlength="200" aria-label="Suggested next step" placeholder="e.g. Book a NAV CANADA information session">' +
+    '<button type="button" class="rv-add" aria-label="Remove this step" onclick="this.parentNode.remove()">Remove</button>';
+  wrap.appendChild(row);
+  if (wrap.children.length > 1) row.querySelector('input').focus();
+}
+async function navReviewSubmit(reviewId, shareId) {
+  var fb = document.getElementById('rvFeedback');
+  var msg = document.getElementById('rvMsg');
+  var btn = document.getElementById('rvSubmit');
+  var steps = Array.prototype.map.call(document.querySelectorAll('#rvSteps input'), function (i) { return i.value.trim(); }).filter(Boolean);
+  if (!fb.value.trim()) { msg.textContent = 'Write some feedback for the student.'; msg.className = 'share-msg err'; fb.focus(); return; }
+  btn.disabled = true; msg.textContent = 'Sending…'; msg.className = 'share-msg';
+  try {
+    await navReviewApi('/' + reviewId + '/complete', 'POST', { feedback: fb.value.trim(), steps: steps });
+    showToast('Review sent. The student will get an email.');
+    await navOpenStudentRecord(shareId);
+    navLoadEducatorStudents();
+  } catch (e) { msg.textContent = e.message; msg.className = 'share-msg err'; btn.disabled = false; }
+}
+// Student: buttons and request form on each active teacher / counsellor share.
+function navReviewButtons(s) {
+  if (s.status !== 'active' || REVIEW_RELS.indexOf(s.relationship) < 0) return '';
+  var open = navReviewOpenFor(s.id);
+  if (open) return '<span class="share-badge review" style="align-self:center">Review requested</span><button type="button" class="btn-secondary" onclick="navReviewCancel(\'' + open.id + '\')">Cancel request</button>';
+  return '<button type="button" class="btn-primary" onclick="navReviewAsk(\'' + s.id + '\', true)">Ask for a review</button>';
+}
+function navReviewAskForm(s) {
+  if (s.status !== 'active' || REVIEW_RELS.indexOf(s.relationship) < 0 || navReviewOpenFor(s.id)) return '';
+  return '<div class="rv-ask" id="rvAsk-' + s.id + '" hidden>' +
+    '<label class="share-meta" for="rvAskNote-' + s.id + '">Anything you’d like them to focus on? (optional)</label>' +
+    '<textarea id="rvAskNote-' + s.id + '" maxlength="500" placeholder="e.g. Is Air Traffic Controller realistic for me? Which courses should I take next year?"></textarea>' +
+    '<div class="share-actions"><button type="button" class="btn-primary" onclick="navReviewSend(\'' + s.id + '\')">Send request</button>' +
+    '<button type="button" class="btn-secondary" onclick="navReviewAsk(\'' + s.id + '\', false)">Cancel</button></div></div>';
+}
+function navReviewAsk(shareId, show) {
+  var el = document.getElementById('rvAsk-' + shareId); if (!el) return;
+  el.hidden = !show;
+  if (show) { var t = el.querySelector('textarea'); if (t) t.focus(); }
+}
+async function navReviewSend(shareId) {
+  var t = document.getElementById('rvAskNote-' + shareId);
+  try {
+    await navReviewApi('', 'POST', { shareId: shareId, note: t ? t.value.trim() : '' });
+    navShareMsg('Review requested. They’ll get an email, and their feedback will appear under Pathway reviews.', 'ok');
+    await navLoadSharing();
+  } catch (e) { navShareMsg(e.message, 'err'); }
+}
+async function navReviewCancel(reviewId) {
+  if (!confirm('Cancel this review request?')) return;
+  try {
+    await navReviewApi('/' + reviewId + '/cancel', 'POST');
+    navShareMsg('Review request cancelled.', 'ok');
+    await navLoadSharing();
+  } catch (e) { navShareMsg(e.message, 'err'); }
+}
+// Student: reviews received (kept after sharing stops) and open requests.
+function navStepInPlan(text) {
+  var d = loadPathway(); var t = String(text).trim().toLowerCase();
+  return (d.nextSteps || []).some(function (x) { return String(x.text || '').trim().toLowerCase() === t; });
+}
+function navRenderStudentReviews() {
+  var wrap = document.getElementById('reviewWrap'); if (!wrap) return;
+  var list = navReviews ? (navReviews.mine || []).filter(function (r) { return r.status === 'completed' || r.status === 'requested'; }) : [];
+  wrap.style.display = list.length ? '' : 'none';
+  document.getElementById('reviewList').innerHTML = list.map(function (r) {
+    var who = 'your ' + navRelLower(r.relationship) + (r.educatorEmail ? ' (' + escHtml(r.educatorEmail) + ')' : '');
+    if (r.status === 'requested') {
+      return '<div class="rv-card"><div class="share-name">Waiting for a review from ' + who + '</div>' +
+        '<div class="share-meta">Asked ' + escHtml(navShareDate(r.requestedAt)) + '</div></div>';
+    }
+    return '<div class="rv-card"><div class="share-name">Review from ' + who + '</div>' +
+      '<div class="share-meta">' + escHtml(navShareDate(r.completedAt)) + '</div>' +
+      '<div class="rv-feedback">' + escHtml(r.feedback) + '</div>' +
+      (r.steps.length ? '<div class="share-meta" style="margin-top:8px;font-weight:600">Suggested next steps</div><ul class="rv-steps">' + r.steps.map(function (x, i) {
+        var added = navStepInPlan(x);
+        return '<li><span>' + escHtml(x) + '</span><button type="button" class="rv-add" ' + (added ? 'disabled>Added ✓' : 'onclick="navReviewAddToPlan(\'' + r.id + '\',' + i + ')">Add to my next steps') + '</button></li>';
+      }).join('') + '</ul>' : '') + '</div>';
+  }).join('');
+}
+function navReviewAddToPlan(reviewId, idx) {
+  var r = navReviews && (navReviews.mine || []).filter(function (x) { return x.id === reviewId; })[0];
+  var text = r && r.steps[idx]; if (!text) return;
+  if (!navStepInPlan(text)) {
+    var d = loadPathway();
+    d.nextSteps = d.nextSteps || [];
+    d.nextSteps.push({ id: Date.now(), text: text, done: false });
+    d.roadmap = d.roadmap || {}; d.roadmap.milestones = true;
+    savePathway(d);
+    if (typeof renderPathwayDashboard === 'function') renderPathwayDashboard();
+    showToast('Added to your next steps.');
+  }
+  navRenderStudentReviews();
 }
 async function navShareSubmit() {
   var email = document.getElementById('shareEmail').value.trim();
@@ -4357,6 +4581,7 @@ async function navShareAct(id, action) {
 }
 function navShareCloseView() { document.getElementById('shareViewModal').classList.remove('open'); }
 async function navShareView(id) {
+  if (navIsEducator()) return navOpenStudentRecord(id);
   var body = document.getElementById('shareViewBody');
   body.innerHTML = '<p class="share-meta">Loading…</p>';
   // The window lives in the Account tab; move it to <body> so it also opens from the educator dashboard.
@@ -4366,6 +4591,14 @@ async function navShareView(id) {
   try {
     var v = await navShareApi('/' + id + '/view', 'GET');
     document.getElementById('shareViewTitle').textContent = 'Plan for Student ' + (v.studentCode || '');
+    body.innerHTML = navPlanHtml(v);
+  } catch (e) {
+    body.innerHTML = '<p class="share-msg err">' + escHtml(e.message) + '</p>';
+    navLoadSharing();
+  }
+}
+// Read-only plan markup shared by the parent pop-up and the educator student record.
+function navPlanHtml(v) {
     var h = '';
     var p = v.pathway;
     h += '<h4>Career goal</h4><ul><li>' + escHtml(p && p.primaryGoal ? p.primaryGoal.title + (p.primaryGoal.sector ? ' — ' + p.primaryGoal.sector : '') : 'Not set yet') + '</li></ul>';
@@ -4388,11 +4621,7 @@ async function navShareView(id) {
     } else {
       h += '<p class="share-meta">No course plan saved yet.</p>';
     }
-    body.innerHTML = h;
-  } catch (e) {
-    body.innerHTML = '<p class="share-msg err">' + escHtml(e.message) + '</p>';
-    navLoadSharing();
-  }
+    return h;
 }
 /* ── Privacy & consent ──────────────────────────────────────────────────
    Consent records are stored server-side in AWS Canada; this page only shows
@@ -4699,6 +4928,22 @@ async function navSharingAfterLogin() {
   var wantShared = false;
   try { wantShared = new URLSearchParams(location.search).get('shared') === '1'; } catch (e) {}
   var pending = d && (d.sharedWithMe || []).some(function (s) { return s.status === 'pending'; });
+  var wantReviews = false;
+  try { wantReviews = new URLSearchParams(location.search).get('reviews') === '1'; } catch (e) {}
+  if (wantReviews || ((wantShared || pending) && navIsEducator())) {
+    if (wantShared || wantReviews) { try { history.replaceState({}, '', location.pathname); } catch (e) {} }
+    var target;
+    if (navIsEducator()) {
+      showTab('dashboard');
+      target = document.querySelector((wantReviews ? 'body[data-role="' + navigatorRole + '"] .dash-' + navigatorRole + ' [data-edu-reviews]' : 'body[data-role="' + navigatorRole + '"] .dash-' + navigatorRole + ' [data-edu-list]'));
+      if (pending && !wantReviews) showToast('A student invited you to view their career plan — see My Students.');
+    } else {
+      showTab('subscribe');
+      target = document.getElementById(wantReviews ? 'reviewWrap' : 'shareSection');
+    }
+    if (target) setTimeout(function () { (target.closest('section') || target).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    return;
+  }
   if (wantShared || pending) {
     if (wantShared) { try { history.replaceState({}, '', location.pathname); } catch (e) {} }
     showTab('subscribe');
