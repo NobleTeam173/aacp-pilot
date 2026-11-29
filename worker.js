@@ -15084,7 +15084,8 @@ const NAVIGATOR_PLANS = {
 };
 
 function nanoid10() {
-  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  // Upper case only: codes are typed by students and matched case-insensitively.
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let r = '';
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   for (const b of bytes) r += chars[b % chars.length];
@@ -15185,7 +15186,7 @@ async function handleNavigatorCheckout(request, user, env) {
   if (invite_code) {
     const code = await env.DB.prepare(
       `SELECT id, stripe_coupon_id, max_redemptions, redemptions_used, status, expires_at
-       FROM navigator_invite_codes WHERE code = ?`
+       FROM navigator_invite_codes WHERE UPPER(code) = ?`
     ).bind(invite_code.trim().toUpperCase()).first();
     if (!code || code.status !== 'active') return json({ error: 'Invalid or expired invite code' }, 400);
     if (code.max_redemptions !== null && code.redemptions_used >= code.max_redemptions)
@@ -16830,7 +16831,7 @@ async function handleNavigatorInviteValidate(request, env) {
   if (!code) return json({ error: 'code required' }, 400);
   const row = await env.DB.prepare(
     `SELECT discount_percent, status, expires_at, max_redemptions, redemptions_used
-     FROM navigator_invite_codes WHERE code = ?`
+     FROM navigator_invite_codes WHERE UPPER(code) = ?`
   ).bind(code).first();
   if (!row || row.status !== 'active') return json({ valid: false, error: 'Invalid or expired code' });
   if (row.max_redemptions !== null && row.redemptions_used >= row.max_redemptions)

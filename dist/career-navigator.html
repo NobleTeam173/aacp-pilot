@@ -702,6 +702,11 @@ header{
 .dash-card-title{font-size:15px;font-weight:700;color:var(--fg);margin-bottom:4px}
 .dash-card-sub{font-size:13px;color:var(--fg3);line-height:1.5}
 .dash-card-arrow{font-size:16px;color:var(--crimson);margin-top:10px;display:block}
+.edu-students{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
+.edu-students-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.edu-students-sub{margin:0 0 10px}
+.edu-refresh{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg2);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+.edu-refresh:hover{border-color:var(--crimson);color:var(--fg)}
 .dash-section-title{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3);margin-bottom:12px}
 /* Per-role visibility */
 .dash-student,.dash-teacher,.dash-advisor{display:none}
@@ -1562,6 +1567,12 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
   <div class="dash-teacher">
     <div class="dash-welcome">Teacher Dashboard</div>
     <p class="dash-sub">Designed for classroom-based career exploration.</p>
+    <section class="edu-students" aria-label="My Students">
+      <div class="edu-students-head"><div class="dash-section-title" style="margin:0">My Students</div><button type="button" class="edu-refresh" onclick="navLoadEducatorStudents()">Refresh</button></div>
+      <p class="share-meta edu-students-sub">Students who shared their career plan with you. Plans are view-only, and students can stop sharing at any time.</p>
+      <div data-edu-list><p class="share-meta">Loading…</p></div>
+      <div class="share-msg" data-edu-msg role="status"></div>
+    </section>
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Activities</div>
@@ -1598,6 +1609,12 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
   <div class="dash-advisor">
     <div class="dash-welcome">Career Advisor Dashboard</div>
     <p class="dash-sub">Designed for personalized student pathway guidance.</p>
+    <section class="edu-students" aria-label="My Students">
+      <div class="edu-students-head"><div class="dash-section-title" style="margin:0">My Students</div><button type="button" class="edu-refresh" onclick="navLoadEducatorStudents()">Refresh</button></div>
+      <p class="share-meta edu-students-sub">Students who shared their career plan with you. Plans are view-only, and students can stop sharing at any time.</p>
+      <div data-edu-list><p class="share-meta">Loading…</p></div>
+      <div class="share-msg" data-edu-msg role="status"></div>
+    </section>
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Guidance</div>
@@ -1619,10 +1636,6 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <div class="dash-card-sub">Compare salary, training time, and entry routes to build a client career plan.</div>
         
       </button>
-      <div class="dash-card" style="cursor:default;opacity:.6">
-        <div class="dash-card-title">My Students <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--fg3);margin-left:6px;vertical-align:middle">Coming Soon</span></div>
-        <div class="dash-card-sub">View authorized student plans and track their pathway progress.</div>
-      </div>
       <div class="dash-card" style="cursor:default;opacity:.6">
         <div class="dash-card-title">Pathway Reviews <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--fg3);margin-left:6px;vertical-align:middle">Coming Soon</span></div>
         <div class="dash-card-sub">Review shared student goals and milestones submitted for guidance.</div>
@@ -3534,6 +3547,7 @@ function showTab(id) {
   if (id === 'subscribe' && navigatorPlan === 'career_advisor') loadAdvisorDashboard();
   if (id === 'subscribe') { renderPathwayDashboard(); renderAccountPlans(); }
   if (id === 'dashboard' && navigatorRole === 'student') renderStudentDashboard();
+  if (id === 'dashboard' && navIsEducator()) navLoadEducatorStudents();
   if (id === 'courses' && typeof mcInit === 'function') mcInit();
   if ((id === 'dashboard' || id === 'subscribe') && typeof mcRenderSummaryCards === 'function') mcRenderSummaryCards();
   applyNavContext(id);
@@ -4249,8 +4263,8 @@ async function navShareApi(path, method, body) {
   return data;
 }
 function navShareMsg(text, kind) {
-  var el = document.getElementById('shareMsg'); if (!el) return;
-  el.textContent = text || ''; el.className = 'share-msg' + (kind ? ' ' + kind : '');
+  var els = [document.getElementById('shareMsg')].concat(Array.prototype.slice.call(document.querySelectorAll('[data-edu-msg]')));
+  els.forEach(function (el) { if (el) { el.textContent = text || ''; el.className = 'share-msg' + (kind ? ' ' + kind : ''); } });
 }
 function navShareDate(iso) {
   try { return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; }
@@ -4277,7 +4291,12 @@ function navRenderSharing(d) {
 
   var inc = d.sharedWithMe || [];
   document.getElementById('shareInWrap').style.display = inc.length ? '' : 'none';
-  document.getElementById('shareInList').innerHTML = inc.map(function (s) {
+  document.getElementById('shareInList').innerHTML = navIncomingShareRows(inc);
+  navRenderEducatorStudents(d);
+}
+// Rows for plans shared WITH this user (teacher, counsellor, parent): accept/decline, view, remove.
+function navIncomingShareRows(inc) {
+  return inc.map(function (s) {
     var who = 'Student ' + escHtml(s.studentCode || '');
     var rel = escHtml((SHARE_REL_LABEL[s.relationship] || '').toLowerCase());
     if (s.status === 'pending') {
@@ -4291,6 +4310,26 @@ function navRenderSharing(d) {
       '<div class="share-actions"><button type="button" class="btn-primary" onclick="navShareView(\'' + s.id + '\')">View plan</button>' +
       '<button type="button" class="btn-secondary" onclick="navShareAct(\'' + s.id + '\',\'revoke\')">Remove</button></div></div>';
   }).join('');
+}
+// Teacher / career advisor dashboards: live "My Students" list (plans students shared with them).
+function navIsEducator() { return navigatorRole === 'teacher' || navigatorRole === 'advisor'; }
+function navRenderEducatorStudents(d) {
+  var inc = (d && d.sharedWithMe) || [];
+  var email = '';
+  try { var t = navShareToken(); email = t ? (JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '') : ''; } catch (e) {}
+  var empty = '<p class="share-meta">No students have shared a plan with you yet. Students can invite you from <strong>Account &amp; Plans → Share my plan</strong>' +
+    (email ? ' using your email, <strong>' + escHtml(email) + '</strong>' : '') + '. Invitations appear here for you to accept.</p>';
+  document.querySelectorAll('[data-edu-list]').forEach(function (el) { el.innerHTML = inc.length ? navIncomingShareRows(inc) : empty; });
+}
+async function navLoadEducatorStudents() {
+  if (!navIsEducator()) return;
+  var lists = document.querySelectorAll('[data-edu-list]');
+  if (!navShareToken()) {
+    lists.forEach(function (el) { el.innerHTML = '<p class="share-meta">Sign in to see students who shared their plan with you.</p>'; });
+    return;
+  }
+  try { navRenderEducatorStudents(await navShareApi('', 'GET')); }
+  catch (e) { lists.forEach(function (el) { el.innerHTML = '<p class="share-meta">' + escHtml(e.message) + '</p>'; }); }
 }
 async function navShareSubmit() {
   var email = document.getElementById('shareEmail').value.trim();
@@ -4313,13 +4352,17 @@ async function navShareAct(id, action) {
     var done = { accept: 'Invitation accepted. Use “View plan” to see it.', decline: 'Invitation declined.', revoke: 'Sharing stopped.' };
     navShareMsg(done[action] || '', 'ok');
     await navLoadSharing();
+    await navLoadEducatorStudents();
   } catch (e) { navShareMsg(e.message, 'err'); }
 }
 function navShareCloseView() { document.getElementById('shareViewModal').classList.remove('open'); }
 async function navShareView(id) {
   var body = document.getElementById('shareViewBody');
   body.innerHTML = '<p class="share-meta">Loading…</p>';
-  document.getElementById('shareViewModal').classList.add('open');
+  // The window lives in the Account tab; move it to <body> so it also opens from the educator dashboard.
+  var shareModal = document.getElementById('shareViewModal');
+  if (shareModal.parentNode !== document.body) document.body.appendChild(shareModal);
+  shareModal.classList.add('open');
   try {
     var v = await navShareApi('/' + id + '/view', 'GET');
     document.getElementById('shareViewTitle').textContent = 'Plan for Student ' + (v.studentCode || '');
@@ -4697,6 +4740,8 @@ function applyRole(role, animate) {
   // Show counsellor mode card for teacher/advisor
   var ccCard = document.getElementById('counsellorModeCard');
   if (ccCard) ccCard.style.display = (role === 'teacher' || role === 'advisor') ? 'block' : 'none';
+  // Educator dashboards list the students who shared their plan with this account.
+  if (role === 'teacher' || role === 'advisor') setTimeout(navLoadEducatorStudents, 0);
   // Add "For you" badge to relevant tab buttons
   document.querySelectorAll('.role-badge').forEach(b => b.remove());
   const tabBadges = {
