@@ -2361,16 +2361,16 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 
   <div class="gate" id="eduGate">
     <div class="gate-card">
-      <div class="gate-title">More Institutions &amp; Verified ATOs</div>
-      <p class="gate-body">Unlock the full Transport Canada ATO and FTU directory — 40+ institutions including program details, tuition ranges, scholarship eligibility, and direct program links.</p>
+      <div class="gate-title">Full Education Directory</div>
+      <p class="gate-body">Unlock every institution in the education directory — Canadian colleges, universities and training institutes for pilot, aircraft maintenance, avionics, air traffic and aerospace engineering careers.</p>
       <div class="gate-price">
-        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/year CAD</span>
+        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span>
       </div>
       <div class="gate-features">
-        <div class="gate-feature">Complete TC ATO &amp; FTU directory (verified)</div>
-        <div class="gate-feature">Program-to-licence pathway mapping</div>
-        <div class="gate-feature">Tuition ranges and financial aid notes</div>
-        <div class="gate-feature">Scholarship eligibility filters per institution</div>
+        <div class="gate-feature">All 8 institutions in the directory</div>
+        <div class="gate-feature">Program areas and program length</div>
+        <div class="gate-feature">Tuition ranges</div>
+        <div class="gate-feature">Full ACIA™ career chat</div>
       </div>
       <button class="btn-primary" style="width:100%;justify-content:center" onclick="showTab('subscribe')">Unlock Premium Access</button>
     </div>
@@ -2608,9 +2608,9 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       </div>
       <div class="gate-features">
         <div class="gate-feature">Every scholarship and grant listing, with official links</div>
-        <div class="gate-feature">Unlimited ACIA™ career chat</div>
+        <div class="gate-feature">Full ACIA™ career chat</div>
         <div class="gate-feature">Full interactive pathway maps and salary data</div>
-        <div class="gate-feature">Complete Transport Canada flight school (ATO &amp; FTU) directory</div>
+        <div class="gate-feature">Education &amp; training directory</div>
       </div>
       <button class="btn-primary" style="width:100%;justify-content:center" onclick="showTab('subscribe')">Unlock Premium Access</button>
     </div>
@@ -2791,7 +2791,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="gate-title">My Courses is a Premium feature</div>
       <p class="gate-body">Plan your high school courses with confidence. See which careers your courses open, check them against verified university, college, apprenticeship and trades requirements, and build a plan to share with your family and counsellor.</p>
       <div class="gate-price">
-        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/year CAD</span>
+        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span>
       </div>
       <div class="gate-features">
         <div class="gate-feature">Course-to-career matching for Grades 7&ndash;12</div>
@@ -3140,9 +3140,9 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
             <li>Full Guided Discovery Session (20–30 min)</li>
             <li>Personalized ACIA™ pathway summary</li>
             <li>Full interactive pathway maps</li>
-            <li>Complete TC ATO &amp; FTU directory</li>
+            <li>Education &amp; training directory</li>
             <li>Scholarship &amp; funding directory</li>
-            <li>Unlimited ACIA™ career chat</li>
+            <li>Full ACIA™ career chat</li>
             <li>Salary &amp; career progression data</li>
           </ul>
           <button class="plan-cta filled" onclick="checkoutStudent()">Start Free Trial</button>
@@ -3185,7 +3185,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
             <li>Full Career Navigator access</li>
             <li>Counsellor Session mode</li>
             <li>Invite up to 20 students</li>
-            <li>Unlimited ACIA™ career chat</li>
+            <li>Full ACIA™ career chat</li>
             <li>Salary &amp; career progression data</li>
             <li>Downloadable pathway reports</li>
             <li>AACP™ Advisor designation</li>
@@ -3222,7 +3222,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
             <li>Counsellor Session mode</li>
             <li>Career activity launcher</li>
             <li>Invite students to explore</li>
-            <li>Unlimited ACIA™ career chat</li>
+            <li>Full ACIA™ career chat</li>
             <li>Education &amp; scholarship directory</li>
           </ul>
           <button class="plan-cta filled" onclick="checkoutStudent()">Start Free Trial</button>
@@ -5392,12 +5392,12 @@ function openPathway(id) {
     detail.innerHTML = `<div class="gate"><div class="gate-card">
       <div class="gate-title">${p.title} — Premium</div>
       <p class="gate-body">This career profile is available to Premium subscribers. Upgrade to explore all 15 aviation and aerospace careers with full pathway maps, salary data, and education directories.</p>
-      <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/year CAD</span></div>
+      <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span></div>
       <div class="gate-features">
         <div class="gate-feature">All 15 complete career profiles</div>
         <div class="gate-feature">Full step-by-step pathway maps</div>
         <div class="gate-feature">LMI-sourced salary data</div>
-        <div class="gate-feature">Unlimited ACIA™ career chat</div>
+        <div class="gate-feature">Full ACIA™ career chat</div>
       </div>
       <button class="btn-primary" style="width:100%;justify-content:center" onclick="showTab('subscribe')">Unlock Premium Access</button>
     </div></div>`;
@@ -5426,12 +5426,12 @@ function openPathway(id) {
       <div class="gate-card">
         <div class="gate-title">Full Pathway Map — Premium</div>
         <p class="gate-body">Unlock the complete interactive career journey, salary data, and education directory for all 15 pathways.</p>
-        <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/year CAD</span></div>
+        <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span></div>
         <div class="gate-features">
           <div class="gate-feature">Complete step-by-step pathway maps</div>
           <div class="gate-feature">LMI-sourced salary data</div>
-          <div class="gate-feature">TC ATO & FTU directory</div>
-          <div class="gate-feature">Unlimited ACIA™ career chat</div>
+          <div class="gate-feature">Education &amp; training directory</div>
+          <div class="gate-feature">Full ACIA™ career chat</div>
         </div>
         <button class="btn-primary" style="width:100%;justify-content:center" onclick="showTab('subscribe')">Unlock Premium Access</button>
       </div>
