@@ -703,7 +703,6 @@ header{
 .dash-card-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
 .dash-card-title{font-size:15px;font-weight:700;color:var(--fg);margin-bottom:4px}
 .dash-card-sub{font-size:13px;color:var(--fg3);line-height:1.5}
-.dash-card-arrow{font-size:16px;color:var(--crimson);margin-top:10px;display:block}
 .edu-students{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
 .edu-students-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .edu-students-sub{margin:0 0 10px}
@@ -1707,7 +1706,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 
 <!-- ── Student record (teachers and career advisors) ────────────── -->
 <main class="tab-panel" id="tab-studentrecord" role="tabpanel" aria-labelledby="srTitle">
-  <button type="button" class="sr-back" onclick="showTab('dashboard')">&larr; My Students</button>
+  <button type="button" class="sr-back" onclick="showTab('dashboard')">Back to My Students</button>
   <h1 class="dash-welcome" id="srTitle">Student record</h1>
   <p class="dash-sub" id="srSub" style="margin-bottom:20px"></p>
   <div id="srBody"></div>
@@ -1879,7 +1878,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <div style="font-weight:700;font-size:17px;margin-bottom:8px;color:var(--fg)">Story 2: The Aircraft That Couldn't Depart</div>
         <div style="color:var(--fg2);font-size:14px;margin-bottom:16px;max-width:360px;margin-left:auto;margin-right:auto">Follow the AME and avionics team as they race to clear an aircraft for departure. This story unlocks careers in aircraft maintenance, avionics, and structures.</div>
         <div style="font-size:12px;color:var(--fg3);margin-bottom:20px">Premium subscribers get access to all stories and all 15 career profiles.</div>
-        <button class="btn-primary" style="justify-content:center" onclick="showTab('subscribe')">Unlock Premium — $49.99/year</button>
+        <button class="btn-primary" style="justify-content:center" onclick="showTab('subscribe')">Unlock Premium — $49.99/school year or $7.99/month</button>
       </div>
       <div id="s2StoryContent">
       <div style="display:flex;align-items:stretch;border-bottom:1px solid var(--border);margin-bottom:20px" id="s2Progress">
@@ -2071,7 +2070,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <div class="guided-gate-title">Continue Your Discovery</div>
         <p class="guided-gate-body">You've started your Guided Discovery Session. Subscribe to Career Navigator to explore all three career images, complete your guided reflection, and receive a personalized pathway summary with ACIA™ career insights and recommended next steps.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
-          <button class="btn-primary" onclick="showTab('subscribe')">View Plans &rarr;</button>
+          <button class="btn-primary" onclick="showTab('subscribe')">View Plans</button>
           <button class="btn-secondary" onclick="startAssessment()">Try Free Assessment</button>
         </div>
         <p style="font-size:11px;color:var(--fg3)">The free Explore Your Strengths tool is always available — no subscription required.</p>
@@ -2148,7 +2147,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <p class="section-label">Step 1 of 2 — Your Strengths</p>
         <p style="font-size:13px;color:var(--fg2);margin-bottom:20px;line-height:1.6">Rate each area from 1 (not really me) to 5 (this is a core strength). Be honest — there are no right or wrong answers.</p>
         <div class="strength-grid" id="strengthGrid"></div>
-        <button class="btn-primary" onclick="goToStage2()">Next: Work Preferences &rarr;</button>
+        <button class="btn-primary" onclick="goToStage2()">Next: Work Preferences</button>
       </div>
 
       <!-- Stage 2: Preferences -->
@@ -2158,7 +2157,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <div class="pref-grid" id="prefGrid"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-secondary" onclick="goToStage1()">Back</button>
-          <button class="btn-primary" onclick="computeResults()">See My Matches &rarr;</button>
+          <button class="btn-primary" onclick="computeResults()">See My Matches</button>
         </div>
       </div>
 
@@ -2173,7 +2172,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         </div>
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-secondary" onclick="resetDiscovery()">Start Over</button>
-          <button class="btn-primary" onclick="showTab('explore')">Explore All Pathways &rarr;</button>
+          <button class="btn-primary" onclick="showTab('explore')">Explore All Pathways</button>
         </div>
       </div>
 
@@ -2390,7 +2389,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="gate-title">Full Education Directory</div>
       <p class="gate-body">Unlock every institution in the education directory — Canadian colleges, universities and training institutes for pilot, aircraft maintenance, avionics, air traffic and aerospace engineering careers.</p>
       <div class="gate-price">
-        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span>
+        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span>
       </div>
       <div class="gate-features">
         <div class="gate-feature">All 8 institutions in the directory</div>
@@ -2424,7 +2423,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Up to $4,200/yr</span>
         <span class="resource-tag">Apply with provincial student aid</span>
       </div>
-      <a class="resource-link" href="https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/full-time.html" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://www.canada.ca/en/services/benefits/education/student-aid/grants-loans/full-time.html" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2438,7 +2437,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$10,000</span>
         <span class="resource-tag">Apply through your institution</span>
       </div>
-      <a class="resource-link" href="https://studentaid.alberta.ca/scholarships/air-access-bursary/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://studentaid.alberta.ca/scholarships/air-access-bursary/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2452,7 +2451,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Up to 8 awards/yr</span>
         <span class="resource-tag">Apply: November 1–30</span>
       </div>
-      <a class="resource-link" href="https://northernlightsaerofoundation.com/get-involved/scholarships/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://northernlightsaerofoundation.com/get-involved/scholarships/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2466,7 +2465,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Up to $5,000</span>
         <span class="resource-tag">Apply: November annually</span>
       </div>
-      <a class="resource-link" href="https://www.alpa.org/supporting-pilots/benefits-and-assistance/scholarships-and-internships/christina-thomson-scholarship" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://www.alpa.org/supporting-pilots/benefits-and-assistance/scholarships-and-internships/christina-thomson-scholarship" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2480,7 +2479,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$1,000–$2,500</span>
         <span class="resource-tag">Apply: spring</span>
       </div>
-      <a class="resource-link" href="https://rcaffoundation.ca/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://rcaffoundation.ca/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2494,7 +2493,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Glider 16+ · Private pilot 17+</span>
         <span class="resource-tag">Apply through your squadron</span>
       </div>
-      <a class="resource-link" href="https://www.canada.ca/en/department-national-defence/services/cadets-junior-canadian-rangers/cjcr-policy/catos/volume5/54-27.html" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://www.canada.ca/en/department-national-defence/services/cadets-junior-canadian-rangers/cjcr-policy/catos/volume5/54-27.html" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2508,7 +2507,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Up to $5,000</span>
         <span class="resource-tag">First licence</span>
       </div>
-      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-new-wings-scholarship/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-new-wings-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2522,7 +2521,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$2,500</span>
         <span class="resource-tag">COPA members</span>
       </div>
-      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-advanced-flight-training-scholarship/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-advanced-flight-training-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2536,7 +2535,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$1,000</span>
         <span class="resource-tag">Apply: annually through COPA</span>
       </div>
-      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-rene-cutforth-memorial-scholarship/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-rene-cutforth-memorial-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2550,7 +2549,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$1,500–$2,000</span>
         <span class="resource-tag">Check deadlines yearly</span>
       </div>
-      <a class="resource-link" href="https://canadian99s.com/scholarships-awards/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://canadian99s.com/scholarships-awards/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2564,7 +2563,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Several awards</span>
         <span class="resource-tag">Apply through partner sites</span>
       </div>
-      <a class="resource-link" href="https://elevateaviation.ca/bursaries/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://elevateaviation.ca/bursaries/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2578,7 +2577,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">One application</span>
         <span class="resource-tag">Apply online</span>
       </div>
-      <a class="resource-link" href="https://indspire.ca/programs/students/bursaries-scholarships/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://indspire.ca/programs/students/bursaries-scholarships/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2592,7 +2591,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Pilot · AME · Operations</span>
         <span class="resource-tag">Apply: Feb 1 – Apr 30</span>
       </div>
-      <a class="resource-link" href="https://www.bcaviationcouncil.org/scholarship-applications/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://www.bcaviationcouncil.org/scholarship-applications/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2606,7 +2605,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">Up to $5,100/yr</span>
         <span class="resource-tag">Apply with student aid</span>
       </div>
-      <a class="resource-link" href="https://studentaid.alberta.ca/policy/student-aid-policy-manual/eligibility-for-student-loans-and-grants/alberta-student-grants/" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://studentaid.alberta.ca/policy/student-aid-policy-manual/eligibility-for-student-loans-and-grants/alberta-student-grants/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
     <div class="resource-card">
@@ -2620,7 +2619,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         <span class="resource-tag">$2,800/yr</span>
         <span class="resource-tag">Apply with student aid</span>
       </div>
-      <a class="resource-link" href="https://www.canada.ca/en/employment-social-development/services/education/grants/disabilities.html" target="_blank" rel="noopener noreferrer">Official page &#8599;</a>
+      <a class="resource-link" href="https://www.canada.ca/en/employment-social-development/services/education/grants/disabilities.html" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
   </div>
@@ -2630,7 +2629,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="gate-title">Full Scholarship Directory</div>
       <p class="gate-body">Premium access unlocks every listing in this directory, with eligibility details and links to each official application page. Updated annually.</p>
       <div class="gate-price">
-        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span>
+        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span>
       </div>
       <div class="gate-features">
         <div class="gate-feature">Every scholarship and grant listing, with official links</div>
@@ -2817,7 +2816,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="gate-title">My Courses is a Premium feature</div>
       <p class="gate-body">Plan your high school courses with confidence. See which careers your courses open, check them against verified university, college, apprenticeship and trades requirements, and build a plan to share with your family and counsellor.</p>
       <div class="gate-price">
-        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span>
+        <span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span>
       </div>
       <div class="gate-features">
         <div class="gate-feature">Course-to-career matching for Grades 7&ndash;12</div>
@@ -3161,7 +3160,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
           <div class="plan-badge-top">Most Popular</div>
           <div class="plan-role">Premium Student</div>
           <div class="plan-price"><span class="plan-price-num">$49.99</span><span class="plan-price-period">/school year</span></div>
-          <div class="plan-price-cad">CAD + GST · Sep 1 – Aug 31 · 7-day free trial</div>
+          <div class="plan-price-cad">or <strong>$7.99/month</strong> · CAD + GST · 7-day free trial</div>
           <ul class="plan-features">
             <li>Full Guided Discovery Session (20–30 min)</li>
             <li>Personalized ACIA™ pathway summary</li>
@@ -3171,7 +3170,8 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
             <li>Full ACIA™ career chat</li>
             <li>Salary &amp; career progression data</li>
           </ul>
-          <button class="plan-cta filled" onclick="checkoutStudent()">Start Free Trial</button>
+          <button class="plan-cta filled" onclick="checkoutStudent('yearly')">Start Free Trial — $49.99/school year</button>
+          <button class="plan-cta" style="margin-top:8px" onclick="checkoutStudent('monthly')">Start Free Trial — $7.99/month</button>
         </div>
         <div class="plan-card" id="plan-invited">
           <div class="plan-role">Advisor-Invited Student</div>
@@ -3766,7 +3766,7 @@ function applyNavContext(id) {
   if (!panel || !parent) return;
   var bar = panel.querySelector(':scope > .ctx-back');
   if (!bar) { bar = document.createElement('div'); bar.className = 'ctx-only ctx-back'; panel.insertBefore(bar, panel.firstChild); }
-  bar.innerHTML = '<button type="button" onclick="showTab(\'' + parent + '\')">← Back to ' + NAV_NAMES[parent] + '</button>';
+  bar.innerHTML = '<button type="button" onclick="showTab(\'' + parent + '\')">Back to ' + NAV_NAMES[parent] + '</button>';
 }
 
 function applyFreemiumGates() {
@@ -5593,7 +5593,7 @@ function openPathway(id) {
     detail.innerHTML = `<div class="gate"><div class="gate-card">
       <div class="gate-title">${p.title} — Premium</div>
       <p class="gate-body">This career profile is available to Premium subscribers. Upgrade to explore all 15 aviation and aerospace careers with full pathway maps, salary data, and education directories.</p>
-      <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span></div>
+      <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span></div>
       <div class="gate-features">
         <div class="gate-feature">All 15 complete career profiles</div>
         <div class="gate-feature">Full step-by-step pathway maps</div>
@@ -5627,7 +5627,7 @@ function openPathway(id) {
       <div class="gate-card">
         <div class="gate-title">Full Pathway Map — Premium</div>
         <p class="gate-body">Unlock the complete interactive career journey, salary data, and education directory for all 15 pathways.</p>
-        <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year CAD · 7-day free trial</span></div>
+        <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span></div>
         <div class="gate-features">
           <div class="gate-feature">Complete step-by-step pathway maps</div>
           <div class="gate-feature">LMI-sourced salary data</div>
@@ -6349,7 +6349,7 @@ function startFree() {
   showTab('pathways');
 }
 
-async function initiateCheckout(plan, inviteCode) {
+async function initiateCheckout(plan, inviteCode, billing) {
   const token = localStorage.getItem('navigatorToken');
   if (!token) {
     showAuthModal('Sign in to subscribe');
@@ -6368,6 +6368,7 @@ async function initiateCheckout(plan, inviteCode) {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         plan,
+        billing: billing || undefined,
         invite_code: inviteCode || undefined,
         return_url: `${location.origin}${location.pathname}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       }),
@@ -6420,7 +6421,7 @@ function closeCheckout() {
 }
 function setCheckoutStatus(msg) { const s = document.getElementById('checkoutStatus'); if (s) s.textContent = msg; }
 
-function checkoutStudent() { initiateCheckout('premium_student'); }
+function checkoutStudent(billing) { initiateCheckout('premium_student', undefined, billing === 'monthly' ? 'monthly' : 'yearly'); }
 function checkoutAdvisor() { initiateCheckout('career_advisor'); }
 
 function toggleInviteForm() {
@@ -9232,10 +9233,10 @@ function mcRender() {
   mcRenderStages();
 
   var nav = document.getElementById('mcStageNav');
-  var prev = mcStage > 1 ? '<button class="btn-secondary" type="button" onclick="mcGoStage(' + (mcStage - 1) + ', true)">← ' + mcEsc(labels[mcStage - 2][0]) + '</button>' : '<span></span>';
+  var prev = mcStage > 1 ? '<button class="btn-secondary" type="button" onclick="mcGoStage(' + (mcStage - 1) + ', true)">' + mcEsc(labels[mcStage - 2][0]) + '</button>' : '<span></span>';
   // The careers step's preview and course-first step 1 have their own "next" buttons.
   var ownNext = (mcStage === mcCareerStep() && nc) || (courseFirst && mcStage === 1);
-  var next = (mcStage < 3 && !ownNext) ? '<button class="btn-primary" type="button" onclick="mcGoStage(' + (mcStage + 1) + ', true)">' + mcEsc(labels[mcStage][0]) + ' →</button>' : '';
+  var next = (mcStage < 3 && !ownNext) ? '<button class="btn-primary" type="button" onclick="mcGoStage(' + (mcStage + 1) + ', true)">' + mcEsc(labels[mcStage][0]) + '</button>' : '';
   nav.innerHTML = prev + next;
 }
 
@@ -9323,7 +9324,7 @@ function mcCoursesFirstHtml() {
   return mcSection('My high school courses', mcCoursesHtml(), 'Mark the Alberta courses you’ve taken and the ones you’re planning or considering.') +
     '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's' : '') + ' already meet the course requirements for ' + open + ' career' + (open === 1 ? '' : 's') + '.' : 'Mark a few courses to see which careers they open.') + '</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">See every career and which courses each one still needs.</p></div>' +
-      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open →</button></section>' +
+      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>' +
     mcSection('Alberta High School Diploma', mcDiplomaHtml()) +
     mcSection('My course-planning journey', mcJourneyHtml());
 }
@@ -9436,8 +9437,8 @@ function mcPreviewHtml() {
   return '<h3 class="mc-step-title">' + title + '</h3>' + rows +
     '<p class="mc-note">These are exploration suggestions, not admission or eligibility decisions. Subjects come from each program’s verified main admission route.</p>' +
     '<div class="mc-actions">' + (courseFirst
-      ? '<button class="btn-primary" type="button" onclick="mcGoStage(3, true)">See routes after high school →</button>'
-      : '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See the full course plan →</button>') + '</div>';
+      ? '<button class="btn-primary" type="button" onclick="mcGoStage(3, true)">See routes after high school</button>'
+      : '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See the full course plan</button>') + '</div>';
 }
 
 // ── Course → career matching (course-first flow) ─────────────────
@@ -9926,7 +9927,7 @@ function mcSummaryHtml(where) {
     var locked = typeof navigatorPlan !== 'undefined' && (navigatorPlan === 'free' || navigatorPlan === 'expired');
     return '<p class="section-label" style="margin-bottom:6px">Start here' + (locked ? ' · Premium' : '') + '</p>' +
       '<h3 class="mc-step-title" style="margin-bottom:6px">My Courses</h3><p class="mc-hint">' + lead + '</p>' + (locked ? '' : stats) +
-      '<button class="btn-primary" type="button" onclick="showTab(\'courses\')">' + (locked ? 'See My Courses (Premium)' : fresh ? 'Start with my courses' : 'Continue my course plan') + ' →</button>';
+      '<button class="btn-primary" type="button" onclick="showTab(\'courses\')">' + (locked ? 'See My Courses (Premium)' : fresh ? 'Start with my courses' : 'Continue my course plan') + '</button>';
   }
   if (!mcPlan.careers.length && !mcMarkedCount() && mcPlan.grade === null) {
     return '<p class="section-label" style="margin-bottom:6px">My Courses &amp; Career Pathways</p><p class="mc-empty" style="margin-bottom:10px">Plan which high school courses keep your career options open.</p><button class="btn-secondary" type="button" onclick="showTab(\'courses\')">Start my course plan</button>';

@@ -15159,8 +15159,10 @@ async function handleNavigatorCheckout(request, user, env) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'Payments are not available yet. Please try again later.' }, 503);
   const consentErr = await requireNavigatorConsent(env, userId, 'payments'); if (consentErr) return consentErr;
   const planMeta = NAVIGATOR_PLANS[plan];
-  const priceId = env[planMeta.priceEnv];
-  if (!priceId) return json({ error: `Price ID not configured for plan ${plan}` }, 500);
+  // Premium Student is sold per school year ($49.99) or monthly ($7.99); same features.
+  const monthly = plan === 'premium_student' && body.billing === 'monthly';
+  const priceId = env[monthly ? 'STRIPE_NAVIGATOR_PRICE_STUDENT_MONTHLY' : planMeta.priceEnv];
+  if (!priceId) return json({ error: `Price ID not configured for plan ${plan}${monthly ? ' (monthly)' : ''}` }, 500);
 
   const userRow = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(userId).first();
   if (!userRow) return json({ error: 'User not found' }, 404);
@@ -15228,9 +15230,10 @@ async function handleNavigatorCheckout(request, user, env) {
     ['customer', customerId],
     ['metadata[user_id]', userId],
     ['metadata[plan]', plan],
+    ['metadata[billing]', monthly ? 'monthly' : 'yearly'],
     ...(inviteCodeId ? [['metadata[invite_code_id]', inviteCodeId]] : []),
     // Trial periods: premium_student trials run to Aug 31 (school year end); others get 7 days
-    ...(plan === 'premium_student'
+    ...(plan === 'premium_student' && !monthly
       ? [['subscription_data[trial_end]', String(Math.floor(new Date(schoolYearExpiry()).getTime() / 1000))]]
       : plan !== 'advisor_invited'
         ? [['subscription_data[trial_period_days]', '7']]
