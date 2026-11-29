@@ -3184,11 +3184,11 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
           <ul class="plan-features">
             <li>Full Career Navigator access</li>
             <li>Counsellor Session mode</li>
-            <li>Invite up to 20 students</li>
+            <li>Invite up to 20 students (5 during the free trial)</li>
             <li>Full ACIA™ career chat</li>
             <li>Salary &amp; career progression data</li>
-            <li>Downloadable pathway reports</li>
-            <li>AACP™ Advisor designation</li>
+            <li>View plans students share with you</li>
+            <li>Pathway reviews with feedback and next steps</li>
           </ul>
           <button class="plan-cta filled" onclick="checkoutAdvisor()">Start Free Trial</button>
         </div>
@@ -6231,7 +6231,7 @@ async function redeemPilotCode() {
     // Update chat banner
     const banner = document.getElementById('chatUpgradeBanner');
     if (banner) {
-      banner.innerHTML = '<strong>Pilot access active.</strong> Unlimited ACIA™ career mentorship — powered by AI.';
+      banner.innerHTML = '<strong>Pilot access active.</strong> Full ACIA™ career mentorship — powered by AI.';
       banner.style.background = 'color-mix(in srgb,var(--gold) 12%,transparent)';
       banner.style.borderColor = 'color-mix(in srgb,var(--gold) 30%,transparent)';
       banner.style.color = 'var(--gold)';
@@ -6417,7 +6417,7 @@ async function submitResetPassword() {
       const banner = document.getElementById('chatUpgradeBanner');
       if (banner) {
         const label = sub.status === 'trialing' ? 'Trial access active.' : 'Premium access active.';
-        banner.innerHTML = `<strong>${label}</strong> Unlimited ACIA™ career mentorship — powered by AI.`;
+        banner.innerHTML = `<strong>${label}</strong> Full ACIA™ career mentorship — powered by AI.`;
         banner.style.background = 'color-mix(in srgb,var(--gold) 12%,transparent)';
         banner.style.borderColor = 'color-mix(in srgb,var(--gold) 30%,transparent)';
         banner.style.color = 'var(--gold)';
