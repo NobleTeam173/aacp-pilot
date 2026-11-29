@@ -1207,6 +1207,14 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 .acia-more p{margin:4px 0 0}
 .acia-more-modal{font-size:13px}
 .acia-cites{margin-top:8px;font-size:12px;color:var(--fg3)}
+.acia-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acia-actions button{background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--fg);font:inherit;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer}
+.acia-actions button:hover:not(:disabled){border-color:var(--crimson)}
+.acia-actions button:disabled{color:#1f8a73;cursor:default}
+.chat-privacy{font-size:11px;color:var(--fg3);margin:6px 14px 0;line-height:1.4}
+.fy-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
+.fy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.fy-clear{background:none;border:none;color:var(--fg3);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .acia-cites a{color:var(--crimson)}
 .del-account-row{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .del-link{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:#c0392b;text-decoration:underline;cursor:pointer;min-height:32px}
@@ -1534,6 +1542,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 
     <!-- First-time student state -->
     <div class="mc-summary-card mc-dash-hero" id="mcDashCard"></div>
+    <div id="dashForYou" style="display:none"></div>
     <div class="dash-student-new" id="dashStudentNew">
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px">
         <div style="font-size:14px;font-weight:700;color:var(--fg);margin-bottom:14px">Welcome! Where would you like to begin?</div>
@@ -2641,7 +2650,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 <main class="tab-panel" id="tab-chat" role="tabpanel">
   <p class="section-label">AI Career Mentor</p>
   <h2 class="section-title">Ask ACIA™</h2>
-  <p class="section-sub">ACIA™ is AACP's proprietary Aviation Career Intelligence &amp; Advising system. Ask about pathways, Transport Canada licensing, training requirements, and how to break into the industry. Premium subscribers receive unlimited access and personalized pathway summaries generated through the full Guided Discovery experience.</p>
+  <p class="section-sub">ACIA™ is AACP's proprietary Aviation Career Intelligence &amp; Advising system. Ask about pathways, Transport Canada licensing, training requirements, and how to break into the industry. Premium subscribers receive full access and personalized pathway summaries generated through the full Guided Discovery experience.</p>
 
   <div class="chat-container">
     <div class="chat-header">
@@ -2653,7 +2662,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="chat-status">Online</div>
     </div>
     <div class="chat-upgrade-banner" id="chatUpgradeBanner">
-      <strong>Free preview — 3 questions remaining.</strong> Upgrade to Premium for unlimited career mentorship.
+      <strong>Free preview — 3 questions remaining.</strong> Upgrade to Premium for full ACIA™ career mentorship.
       <button onclick="showTab('subscribe')" style="margin-left:auto;font-size:11px;font-weight:600;background:none;border:none;color:var(--gold);cursor:pointer;white-space:nowrap">Upgrade</button>
     </div>
     <div class="chat-messages" id="chatMessages">
@@ -2663,6 +2672,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
         What would you like to explore?
       </div>
     </div>
+    <p class="chat-privacy">ACIA™ remembers which careers and topics you ask about — never your messages — to recommend pathways for you. Only you can see this, and you can clear it from your dashboard.</p>
     <div class="chat-input-row">
       <textarea class="chat-input" id="chatInput" placeholder="Ask about a career, licence, or training program…" rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
       <button class="chat-send" onclick="sendChat()" aria-label="Send">&#8250;</button>
@@ -2772,7 +2782,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <div class="compare-view" id="cmpView-demand">
         <div id="cmpFreeGate" style="display:none;padding:28px 16px;text-align:center;border:1px solid var(--border);border-radius:var(--radius)">
           <div style="font-weight:700;font-size:16px;margin-bottom:8px;color:var(--fg)">Upgrade for Advanced Comparisons</div>
-          <div style="color:var(--fg2);font-size:13px;margin-bottom:16px">Job demand data, regional breakdowns, and unlimited career comparisons are available on Premium.</div>
+          <div style="color:var(--fg2);font-size:13px;margin-bottom:16px">Job demand data, regional breakdowns, and side-by-side comparisons of up to 5 careers are available on Premium.</div>
           <button class="btn-primary" style="justify-content:center" onclick="showTab('subscribe')">View Premium Plans</button>
         </div>
         <div id="cmpDemandCards"></div>
@@ -2995,7 +3005,7 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
       <!-- Upgrade nudge for free users -->
       <div id="pathwayUpgradeNudge" style="display:none;padding:16px;background:var(--crimson-soft);border:1px solid var(--crimson-light);border-radius:var(--radius);margin-bottom:20px;text-align:center">
         <p style="font-size:13px;font-weight:600;color:#e05575;margin:0 0 6px">Unlock Your Full Pathway</p>
-        <p style="font-size:12px;color:var(--fg2);margin:0 0 12px">Premium subscribers get complete pathway maps, salary data, the full education directory, and unlimited ACIA™ chat.</p>
+        <p style="font-size:12px;color:var(--fg2);margin:0 0 12px">Premium subscribers get complete pathway maps, salary data, the full education directory, and full ACIA™ chat.</p>
         <button class="btn-primary" onclick="scrollToPlans()">View Plans</button>
       </div>
 
@@ -3396,7 +3406,7 @@ var ACIA_TIPS = {
     default: [
       { text: '<strong>Careers you save appear here</strong> along with a recommended roadmap, next steps, and progress milestones. Start in Career Discovery to build your pathway.' },
       { text: '<strong>Roadmap steps are ACIA™-generated guidance</strong> based on Transport Canada requirements and industry norms. Individual timelines and costs vary. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' },
-      { text: '<strong>Upgrade to Premium</strong> for the full Guided Discovery Session, personalized pathway summaries, and unlimited ACIA™ career mentorship.' }
+      { text: '<strong>Upgrade to Premium</strong> for the full Guided Discovery Session, personalized pathway summaries, and full ACIA™ career mentorship.' }
     ]
   }
 };
@@ -3843,6 +3853,7 @@ function navDashCareer(id) {
 }
 
 function renderStudentDashboard() {
+  if (typeof navRenderForYou === 'function') navRenderForYou();
   var pathway = loadPathway();
   var saved = pathway.saved || [];
   var newEl = document.getElementById('dashStudentNew');
@@ -4374,6 +4385,7 @@ async function loadNavigatorProfile(token) {
     showSignOutLink();
     navSharingAfterLogin();
     navLoadConsent(true);
+    navLoadInterests();
   } catch(e) {
     // Network error — fall back to localStorage role if available
     if (navigatorRole) {
@@ -5993,6 +6005,141 @@ function autoResize(el) {
 }
 // ACIA™ replies are plain text with **bold** and "• " bullets; render them safely.
 var aciaLastCareerId = null;
+/* ── ACIA™ interest signals → recommendations ─────────────────────────────
+   The server keeps which careers and topics ACIA™ recognized in the student's
+   questions (IDs and counts — never their words). They power "For you" on the
+   dashboard, actions on ACIA™ replies and My Courses suggestions. Private to the
+   student: never shown to teachers, counsellors or parents. */
+var navAciaInterests = null;
+var NAV_ACIA_TOPIC_LABEL = { salary: 'pay', cost: 'training costs', time: 'how long it takes', courses: 'high school courses', education: 'programs and admission', outlook: 'job outlook', steps: 'licences and steps', day_to_day: 'day-to-day work', skills: 'skills', explore: 'ways to try it', subject_link: 'school subjects', compare: 'comparisons' };
+function navIsStudentView() { return navigatorRole !== 'teacher' && navigatorRole !== 'advisor'; }
+async function navLoadInterests() {
+  var t = navShareToken();
+  if (!t) { navAciaInterests = null; return; }
+  try {
+    var r = await fetch(NAV_API + '/navigator/interests', { headers: { 'Authorization': 'Bearer ' + t } });
+    if (!r.ok) return;
+    navAciaInterests = await r.json();
+  } catch (e) { return; }
+  navAfterInterests();
+}
+function navAfterInterests() {
+  if (document.getElementById('tab-dashboard') && document.getElementById('tab-dashboard').classList.contains('active')) navRenderForYou();
+  var courses = document.getElementById('tab-courses');
+  if (courses && courses.classList.contains('active') && typeof mcRenderStages === 'function') { try { mcRenderStages(); } catch (e) {} }
+}
+// Mirror what the server just recorded, so recommendations update without a reload.
+function navMergeSignals(sig) {
+  if (!sig) return;
+  navAciaInterests = navAciaInterests || { careers: {}, subjects: {}, sectors: {} };
+  var now = new Date().toISOString();
+  (sig.careers || []).forEach(function (id) {
+    var c = navAciaInterests.careers[id] || { n: 0, topics: {} };
+    c.n = (c.n || 0) + 1; c.last = now; c.topics = c.topics || {};
+    if (sig.topic) c.topics[sig.topic] = (c.topics[sig.topic] || 0) + 1;
+    navAciaInterests.careers[id] = c;
+  });
+  if (sig.subject) navAciaInterests.subjects[sig.subject] = (navAciaInterests.subjects[sig.subject] || 0) + 1;
+  if (sig.sector) navAciaInterests.sectors[sig.sector] = (navAciaInterests.sectors[sig.sector] || 0) + 1;
+}
+// Title and grouping for any career ID (aviation pathways or My Courses careers).
+function navCareerInfo(id) {
+  var c = typeof mcCareer === 'function' ? mcCareer(id) : null;
+  var p = (typeof PATHWAYS !== 'undefined' ? PATHWAYS : []).filter(function (x) { return x.id === id; })[0];
+  var cmp = (typeof COMPARE_CAREERS !== 'undefined' ? COMPARE_CAREERS : []).filter(function (x) { return x.id === id; })[0];
+  if (!c && !p && cmp) return { id: id, title: cmp.title, group: cmp.sector || '', sectorLabel: cmp.sector || '', compareOnly: true };
+  if (!c && !p) return null;
+  var sectorName = c ? ((MC_SECTORS.filter(function (s) { return s.id === c.sector; })[0] || {}).name || '') : '';
+  return { id: id, title: (c && c.title) || p.title, group: (c && (c.avSector || c.sector)) || (p && p.sector) || '', sectorLabel: (c && c.avSector) || sectorName || (p && SECTORS && SECTORS[p.sector] ? SECTORS[p.sector].label || '' : '') };
+}
+function navAciaExplored() {
+  var cs = (navAciaInterests && navAciaInterests.careers) || {};
+  return Object.keys(cs).map(function (id) { return { id: id, n: cs[id].n || 1, last: cs[id].last || '', topics: cs[id].topics || {}, info: navCareerInfo(id) }; })
+    .filter(function (x) { return x.info; })
+    .sort(function (a, b) { return b.n - a.n || String(b.last).localeCompare(String(a.last)); });
+}
+function navTopicWords(topics) {
+  return Object.keys(topics || {}).filter(function (k) { return NAV_ACIA_TOPIC_LABEL[k]; })
+    .sort(function (a, b) { return topics[b] - topics[a]; }).slice(0, 2).map(function (k) { return NAV_ACIA_TOPIC_LABEL[k]; });
+}
+// Recommendations: careers asked about but not saved yet, then close relatives of the top one.
+function navForYouItems() {
+  var explored = navAciaExplored();
+  if (!explored.length) return [];
+  var items = [];
+  explored.forEach(function (x) {
+    if (items.length >= 3 || isPathwaySaved(x.id)) return;
+    var words = navTopicWords(x.topics);
+    items.push({ id: x.id, title: x.info.title, why: 'You asked ACIA™ about it' + (x.n > 1 ? ' ' + x.n + ' times' : '') + (words.length ? ' — ' + mcJoinWords(words) : '') });
+  });
+  var top = explored[0];
+  if (top && top.info.group && typeof mcCareerList === 'function') {
+    var exploredIds = explored.map(function (x) { return x.id; });
+    mcCareerList().filter(function (c) {
+      return c.id !== top.id && (c.avSector || c.sector) === top.info.group && exploredIds.indexOf(c.id) < 0 && !isPathwaySaved(c.id);
+    }).slice(0, Math.max(0, 4 - items.length)).forEach(function (c) {
+      items.push({ id: c.id, title: c.title, why: 'Similar to ' + top.info.title + ', which you asked ACIA™ about' });
+    });
+  }
+  return items;
+}
+function navRenderForYou() {
+  var el = document.getElementById('dashForYou'); if (!el) return;
+  var items = navIsStudentView() ? navForYouItems() : [];
+  if (!items.length) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = '<section class="fy-card" aria-labelledby="fyTitle"><div class="fy-head"><div class="dash-section-title" id="fyTitle" style="margin:0">For you</div>' +
+    '<button type="button" class="fy-clear" onclick="navClearInterests()">Clear ACIA™ history</button></div>' +
+    '<p class="share-meta" style="margin:0 0 10px">Based on the careers you’ve asked ACIA™ about. ACIA™ keeps the careers and topics — never your messages — and only you can see this.</p>' +
+    items.map(function (it) {
+      return '<div class="share-row fy-item"><div class="share-who"><div class="share-name">' + escHtml(it.title) + '</div><div class="share-meta">' + escHtml(it.why) + '</div></div>' +
+        '<div class="share-actions"><button type="button" class="btn-secondary" onclick="navOpenCareer(\'' + it.id + '\')">View pathway</button>' +
+        '<button type="button" class="btn-primary" onclick="navForYouSave(\'' + it.id + '\')">Save to my plan</button></div></div>';
+    }).join('') + '</section>';
+}
+// Open the best view of a career: its pathway, its My Courses routes, or Compare.
+function navOpenCareer(id) {
+  var info = navCareerInfo(id);
+  if (info && info.compareOnly) { mcOpenCompare([id]); return; }
+  openSavedCareer(id);
+}
+function navSaveCareer(id) {
+  if (isPathwaySaved(id)) return;
+  var info = navCareerInfo(id); if (!info) return;
+  if (typeof mcCareer === 'function' && mcCareer(id)) mcSaveToPathway(id);
+  else toggleSavePathway(id, info.title, info.sectorLabel);
+}
+function navForYouSave(id) {
+  navSaveCareer(id);
+  if (isPathwaySaved(id)) showToast('Saved to your career plan.');
+  renderStudentDashboard();
+}
+async function navClearInterests() {
+  if (!confirm('Clear what ACIA™ has learned about the careers you’ve asked about? Your saved careers and plans stay.')) return;
+  var t = navShareToken(); if (!t) return;
+  try {
+    var r = await fetch(NAV_API + '/navigator/interests/clear', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } });
+    if (!r.ok) throw new Error();
+    navAciaInterests = { careers: {}, subjects: {}, sectors: {} };
+    navRenderForYou();
+    showToast('ACIA™ history cleared.');
+  } catch (e) { showToast('Couldn’t clear it just now. Please try again.'); }
+}
+// Buttons under an ACIA™ reply about a specific career.
+function aciaActionsHtml(id) {
+  var info = navCareerInfo(id); if (!info) return '';
+  var saved = isPathwaySaved(id);
+  var canCompare = (typeof COMPARE_CAREERS !== 'undefined' ? COMPARE_CAREERS : []).some(function (c) { return c.id === id; });
+  return '<div class="acia-actions">' +
+    (navIsStudentView() ? '<button type="button" ' + (saved ? 'disabled>✓ In my plan' : 'onclick="aciaSaveCareer(\'' + id + '\', this)">+ Save ' + escHtml(info.title) + ' to my plan') + '</button>' : '') +
+    '<button type="button" onclick="navOpenCareer(\'' + id + '\')">See the pathway</button>' +
+    (canCompare ? '<button type="button" onclick="mcOpenCompare([\'' + id + '\'])">Compare</button>' : '') + '</div>';
+}
+function aciaSaveCareer(id, btn) {
+  navSaveCareer(id);
+  if (isPathwaySaved(id) && btn) { btn.disabled = true; btn.textContent = '✓ In my plan'; }
+}
+
 function aciaFormatReply(text, data) {
   var html = escHtml(String(text)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   if (data && data.label) html = '<span class="acia-label">' + escHtml(data.label) + '</span><br>' + html;
@@ -6002,6 +6149,7 @@ function aciaFormatReply(text, data) {
       return '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(c.label || 'Official source') + '</a>';
     }).join(' · ') + '</div>';
   }
+  if (data && data.careerId && data.source !== 'safety') html += aciaActionsHtml(data.careerId);
   return html;
 }
 
@@ -6015,7 +6163,7 @@ function sendChat() {
   }
   if (navigatorPlan === 'expired') {
     if (chatQuestionsLeft <= 0) {
-      showToast('Resubscribe to restore unlimited ACIA™ chat.');
+      showToast('Resubscribe to restore full ACIA™ chat.');
       showTab('subscribe');
       return;
     }
@@ -6047,6 +6195,7 @@ function sendChat() {
         if (typing) typing.remove();
         const reply = data.reply || data.error || 'I encountered an issue — please try again.';
         if (data.careerId) aciaLastCareerId = data.careerId;
+        if (data.signals) navMergeSignals(data.signals);
         messagesEl.innerHTML += `<div class="msg bot">${aciaFormatReply(reply, data)}</div>`;
         messagesEl.scrollTop = messagesEl.scrollHeight;
         chatHistory.push({ role: 'assistant', content: reply });
@@ -6065,9 +6214,9 @@ function sendChat() {
   chatQuestionsLeft--;
   const banner = document.getElementById('chatUpgradeBanner');
   if (chatQuestionsLeft > 0) {
-    banner.innerHTML = `<strong>${chatQuestionsLeft} question${chatQuestionsLeft !== 1 ? 's' : ''} remaining (free preview).</strong> Upgrade for unlimited access. <button onclick="showTab('subscribe')" style="margin-left:auto;font-size:11px;font-weight:600;background:none;border:none;color:var(--gold);cursor:pointer;white-space:nowrap">Upgrade</button>`;
+    banner.innerHTML = `<strong>${chatQuestionsLeft} question${chatQuestionsLeft !== 1 ? 's' : ''} remaining (free preview).</strong> Upgrade for full access. <button onclick="showTab('subscribe')" style="margin-left:auto;font-size:11px;font-weight:600;background:none;border:none;color:var(--gold);cursor:pointer;white-space:nowrap">Upgrade</button>`;
   } else {
-    banner.innerHTML = `<strong>Free preview limit reached.</strong> Upgrade to Premium for unlimited ACIA™ career mentorship. <button onclick="showTab('subscribe')" style="margin-left:auto;font-size:11px;font-weight:600;background:none;border:none;color:var(--gold);cursor:pointer;white-space:nowrap">Upgrade</button>`;
+    banner.innerHTML = `<strong>Free preview limit reached.</strong> Upgrade to Premium for full ACIA™ career mentorship. <button onclick="showTab('subscribe')" style="margin-left:auto;font-size:11px;font-weight:600;background:none;border:none;color:var(--gold);cursor:pointer;white-space:nowrap">Upgrade</button>`;
   }
   setTimeout(() => {
     messagesEl.innerHTML += `<div class="msg bot" id="typing">ACIA is thinking&hellip;</div>`;
@@ -6646,7 +6795,7 @@ async function submitResetPassword() {
       // Show expired notice on ACIA chat banner too
       const banner = document.getElementById('chatUpgradeBanner');
       if (banner) {
-        banner.innerHTML = `<strong>Subscription ended.</strong> <a href="#" onclick="showTab('subscribe');return false;" style="color:inherit;font-weight:700;text-decoration:underline">Resubscribe</a> to restore unlimited ACIA™ chat.`;
+        banner.innerHTML = `<strong>Subscription ended.</strong> <a href="#" onclick="showTab('subscribe');return false;" style="color:inherit;font-weight:700;text-decoration:underline">Resubscribe</a> to restore full ACIA™ chat.`;
       }
     }
   } catch {}
@@ -7795,7 +7944,7 @@ function toggleCmpCareer(id) {
   if (idx === -1) {
     var maxAllowed = navigatorPlan === 'free' ? 2 : 5;
     if (cmpSelected.length >= maxAllowed) {
-      if (navigatorPlan === 'free') { showToast('Free plan: compare up to 2 careers. Upgrade for unlimited.'); showTab('subscribe'); }
+      if (navigatorPlan === 'free') { showToast('Free plan: compare up to 2 careers. Premium compares up to 5.'); showTab('subscribe'); }
       buildCmpToggles(); return;
     }
     cmpSelected.push(id);
@@ -9418,13 +9567,15 @@ function mcToggleAllSuggestions() { mcShowAllSuggestions = !mcShowAllSuggestions
 // Rank every career by how well its topics match the student's answers.
 // Enjoy and good-at count equally; a topic in both counts twice.
 function mcSuggestions() {
-  if (!mcPlan.interests.length && !mcPlan.strengths.length) return [];
+  var acia = (typeof navAciaInterests !== 'undefined' && navAciaInterests && navIsStudentView()) ? (navAciaInterests.careers || {}) : {};
+  if (!mcPlan.interests.length && !mcPlan.strengths.length && !Object.keys(acia).length) return [];
   return mcCareerList().map(function (c) {
     var topics = MC_CAREER_TOPICS[c.id] || [];
     var enjoy = topics.filter(function (t) { return mcPlan.interests.indexOf(t) >= 0; });
     var good = topics.filter(function (t) { return mcPlan.strengths.indexOf(t) >= 0; });
     var matched = topics.filter(function (t) { return enjoy.indexOf(t) >= 0 || good.indexOf(t) >= 0; }).length;
-    return { id: c.id, sector: c.sector, enjoy: enjoy, good: good, score: enjoy.length + good.length, fit: topics.length ? matched / topics.length : 0 };
+    var asked = acia[c.id] ? (acia[c.id].n || 1) : 0;
+    return { id: c.id, sector: c.sector, enjoy: enjoy, good: good, acia: asked, score: enjoy.length + good.length + (asked ? 1 : 0), fit: topics.length ? matched / topics.length : 0 };
   }).filter(function (s) { return s.score > 0; })
     // Most matching answers first; ties go to careers whose profile is more fully covered.
     .sort(function (a, b) { return b.score - a.score || b.fit - a.fit || mcCareerTitle(a.id).localeCompare(mcCareerTitle(b.id)); });
@@ -9461,6 +9612,7 @@ function mcIdeaCard(s) {
   if (both.length) why.push('you enjoy and are good at ' + labels(both));
   if (enjoyOnly.length) why.push('you enjoy ' + labels(enjoyOnly));
   if (goodOnly.length) why.push('you’re good at ' + labels(goodOnly));
+  if (s.acia) why.push('you asked ACIA™ about it');
   var added = mcPlan.careers.indexOf(s.id) >= 0;
   return '<button type="button" class="mc-idea' + (added ? ' added' : '') + '" aria-pressed="' + added + '" onclick="mcToggleCareer(\'' + s.id + '\')">' +
     '<span class="mc-idea-title">' + (added ? '✓ ' : '+ ') + mcEsc(mcCareerTitle(s.id)) + '</span>' +

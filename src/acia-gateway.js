@@ -325,7 +325,12 @@ export async function gatewayAnswer(env, input, { callExternal = callProvider } 
   const it = interpret(message, input?.context || {});
   const careerId = it.careers[0] || null;
   const note = pii ? PRIVACY_NOTE + '\n\n' : '';
-  const done = (r, source, extra = {}) => ({ reply: note + r.text, source, citations: r.citations || [], careerId, ...extra });
+  // Interest signals for recommendations: only IDs from the fixed lists above —
+  // never the student's words. Not produced for safety or empty messages.
+  // Only the career ACIA answers about (all of them for a comparison), so a leftover word
+  // like "engineer" in "aircraft maintenance engineer" doesn't count as a second interest.
+  const signals = { careers: it.intent === 'compare' ? it.careers.slice(0, 3) : it.careers.slice(0, 1), intent: it.intent, subject: it.subject, sector: it.sector, followUp: it.usedContext };
+  const done = (r, source, extra = {}) => ({ reply: note + r.text, source, citations: r.citations || [], careerId, signals, ...extra });
 
   if (it.intent === 'greeting' && !careerId) return { reply: note + HELP, source: 'knowledge_base', citations: [] };
   if (it.intent === 'scholarship') return done({ text: 'The **Scholarships & funding** tab lists grants, bursaries and awards with their official sources. ' + (careerId ? 'Many apply to students heading into ' + careerById(careerId).title + ' training.' : '') }, 'knowledge_base');

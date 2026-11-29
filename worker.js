@@ -15684,6 +15684,84 @@ async function handleNavigatorSharingView(request, user, env, shareId) {
   });
 }
 
+// ── ACIA™ interest signals (Career Navigator) ────────────────────────────────
+// Which careers, topics, subjects and sectors ACIA™ recognized in a student's
+// questions — IDs and counts only, never message text. They drive the student's
+// own recommendations, aren't shared with educators (owner decision 2026-11-28),
+// are cleared when ACIA™ consent is withdrawn or the student clears them, and
+// are emptied on account deletion.
+const ACIA_TOPICS = ['salary', 'cost', 'time', 'courses', 'education', 'outlook', 'steps', 'day_to_day', 'skills', 'explore', 'overview', 'subject_link', 'compare'];
+const ACIA_MAX_CAREERS = 40;
+let aciaInterestTableReady = false;
+async function ensureAciaInterestTable(db) {
+  if (aciaInterestTableReady) return;
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS navigator_acia_interests (
+      user_id    TEXT PRIMARY KEY REFERENCES users(id),
+      data       TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  `).run();
+  aciaInterestTableReady = true;
+}
+function aciaInterestData(raw) {
+  let d = {};
+  try { d = JSON.parse(raw || '{}') || {}; } catch { d = {}; }
+  return { careers: d.careers && typeof d.careers === 'object' ? d.careers : {}, subjects: d.subjects && typeof d.subjects === 'object' ? d.subjects : {}, sectors: d.sectors && typeof d.sectors === 'object' ? d.sectors : {} };
+}
+async function recordAciaInterests(db, userId, sig) {
+  const ids = (Array.isArray(sig?.careers) ? sig.careers : []).filter(x => typeof x === 'string' && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 3);
+  const topic = ACIA_TOPICS.includes(sig?.intent) ? sig.intent : null;
+  const subject = typeof sig?.subject === 'string' && /^[a-z_]{1,20}$/.test(sig.subject) ? sig.subject : null;
+  const sector = typeof sig?.sector === 'string' && /^[a-z_]{1,20}$/.test(sig.sector) ? sig.sector : null;
+  // A follow-up ("what about the pay?") counts the topic but not another mention.
+  const mention = !sig?.followUp;
+  if (!ids.length && !subject && !sector) return null;
+  await ensureAciaInterestTable(db);
+  const row = await db.prepare(`SELECT data FROM navigator_acia_interests WHERE user_id = ?`).bind(userId).first();
+  const d = aciaInterestData(row?.data);
+  const now = new Date().toISOString();
+  for (const id of ids) {
+    const c = d.careers[id] || { n: 0, topics: {} };
+    if (mention || !c.n) c.n = (c.n || 0) + 1;
+    c.last = now;
+    c.topics = c.topics && typeof c.topics === 'object' ? c.topics : {};
+    if (topic) c.topics[topic] = (c.topics[topic] || 0) + 1;
+    d.careers[id] = c;
+  }
+  const keys = Object.keys(d.careers);
+  if (keys.length > ACIA_MAX_CAREERS) {
+    keys.sort((a, b) => String(d.careers[a].last || '').localeCompare(String(d.careers[b].last || '')))
+      .slice(0, keys.length - ACIA_MAX_CAREERS).forEach(k => { delete d.careers[k]; });
+  }
+  if (subject) d.subjects[subject] = (d.subjects[subject] || 0) + 1;
+  if (sector) d.sectors[sector] = (d.sectors[sector] || 0) + 1;
+  await db.prepare(`
+    INSERT INTO navigator_acia_interests (user_id, data, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
+  `).bind(userId, JSON.stringify(d), now).run();
+  return { careers: ids, topic, subject, sector };
+}
+async function clearAciaInterests(db, userId) {
+  await ensureAciaInterestTable(db);
+  await db.prepare(`UPDATE navigator_acia_interests SET data = '{}', updated_at = ? WHERE user_id = ?`).bind(new Date().toISOString(), userId).run();
+}
+// GET /navigator/interests — the signed-in student's own ACIA™ interest signals
+async function handleNavigatorInterestsGet(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureAciaInterestTable(env.DB);
+  const row = await env.DB.prepare(`SELECT data, updated_at FROM navigator_acia_interests WHERE user_id = ?`).bind(user.sub).first();
+  const d = aciaInterestData(row?.data);
+  return json({ ...d, updatedAt: row?.updated_at || null });
+}
+// POST /navigator/interests/clear — the student forgets what ACIA™ learned
+async function handleNavigatorInterestsClear(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await clearAciaInterests(env.DB, user.sub);
+  await audit(env.DB, 'navigator_acia_interests_clear', user.sub, 'navigator_acia_interests', {});
+  return json({ cleared: true });
+}
+
 // ── Pathway reviews (Career Navigator) ───────────────────────────────────────
 // A student asks a teacher or guidance counsellor they already share their plan with
 // for a review; the educator answers with written feedback and suggested next steps.
@@ -16232,6 +16310,7 @@ async function handleNavigatorConsentUpdate(request, user, env) {
       }
     }
     await consentStore(env, 'POST', '/record', { user_id: user.sub, records: items.map(i => ({ ...i, source: 'self_web' })) });
+    if (items.some(i => i.type === 'acia_ai_processing' && i.status === 'withdrawn')) await clearAciaInterests(env.DB, user.sub).catch(() => {});
     await audit(env.DB, 'navigator_consent_update', user.sub, 'consent', { types: items.map(i => `${i.type}:${i.status}`) });
     return json(await navigatorConsentState(env, user.sub));
   } catch (e) {
@@ -16405,6 +16484,7 @@ async function handleNavigatorAccountDelete(request, user, env, ctx) {
   await run(`UPDATE navigator_plan_shares SET status = 'revoked', revoked_at = ?, revoked_by = 'deleted' WHERE (student_user_id = ? OR viewer_user_id = ?) AND status IN ('pending','active')`, now, row.id, row.id);
   await run(`UPDATE navigator_pathway_reviews SET request_note = NULL, feedback = NULL, suggested_steps = NULL, status = CASE WHEN status = 'requested' THEN 'closed' ELSE status END, updated_at = ? WHERE student_user_id = ?`, now, row.id);
   await run(`UPDATE navigator_pathway_reviews SET status = 'closed', closed_at = ?, updated_at = ? WHERE educator_user_id = ? AND status = 'requested'`, now, now, row.id);
+  await run(`UPDATE navigator_acia_interests SET data = '{}', updated_at = ? WHERE user_id = ?`, now, row.id);
 
   // Anonymise the account row.
   const cols = new Set(await getTableColumns(db, 'users'));
@@ -16705,7 +16785,12 @@ async function handleNavigatorChat(request, user, env) {
   const careerId = typeof body?.context?.careerId === 'string' && /^[a-z0-9_]{1,40}$/.test(body.context.careerId) ? body.context.careerId : null;
   try {
     const r = await aacpInternal(env, 'POST', '/navigator-gateway/ask', { message: message.slice(0, 1000), ageBand: consent.ageBand, context: { careerId } }, 30000);
-    return json({ reply: r.reply, source: r.source, citations: r.citations || [], careerId: r.careerId || null, label: r.label || null });
+    let signals = null;
+    if (r.signals) {
+      try { signals = await recordAciaInterests(env.DB, user.sub, r.signals); }
+      catch (e) { console.error('acia interests:', e?.message); }
+    }
+    return json({ reply: r.reply, source: r.source, citations: r.citations || [], careerId: r.careerId || null, label: r.label || null, signals });
   } catch (e) {
     console.error('ACIA gateway unavailable:', e?.message);
     return json({ error: 'ACIA™ is unavailable right now. Please try again in a moment.', code: 'gateway_unavailable' }, 503);
@@ -16721,7 +16806,7 @@ let navGuardPgReady = false;
 async function ensureNavigatorGuardPg(env) {
   if (navGuardPgReady || env.CONSENT_STORE_ROLE !== 'store') return;
   const db = env.DB;
-  await ensureCoursePlanTable(db); await ensureShareTable(db); await ensureStudentCodeTable(db); await ensureReviewTable(db);
+  await ensureCoursePlanTable(db); await ensureShareTable(db); await ensureStudentCodeTable(db); await ensureReviewTable(db); await ensureAciaInterestTable(db);
   const run = sql => db.prepare(sql).run();
   await run(`CREATE TABLE IF NOT EXISTS navigator_accounts (user_id TEXT PRIMARY KEY, registered_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))`);
   await run(`CREATE TABLE IF NOT EXISTS navigator_guard_override (id SERIAL PRIMARY KEY, reason TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))`);
@@ -16757,7 +16842,7 @@ async function ensureNavigatorGuardPg(env) {
   }
   await run(`DROP TRIGGER IF EXISTS nav_guard_users ON users`);
   await run(`CREATE TRIGGER nav_guard_users BEFORE DELETE OR UPDATE OF role ON users FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
-  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes', 'navigator_pathway_reviews']) {
+  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes', 'navigator_pathway_reviews', 'navigator_acia_interests']) {
     await run(`DROP TRIGGER IF EXISTS nav_guard_${t} ON ${t}`);
     await run(`CREATE TRIGGER nav_guard_${t} BEFORE DELETE ON ${t} FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
   }
@@ -17397,6 +17482,8 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/consent/guardian' && request.method === 'POST') return handleNavigatorGuardianRequest(request, user, env, ctx);
     if (path === '/navigator/sharing'      && request.method === 'GET')  return handleNavigatorSharingList(request, user, env);
     if (path === '/navigator/sharing'      && request.method === 'POST') return handleNavigatorSharingCreate(request, user, env, ctx);
+    if (path === '/navigator/interests'    && request.method === 'GET')  return handleNavigatorInterestsGet(request, user, env);
+    if (path === '/navigator/interests/clear' && request.method === 'POST') return handleNavigatorInterestsClear(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'GET')  return handleNavigatorReviewList(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'POST') return handleNavigatorReviewCreate(request, user, env, ctx);
     {
