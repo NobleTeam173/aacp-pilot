@@ -15136,14 +15136,12 @@ async function stripeRequestNested(env, method, path, params) {
 async function handleNavigatorSubscription(request, user, env) {
   const g = requireAuth(user); if (g) return g;
   const sub = await env.DB.prepare(
-    `SELECT plan, status, current_period_end, cancel_at_period_end, invites_remaining, trial_ends_at
+    `SELECT plan, status, current_period_end, cancel_at_period_end, invites_remaining, trial_ends_at, stripe_subscription_id
      FROM navigator_subscriptions WHERE user_id = ?`
   ).bind(user.sub).first();
   if (!sub) return json({ plan: 'free', status: 'active', invites_remaining: 0 });
-  if (sub.plan !== 'free' && sub.trial_ends_at && new Date(sub.trial_ends_at) < new Date()) {
-    return json({ ...sub, plan: 'expired' });
-  }
-  return json(sub);
+  const { stripe_subscription_id, ...shown } = sub;
+  return json({ ...shown, plan: navigatorEffectivePlan(sub) });
 }
 
 // POST /navigator/checkout — create a Stripe Checkout Session and return the URL
@@ -15232,12 +15230,9 @@ async function handleNavigatorCheckout(request, user, env) {
     ['metadata[plan]', plan],
     ['metadata[billing]', monthly ? 'monthly' : 'yearly'],
     ...(inviteCodeId ? [['metadata[invite_code_id]', inviteCodeId]] : []),
-    // Trial periods: premium_student trials run to Aug 31 (school year end); others get 7 days
-    ...(plan === 'premium_student' && !monthly
-      ? [['subscription_data[trial_end]', String(Math.floor(new Date(schoolYearExpiry()).getTime() / 1000))]]
-      : plan !== 'advisor_invited'
-        ? [['subscription_data[trial_period_days]', '7']]
-        : []),
+    // 7-day free trial (as shown on the plan cards) for Premium Student — yearly or
+    // monthly — and Career Advisor. Advisor-invited students start paid, with their discount.
+    ...(plan !== 'advisor_invited' ? [['subscription_data[trial_period_days]', '7']] : []),
     ...discounts,
   ];
 
@@ -15315,13 +15310,12 @@ async function handleNavigatorProfileGet(request, user, env) {
   const authErr = requireAuth(user); if (authErr) return authErr;
   const [profile, sub, userRow] = await Promise.all([
     env.DB.prepare(`SELECT navigator_role, pathway_data FROM navigator_profiles WHERE user_id = ?`).bind(user.sub).first(),
-    env.DB.prepare(`SELECT plan, status, trial_ends_at FROM navigator_subscriptions WHERE user_id = ?`).bind(user.sub).first(),
+    env.DB.prepare(`SELECT ${NAV_SUB_COLUMNS} FROM navigator_subscriptions WHERE user_id = ?`).bind(user.sub).first(),
     env.DB.prepare(`SELECT status FROM users WHERE id = ?`).bind(user.sub).first(),
   ]);
   // Deleted (or missing) account: treat the token as signed out on every device.
   if (!userRow || userRow.status === 'deleted') return json({ error: 'Account not found' }, 401);
-  let plan = sub?.plan ?? 'free';
-  if (plan !== 'free' && sub?.trial_ends_at && new Date(sub.trial_ends_at) < new Date()) plan = 'expired';
+  const plan = navigatorEffectivePlan(sub);
   return json({
     navigatorRole: profile?.navigator_role ?? null,
     pathwayData: profile?.pathway_data ? JSON.parse(profile.pathway_data) : null,
@@ -15401,14 +15395,30 @@ async function ensureCoursePlanTable(db) {
   coursePlanTableReady = true;
 }
 
-// GET /navigator/course-plan
-// Career Navigator plan for a user — same rule the page reads from GET /navigator/profile:
-// no subscription → 'free'; a paid plan whose trial_ends_at has passed → 'expired'.
-async function navigatorPlanFor(env, userId) {
-  const sub = await env.DB.prepare(`SELECT plan, trial_ends_at FROM navigator_subscriptions WHERE user_id = ?`).bind(userId).first().catch(() => null);
-  let plan = sub?.plan ?? 'free';
-  if (plan !== 'free' && sub?.trial_ends_at && new Date(sub.trial_ends_at) < new Date()) plan = 'expired';
+// What a navigator_subscriptions row grants right now.
+//  • Stripe subscriptions follow Stripe's status: active, trialing and past_due (Stripe is
+//    retrying payment) keep access; a cancelled one keeps access until its paid period ends.
+//    Their trial_ends_at is only the trial's history, so it never expires a paying student.
+//  • Complimentary access (pilot codes, no Stripe ID) ends at trial_ends_at.
+const NAV_SUB_COLUMNS = 'plan, status, trial_ends_at, current_period_end, stripe_subscription_id';
+function navigatorEffectivePlan(sub) {
+  const plan = sub?.plan ?? 'free';
+  if (plan === 'free') return 'free';
+  const now = Date.now();
+  if (sub.stripe_subscription_id) {
+    if (['active', 'trialing', 'past_due'].includes(sub.status)) return plan;
+    if (sub.current_period_end && new Date(sub.current_period_end).getTime() > now) return plan;
+    return 'expired';
+  }
+  if (sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() < now) return 'expired';
   return plan;
+}
+
+// GET /navigator/course-plan
+// Career Navigator plan for a user — same rule the page reads from GET /navigator/profile.
+async function navigatorPlanFor(env, userId) {
+  const sub = await env.DB.prepare(`SELECT ${NAV_SUB_COLUMNS} FROM navigator_subscriptions WHERE user_id = ?`).bind(userId).first().catch(() => null);
+  return navigatorEffectivePlan(sub);
 }
 // My Courses is premium-only: free and expired plans get 403 (the page shows the upgrade card).
 async function requireCoursePlanAccess(env, user) {
