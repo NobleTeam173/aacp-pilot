@@ -9354,7 +9354,9 @@ function mcRender() {
   if (!mcStage) mcStage = mcDefaultStage();
   var g = document.getElementById('mcGrade'); if (g) g.value = mcPlan.grade ? String(mcPlan.grade) : '';
   var mode = document.getElementById('mcModeNote');
+  var stageMsg = mcPlan.grade && typeof SD_STAGE !== 'undefined' && SD_STAGE ? SD_STAGE[sdStage(mcPlan.grade)] : null;
   if (mode) mode.textContent = mcPlan.grade === null ? 'Choose your grade to tailor the plan.' :
+    stageMsg ? stageMsg.title + ' ' + stageMsg.focus + (mcExploring() ? ' You can check requirements any time.' : ' Start with your courses to see which careers they connect to.') :
     mcExploring() ? 'Grades 7–9: start by exploring careers and planning which high school courses keep your options open. You can still check requirements any time.' :
     'Grades 10–12: start with your courses — see which careers they open and check them against verified admission and entrance requirements.';
 
@@ -10377,10 +10379,10 @@ function sdStage(grade) {
   return 'transition';
 }
 var SD_STAGE = {
-  discover:   { title: 'Explore your career pathways.', focus: 'In Grades 7–9, focus on discovering your interests and building strong foundations in English, math and science.' },
-  subjects:   { title: 'Choose subjects that keep your pathways open.', focus: 'In Grade 10, your subject choices decide which Grade 11 and 12 courses stay open to you.' },
-  gaps:       { title: 'Keep your career options open.', focus: 'In Grade 11, check which Grade 12 courses your careers need and plan them now.' },
-  transition: { title: 'Plan your move after high school.', focus: 'In Grade 12, confirm admission requirements, application dates and next steps with each program.' }
+  discover:   { title: 'Discover where your interests could take you.', focus: 'Grades 7–9 are for curiosity: explore careers you enjoy and build strong foundations in English, math and science.' },
+  subjects:   { title: 'Explore the subjects that connect to your future.', focus: 'In Grade 10, the subjects you choose shape which Grade 11 and 12 courses you can take next.' },
+  gaps:       { title: 'Keep your career options open.', focus: 'In Grade 11, plan the Grade 12 courses your chosen pathways ask for.' },
+  transition: { title: 'Take your next step towards your future career.', focus: 'In Grade 12, confirm admission requirements, application dates and next steps with each program.' }
 };
 function sdTitles(list) {
   var t = list.slice(0, 3).map(function (c) { return '<strong>' + escHtml(c.title) + '</strong>'; });
