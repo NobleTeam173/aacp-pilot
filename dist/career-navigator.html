@@ -1297,7 +1297,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 .sd-ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .sd-ring-num strong{font-family:'Fraunces',Georgia,serif;font-size:32px;line-height:1;color:var(--fg)}
 .sd-ring-num strong span{font-size:19px;color:var(--fg3)}
-.sd-ring-num em{font-style:normal;font-size:11px;color:var(--fg3);margin-top:4px}
+.sd-ring-num em{font-style:normal;font-size:10.5px;line-height:1.25;color:var(--fg3);margin-top:4px;max-width:84px;text-align:center}
 .sd-ready-text{flex:1 1 220px;display:flex;flex-direction:column;gap:10px;color:var(--fg2);font-size:15px}
 .sd-ready-text strong{color:var(--fg)}
 .sd-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -1333,6 +1333,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 .sd-demand{font-size:13px;color:var(--fg2);display:flex;gap:8px;align-items:flex-start}
 .sd-demand svg{flex:0 0 auto;margin-top:2px}
 .sd-note{font-size:12px;color:var(--fg3);margin:0 0 24px}
+.sd-limits{margin:0;font-size:12px;line-height:1.45;color:var(--fg3);border-top:1px solid var(--border);padding-top:12px}
 .sd-tools-title{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:20px;margin:8px 0 12px;color:var(--fg)}
 </style>
 <!-- Stripe.js must load from js.stripe.com (never bundled or self-hosted — PCI). Dahlia is required for initCheckoutFormSdk. -->
@@ -8874,7 +8875,7 @@ initRolePicker();
    replace a listed trade minimum), show "check", never guess.
 ════════════════════════════════════════════════════════════════ */
 // Admission/entrance requirements and the diploma rules: last re-verified 2026-11-23 (all 17 sources unchanged).
-var MC_CHECKED = '2026-11-23';
+var MC_CHECKED = '2026-11-29';
 // Salary, outlook and tuition figures in MC_CAREER_FACTS were checked separately.
 var MC_FACTS_CHECKED = '2026-11-21';
 var MC_STORAGE_KEY = 'navigatorCoursePlan';
@@ -9059,7 +9060,7 @@ var MC_PROGRAMS = [
 
   { id: 'sait_avionics', type: 'college', name: 'Avionics Technology (diploma)', inst: 'SAIT', careers: ['avionics'],
     routes: [{ reqs: [ { any: ['math30_1', 'math30_2'], min: 50 }, { any: ['ela30_1', 'ela30_2'], min: 50 } ] }],
-    notes: ['Applicants must also demonstrate English language proficiency.'],
+    notes: ['SAIT notes that Mathematics 30-2 is preferred.', 'Applicants must also demonstrate English language proficiency.'],
     url: 'https://www.sait.ca/programs-and-courses/diplomas/avionics-technology' },
 
   { id: 'sait_structures', type: 'college', name: 'Aircraft Structures Technician (certificate)', inst: 'SAIT', careers: ['structures'],
@@ -9070,7 +9071,7 @@ var MC_PROGRAMS = [
   { id: 'sait_gas_turbine', type: 'college', name: 'Gas Turbine Technician (certificate)', inst: 'SAIT', careers: ['gas_turbine'],
     routes: [{ reqs: [ { any: ['ela30_1', 'ela30_2'], min: 50 }, { any: ['math30_1', 'math30_2'], min: 50 },
       { any: ['bio30', 'chem30', 'phys30', 'sci30'], min: 50, label: 'One Grade 12 science' } ] }],
-    notes: ['Applicants must also demonstrate English language proficiency.'],
+    notes: ['SAIT asks for one Grade 12 science course but doesn’t list which; Alberta’s Grade 12 sciences (Biology 30, Chemistry 30, Physics 30, Science 30) are counted here — confirm your course with SAIT.', 'Applicants must also demonstrate English language proficiency.'],
     url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
 
   { id: 'sait_met', type: 'college', name: 'Mechanical Engineering Technology (diploma)', inst: 'SAIT', careers: ['eng_technologist'],
@@ -9093,7 +9094,7 @@ var MC_PROGRAMS = [
       { name: 'Biology-based route', reqs: [ { any: ['ela30_1'] }, { any: ['math30_1'] }, { any: ['math31'] }, { any: ['chem30'] }, { any: ['bio30'] } ],
         note: 'Offers through this route are conditional on completing the Schulich Summer Bioengineering Institute before the program starts.' }
     ],
-    notes: ['Admission is competitive; meeting the minimum doesn’t guarantee admission (2026–27 calendar).'],
+    notes: ['The calendar lists the required courses but not the admission average — check current averages with the University of Calgary.'],
     alts: [{ text: 'If Mathematics 31 wasn’t attempted, the required admission average is at least 5% higher and another approved course replaces it.' }],
     url: 'https://calendar.ucalgary.ca/pages/d11b4800e47040a287de3426e4a83bcf' },
 
@@ -9116,7 +9117,13 @@ var MC_PROGRAMS = [
   mcTrade('welder_012', 'welder', 'Welder', [ { any: ['ela10_2'], checkHigher: true }, { any: ['math10_3'], checkHigher: true } ], 3),
   mcTrade('millwright_016', 'millwright', 'Industrial Mechanic (Millwright)', MC_TRADE_20, 4),
   mcTrade('auto_009', 'auto_tech', 'Automotive Service Technician', MC_TRADE_20, 4),
-  mcTrade('heavy_0191', 'heavy_equipment_tech', 'Heavy Equipment Technician', MC_TRADE_20, 4),
+  (function () {
+    // Alberta closed applications for the 4-period Heavy Equipment Technician program (profile 0191);
+    // the off-road branch (profile 0192) is the current route. Checked 2026-11-29.
+    var t = mcTrade('heavy_0192', 'heavy_equipment_tech', 'Heavy Equipment Technician – Heavy Duty Equipment Mechanic (Off Road)', MC_TRADE_20, 3);
+    t.notes.unshift('Alberta no longer accepts applications for the former 4-period Heavy Equipment Technician program. Related trades: Truck and Transport Mechanic and Transport Trailer Mechanic.');
+    return t;
+  })(),
 
   { id: 'navcan_atc', type: 'employer', name: 'Air Traffic Controller trainee', inst: 'NAV CANADA', careers: ['atc'],
     routes: [{ reqs: [ { diploma: true } ] }],
@@ -10114,7 +10121,7 @@ function mcWithPlan(plan, fn) {
   try { return fn(); } finally { mcPlan = saved; }
 }
 var MC_STATUS = {
-  ready:   { label: 'Requirements met', cls: 'ok',    rank: 0 },
+  ready:   { label: 'Course requirements met', cls: 'ok',    rank: 0 },
   open:    { label: 'No course requirements', cls: 'ok', rank: 1 },
   ontrack: { label: 'On track (planned)', cls: 'plan', rank: 2 },
   check:   { label: 'Confirm with source', cls: 'check', rank: 3 },
@@ -10193,7 +10200,7 @@ function mcInsightSentences(ins) {
     if (ins.next.length) out.push('Courses that keep the most doors open: ' + ins.next.slice(0, 3).map(function (n) { return n.label; }).join('; ') + '.');
   } else {
     var metAll = ins.careers.filter(function (c) { return c.status === 'ready'; }), noCourses = ins.careers.filter(function (c) { return c.status === 'open'; });
-    if (metAll.length) out.push('Ready now: you meet every listed course requirement for ' + mcJoinWords(metAll.map(function (c) { return c.title; })) + '.');
+    if (metAll.length) out.push('Course requirements met: you have every listed high school course for ' + mcJoinWords(metAll.map(function (c) { return c.title; })) + '.');
     if (noCourses.length) out.push('No specific high school courses are needed for ' + mcJoinWords(noCourses.map(function (c) { return c.title; })) + ' — a high school diploma and the other listed conditions are.');
     var close = ins.careers.filter(function (c) { return c.status === 'gaps'; })[0];
     if (close) out.push('Closest next: ' + close.title + ' needs ' + close.missing.length + ' more course' + (close.missing.length > 1 ? 's' : '') + ' (' + close.missing.map(function (q) { return mcCourseNames(q.any).join(' or '); }).join('; ') + ').');
@@ -10220,7 +10227,7 @@ function mcReportHtml() {
   // Summary
   var scoreNum = ins.withRoute.length ? ins.ready.length + ' of ' + ins.withRoute.length : '—';
   h += '<section class="r-summary"><div class="r-score"><div class="r-score-num">' + (ins.neutral ? ins.careers.length : scoreNum) + '</div><div class="r-score-label">' +
-    (ins.neutral ? 'careers you’re exploring' : 'careers with every course requirement met') + '</div></div>' +
+    (ins.neutral ? 'careers you’re exploring' : 'careers with every listed high school course requirement met') + '</div></div>' +
     '<ul class="r-findings">' + mcInsightSentences(ins).map(function (s) { return '<li>' + e(s) + '</li>'; }).join('') + '</ul></section>';
 
   // At a glance
@@ -10283,7 +10290,7 @@ function mcReportHtml() {
   if (ins.careers.some(function (c) { return c.prog && c.prog.notes.some(function (n) { return /competitive/i.test(n); }); })) talk.push('Admission averages — some programs are competitive.');
   if (talk.length) h += '<h2>Talk with your counsellor about</h2><ul class="r-list">' + talk.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
 
-  h += '<footer class="r-foot">Requirements come from each institution’s official page (checked ' + e(MC_CHECKED) + '). Admission requirements change and admission is often competitive — confirm with each institution, Alberta Apprenticeship and Industry Training, and your school counsellor. Alberta High School Diploma requirements: ' + e(mcShortUrl(MC_DIPLOMA.url)) + '.</footer>';
+  h += '<footer class="r-foot">Meeting high school course requirements doesn’t by itself mean admission, professional training, licensing or employment eligibility. Requirements come from each institution’s official page (checked ' + e(MC_CHECKED) + '). Admission requirements change and admission is often competitive — confirm with each institution, Alberta Apprenticeship and Industry Training, and your school counsellor. Alberta High School Diploma requirements: ' + e(mcShortUrl(MC_DIPLOMA.url)) + '.</footer>';
   return h;
 }
 var MC_REPORT_CSS = '@page{size:auto;margin:14mm}*{box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1a0d2e;line-height:1.5;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
@@ -10325,7 +10332,7 @@ function sdRing(done, total) {
   return '<div class="sd-ring"><svg width="124" height="124" viewBox="0 0 124 124" role="img" aria-label="Course requirements met for ' + done + ' of ' + total + ' careers">' +
     '<circle cx="62" cy="62" r="52" fill="none" stroke="var(--surface3)" stroke-width="12"/>' +
     (frac > 0 ? '<circle cx="62" cy="62" r="52" fill="none" stroke="var(--crimson)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 62 62)"/>' : '') +
-    '</svg><div class="sd-ring-num"><strong>' + done + '<span>/' + total + '</span></strong><em>careers ready</em></div></div>';
+    '</svg><div class="sd-ring-num"><strong>' + done + '<span>/' + total + '</span></strong><em>course requirements met</em></div></div>';
 }
 function sdHeroHtml() {
   var e = escHtml, locked = navigatorPlan === 'free' || navigatorPlan === 'expired';
@@ -10343,12 +10350,13 @@ function sdHeroHtml() {
     var ready = ins.ready.length, total = ins.withRoute.length || ins.careers.length;
     var gaps = ins.careers.filter(function (c) { return c.status === 'gaps'; }).length;
     var lead = ins.neutral ? 'You’re exploring ' + ins.careers.length + ' career' + (ins.careers.length > 1 ? 's' : '') + '. Here are the Grade 12 courses they’ll ask for.'
-      : ready ? 'You meet every listed course requirement for <strong>' + mcJoinWords(ins.ready.slice(0, 3).map(function (c) { return e(c.title); })).split(' and ').join('</strong> and <strong>').split(', ').join('</strong>, <strong>') + '</strong>' + (ready > 3 ? ' and ' + (ready - 3) + ' more' : '') + '.'
-      : 'None of your careers are fully covered yet — your next step below changes that.';
-    left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">' + (ready && ready === total ? 'You’re on track for every career you chose.' : 'Your path into aviation is taking shape.') + '</h1></div>' +
+      : ready ? 'You meet every listed course requirement for <strong>' + (function (t) { return ready > 3 ? t.slice(0, 3).join('</strong>, <strong>') + '</strong> and ' + (ready - 3) + ' more' : (t.length > 1 ? t.slice(0, -1).join('</strong>, <strong>') + '</strong> and <strong>' + t[t.length - 1] : t[0]) + '</strong>'; })(ins.ready.slice(0, 3).map(function (c) { return e(c.title); })) + '.'
+      : 'None of your careers have every listed course requirement met yet — your next step below helps.';
+    left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">' + (ready && ready === total ? 'You meet the listed course requirements for every career you chose.' : 'Your path into aviation is taking shape.') + '</h1></div>' +
       '<div class="sd-ready">' + sdRing(ins.neutral ? 0 : ready, total) + '<div class="sd-ready-text"><span>' + lead + '</span><div class="sd-chips">' +
-      (ins.neutral ? '' : '<span class="sd-chip ok">' + ready + ' ready</span>' + (gaps ? '<span class="sd-chip gap">' + gaps + ' need courses</span>' : '')) +
-      '<span class="sd-chip neutral">' + ins.markedCount + ' course' + (ins.markedCount === 1 ? '' : 's') + ' marked</span></div></div></div>';
+      (ins.neutral ? '' : '<span class="sd-chip ok">Requirements met: ' + ready + '</span>' + (gaps ? '<span class="sd-chip gap">Needs courses: ' + gaps + '</span>' : '')) +
+      '<span class="sd-chip neutral">Courses marked: ' + ins.markedCount + '</span></div></div></div>' +
+      '<p class="sd-limits">Based on listed high school course requirements only. Meeting them doesn’t mean admission, professional training, licensing or employment — confirm with each institution and your counsellor.</p>';
     var n = ins.next[0];
     if (n) {
       var single = n.any.length === 1;
