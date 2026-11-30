@@ -1416,8 +1416,10 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 .fp-stop.here .fp-when{color:var(--gold-text,var(--gold))}
 .fp-what{font-weight:600;font-size:14px;line-height:1.3}
 .fp-tag{font-size:12px;color:var(--fg3);line-height:1.35}
-.fp-detail{background:var(--surface2);border-radius:16px;padding:16px 18px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
-.fp-detail > div{min-width:0;flex:1 1 300px}
+body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translateY(12px)}
+.acia-fab{transition:opacity .2s,transform .2s}
+.fp-detail{background:var(--surface2);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.fp-detail > div{min-width:0}
 .fp-detail h3{margin:0 0 6px;font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:600}
 .fp-detail p{margin:0;color:var(--fg2);max-width:68ch;font-size:14px}
 .fp-detail .fp-src{margin-top:8px;font-size:12px;color:var(--fg3)}
@@ -10931,7 +10933,17 @@ function fpRouteHtml(ins) {
     '<p class="fp-lead">Every stop on the way, and what it takes. Tap a stop to learn more.</p></div>' + tabs + route + detail +
     '<p class="sd-limits">Course alignment does not guarantee admission, licensing or employment eligibility — confirm with each institution and your counsellor.</p>';
 }
-function fpRenderRoute() { var el = document.getElementById('sdRoute'); if (el) el.innerHTML = fpRouteHtml(mcInsights()); }
+function fpRenderRoute() { var el = document.getElementById('sdRoute'); if (el) el.innerHTML = fpRouteHtml(mcInsights()); fpWatchAsk(); }
+// While the route's own Ask ACIA button is on screen, hide the floating one so they never overlap.
+var fpAskObserver = null;
+function fpWatchAsk() {
+  if (fpAskObserver) { fpAskObserver.disconnect(); fpAskObserver = null; }
+  document.body.classList.remove('fp-ask-onscreen');
+  var b = document.querySelector('#sdRoute .fp-ask');
+  if (!b || typeof IntersectionObserver !== 'function') return;
+  fpAskObserver = new IntersectionObserver(function (es) { document.body.classList.toggle('fp-ask-onscreen', es[0].isIntersecting); });
+  fpAskObserver.observe(b);
+}
 function fpPickRoute(id) { fpRouteCareer = id; fpRouteStop = null; fpRenderRoute(); }
 function fpPickStop(i) { fpRouteStop = i; fpRenderRoute(); }
 function fpAskStep() {
@@ -11012,6 +11024,7 @@ function fpRender() {
   set('sdTodo', fpTodoHtml(ins));
   set('sdAsk', fpAskHtml(ins));
   fpWatchMap();
+  fpWatchAsk();
 }
 
 function sdRender() {
