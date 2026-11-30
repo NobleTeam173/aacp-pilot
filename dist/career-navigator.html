@@ -988,6 +988,40 @@ body:not([data-role="teacher"]):not([data-role="advisor"]) .tab-panel{padding-bo
 .mc-card-meta{font-size:12px;color:var(--fg2);line-height:1.45}
 .mc-link-btn{background:none;border:0;color:var(--fg2);text-decoration:underline;font-size:12px;cursor:pointer;padding:0;font-family:inherit;text-align:left}
 .mc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Connected course planning */
+.mc-connect{border-color:color-mix(in srgb,var(--crimson) 30%,var(--border))}
+.mc-connect-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.mc-meter{display:flex;width:180px;max-width:100%;height:10px;border-radius:5px;background:var(--surface3);overflow:hidden}
+.mc-meter span{display:block;height:100%}
+.mc-meter .ok{background:var(--green-fg)}.mc-meter .plan{background:var(--blue-fg)}
+.mc-connect-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mc-connect-row{border:1px solid var(--border);border-left:4px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;background:var(--surface)}
+.mc-connect-row.ok{border-left-color:var(--green-fg)}.mc-connect-row.plan{border-left-color:var(--blue-fg)}.mc-connect-row.gap{border-left-color:var(--crimson)}
+.mc-connect-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.mc-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface3);color:var(--fg2)}
+.mc-pill.ok{background:var(--green-soft);color:var(--green-fg)}.mc-pill.plan{background:var(--blue-soft);color:var(--blue-fg)}.mc-pill.gap{background:color-mix(in srgb,var(--crimson) 12%,var(--surface));color:var(--crimson)}
+.mc-connect-sub{font-size:13px;color:var(--fg2);margin-top:2px}
+.mc-connect-for{font-size:12.5px;color:var(--fg3);margin-top:2px}
+.mc-connect-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mc-plan-btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--crimson);background:var(--surface);color:var(--crimson);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.mc-plan-btn small{font-size:11px;font-weight:500;color:var(--fg3)}
+.mc-plan-btn:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
+.mc-chain{margin:6px 0 0;font-size:12.5px}
+.mc-course.rel{background:color-mix(in srgb,var(--crimson) 4%,transparent);border-radius:6px;padding-left:8px;padding-right:8px}
+.mc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mc-course .mc-course-name{flex:1 1 240px;min-width:0}
+.mc-tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--surface3);color:var(--fg2);overflow-wrap:anywhere;max-width:100%}
+.mc-tag.car{background:color-mix(in srgb,var(--crimson) 12%,var(--surface));color:var(--crimson)}
+.mc-tag.lead{background:var(--blue-soft);color:var(--blue-fg)}
+.mc-tag.dip{background:var(--surface3);color:var(--fg3)}
+.mc-filter{display:inline-flex;border:1px solid var(--border2);border-radius:999px;overflow:hidden;margin:0 0 12px}
+.mc-filter button{background:transparent;border:0;padding:6px 14px;font:inherit;font-size:13px;color:var(--fg2);cursor:pointer}
+.mc-filter button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:600}
+.mc-dip-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px;font-size:13px;color:var(--fg2)}
+.mc-yr-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mc-yr{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface3);color:var(--fg2)}
+.mc-yr.taken{background:var(--green-soft);color:var(--green-fg)}.mc-yr.planned{background:var(--blue-soft);color:var(--blue-fg)}
+.mc-yr.need{background:color-mix(in srgb,var(--crimson) 10%,var(--surface));color:var(--crimson)}
 .mc-group{margin-bottom:14px}
 .mc-group-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
 .mc-course{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);flex-wrap:wrap}
@@ -9582,7 +9616,7 @@ function mcRenderStages() {
 // Course-first step 1: mark courses, check the diploma, then see careers.
 function mcCoursesFirstHtml() {
   var n = mcMarkedCount(), open = n ? mcCourseResults().filter(function (r) { return r.group === 'open'; }).length : 0;
-  return mcSection('My high school courses', mcCoursesHtml(), 'Mark the Alberta courses you’ve taken and the ones you’re planning or considering.') +
+  return mcPlanSummaryHtml() + mcSection('My high school courses', mcCoursesHtml(), 'Mark the Alberta courses you’ve taken and the ones you’re planning or considering. Tags show which of your careers each course connects to.') +
     '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's' : '') + ' already meet the course requirements for ' + open + ' career' + (open === 1 ? '' : 's') + '.' : 'Mark a few courses to see which careers they open.') + '</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">See every career and the courses each one asks for.</p></div>' +
       '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>' +
@@ -9901,12 +9935,146 @@ function mcRenderStage2() {
     : parts.tracker + parts.diploma + parts.plan + parts.journey;
   document.getElementById('mcStage2').innerHTML = html;
 }
+// ── Connected course planning ──
+// Links every course to the student's chosen careers (directly, or as the prerequisite
+// that leads there) and to the Alberta diploma, using only verified requirements.
+var mcCourseFilter = 'all';
+function mcCourseLinks() {
+  var ins = mcInsights(), direct = {}, leads = {}, dip = {}, title = {};
+  ins.careers.forEach(function (c) {
+    title[c.cid] = fpShort(c.title);
+    if (!c.route) return;
+    c.route.reqs.forEach(function (q) {
+      if (q.diploma || !q.any) return;
+      q.any.forEach(function (id) { var d = direct[id] || (direct[id] = []); if (d.indexOf(c.cid) < 0) d.push(c.cid); });
+    });
+  });
+  Object.keys(direct).forEach(function (id) {
+    var p = MC_COURSE_BY_ID[id] && MC_COURSE_BY_ID[id].prereq, guard = 0;
+    while (p && guard++ < 4) { var l = leads[p] || (leads[p] = []); if (l.indexOf(id) < 0) l.push(id); p = MC_COURSE_BY_ID[p] && MC_COURSE_BY_ID[p].prereq; }
+  });
+  MC_DIPLOMA.reqs.forEach(function (q) { q.any.forEach(function (id) { dip[id] = q.label; }); });
+  return { ins: ins, direct: direct, leads: leads, dip: dip, title: title };
+}
+function mcNamesShort(ids, title) {
+  var t = ids.map(function (id) { return title[id] || id; });
+  return t.length <= 2 ? t.join(' and ') : t.slice(0, 2).join(', ') + ' +' + (t.length - 2);
+}
+function mcCourseRelevant(id, L) { return !!(L.direct[id] || L.leads[id] || mcPlan.courses[id]); }
+function mcSetCourseFilter(v) { mcCourseFilter = v; mcRender(); }
+// Plan a course and any earlier course it needs that isn't marked yet.
+function mcPlanWithChain(id) {
+  mcMissingChain(id).forEach(function (c) { mcPlan.courses[c.id] = 'planned'; });
+  mcPlan.courses[id] = 'planned';
+  mcSave(); mcRender();
+  if (typeof showToast === 'function') showToast(MC_COURSE_BY_ID[id].name + ' added to your plan');
+}
+
+// "Courses your careers ask for" — one row per course group, with one-tap planning.
+function mcPlanSummaryHtml() {
+  if (!mcPlan.careers.length) {
+    return '<section class="mc-step mc-connect"><div class="mc-connect-head"><div><div class="mc-q-title">Connect your courses to careers</div>' +
+      '<p class="mc-hint" style="margin:4px 0 0">Choose a few careers and we’ll show which of your courses they ask for, and which to plan next.</p></div>' +
+      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">Choose careers</button></div></section>';
+  }
+  var L = mcCourseLinks(), ins = L.ins, data = fpMapData(ins);
+  var rows = data.nodes.filter(function (n) { return n.key !== 'dip'; });
+  var openCareers = data.careers.filter(function (c) { return c.status === 'open'; });
+  if (!rows.length) {
+    return '<section class="mc-step mc-connect"><div class="mc-q-title">Your careers don’t list specific high school subjects</div>' +
+      '<p class="mc-hint" style="margin:4px 0 0">' + mcEsc(mcJoinWords(openCareers.map(function (c) { return c.title; }))) + ' ask for a high school diploma and other conditions, such as age. Keep working toward your diploma below.</p></section>';
+  }
+  var counts = { ok: 0, plan: 0, gap: 0 };
+  rows.forEach(function (n) { counts[n.state === 'ok' ? 'ok' : n.state === 'plan' ? 'plan' : 'gap']++; });
+  var total = rows.length, pctOk = Math.round(100 * counts.ok / total), pctPlan = Math.round(100 * counts.plan / total);
+  var list = rows.map(function (n) {
+    var stLabel = { ok: 'In place', plan: 'Planned', gap: 'To plan', check: 'Confirm', info: 'Plan for later' }[n.state] || 'To plan';
+    var cls = n.state === 'ok' ? 'ok' : n.state === 'plan' ? 'plan' : 'gap';
+    var actions = '';
+    if (n.state === 'gap' || n.state === 'info' || n.state === 'check') {
+      var opts = n.ids.filter(function (id) { return !mcPlan.courses[id]; }).slice(0, 4);
+      actions = '<div class="mc-connect-actions">' + opts.map(function (id) {
+        var covers = (L.direct[id] || []).filter(function (cid) { return n.careers.indexOf(cid) >= 0; }).length;
+        var chain = mcMissingChain(id);
+        return '<button type="button" class="mc-plan-btn" onclick="mcPlanWithChain(\'' + id + '\')" title="' + mcEsc(chain.length ? 'Also plans ' + chain.map(function (c) { return c.name; }).join(', ') : '') + '">' +
+          '<span>Plan ' + mcEsc(mcShortCourse(id)) + '</span><small>' + (covers === n.careers.length ? (covers > 1 ? 'all ' + covers + ' careers' : '1 career') : covers + ' of ' + n.careers.length + ' careers') +
+          (chain.length ? ' · after ' + mcEsc(chain.map(function (c) { return mcShortCourse(c.id); }).join(', ')) : '') + '</small></button>';
+      }).join('') + '</div>';
+      if (opts.some(function (id) { return mcMissingChain(id).length; })) actions += '<p class="mc-hint mc-chain">“After” means you take that course first; planning the Grade 12 course adds it to your plan too.</p>';
+    }
+    return '<li class="mc-connect-row ' + cls + '"><div class="mc-connect-main"><div class="mc-connect-title"><strong>' + mcEsc(n.label) + '</strong><span class="mc-pill ' + cls + '">' + stLabel + '</span></div>' +
+      '<div class="mc-connect-sub">' + mcEsc(n.sub) + '</div>' +
+      '<div class="mc-connect-for">For ' + mcEsc(mcJoinWords(n.careers.map(function (id) { return L.title[id]; }))) + '</div>' + actions + '</div></li>';
+  }).join('');
+  var openNote = openCareers.length ? '<p class="mc-hint" style="margin:10px 0 0">' + mcEsc(mcJoinWords(openCareers.map(function (c) { return c.title; }))) + (openCareers.length > 1 ? ' have' : ' has') + ' no specific subject prerequisites — they ask for a high school diploma and other conditions, such as age.</p>' : '';
+  return '<section class="mc-step mc-connect"><div class="mc-connect-head"><div><h3 class="mc-step-title" style="margin:0">Courses your careers ask for</h3>' +
+    '<p class="mc-hint" style="margin:4px 0 0">' + counts.ok + ' in place · ' + counts.plan + ' planned · ' + counts.gap + ' to plan, for your ' + mcPlan.careers.length + ' career' + (mcPlan.careers.length > 1 ? 's' : '') + '.</p></div>' +
+    '<div class="mc-meter" role="img" aria-label="' + counts.ok + ' in place, ' + counts.plan + ' planned, ' + counts.gap + ' to plan"><span class="ok" style="width:' + pctOk + '%"></span><span class="plan" style="width:' + pctPlan + '%"></span></div></div>' +
+    '<ul class="mc-connect-list">' + list + '</ul>' + openNote +
+    '<p class="mc-note" style="margin-top:10px">From each program’s official admission page (checked ' + mcEsc(MC_CHECKED) + '). Course alignment does not guarantee admission — confirm with each institution and your counsellor.</p></section>';
+}
+// Tags on each course row: which careers it's for, what it leads to, and the diploma.
+function mcCourseTags(c, L) {
+  var t = '';
+  if (L.direct[c.id]) t += '<span class="mc-tag car">For ' + mcEsc(mcNamesShort(L.direct[c.id], L.title)) + '</span>';
+  else if (L.leads[c.id]) t += '<span class="mc-tag lead">Leads to ' + mcEsc(L.leads[c.id].slice(0, 2).map(mcShortCourse).join(' or ')) + '</span>';
+  if (L.dip[c.id]) t += '<span class="mc-tag dip">Diploma</span>';
+  return t ? '<span class="mc-tags">' + t + '</span>' : '';
+}
+function mcCourseFilterHtml(L) {
+  if (!mcPlan.careers.length) return '';
+  var n = MC_COURSES.reduce(function (a, g) { return a + g.items.filter(function (c) { return mcCourseRelevant(c.id, L); }).length; }, 0);
+  return '<div class="mc-filter" role="group" aria-label="Show courses">' +
+    '<button type="button" aria-pressed="' + (mcCourseFilter === 'mine') + '" onclick="mcSetCourseFilter(\'mine\')">For my careers (' + n + ')</button>' +
+    '<button type="button" aria-pressed="' + (mcCourseFilter !== 'mine') + '" onclick="mcSetCourseFilter(\'all\')">All courses</button></div>';
+}
+// Diploma progress with one-tap planning for what's still open.
+function mcDiplomaProgressHtml(L) {
+  if (mcNeutral()) return '';
+  var states = MC_DIPLOMA.reqs.map(mcReqState), done = states.filter(function (s) { return s === 'ok' || s === 'plan'; }).length;
+  var todo = MC_DIPLOMA.reqs.filter(function (q, i) { return states[i] === 'gap'; });
+  return '<div class="mc-dip-progress"><div class="mc-meter" role="img" aria-label="' + done + ' of ' + MC_DIPLOMA.reqs.length + ' subject requirements taken or planned"><span class="ok" style="width:' + Math.round(100 * done / MC_DIPLOMA.reqs.length) + '%"></span></div>' +
+    '<span><strong>' + done + ' of ' + MC_DIPLOMA.reqs.length + '</strong> diploma subject requirements taken or planned</span></div>' +
+    todo.map(function (q) {
+      var opts = q.any.filter(function (id) { return MC_COURSE_BY_ID[id]; });
+      var best = opts.filter(function (id) { return L.direct[id]; });
+      return '<div class="mc-connect-actions" style="margin:6px 0 4px"><span class="mc-hint" style="margin:0;align-self:center">' + mcEsc(q.label.replace(' — ', ', ')) + ':</span>' +
+        (best.length ? best : opts).slice(0, 3).map(function (id) {
+          return '<button type="button" class="mc-plan-btn" onclick="mcPlanWithChain(\'' + id + '\')"><span>Plan ' + mcEsc(mcShortCourse(id)) + '</span>' + (L.direct[id] ? '<small>also for your careers</small>' : '') + '</button>';
+        }).join('') + '</div>';
+    }).join('');
+}
+// Courses for one grade: marked ones and the ones the student's careers lead to.
+function mcYearCourses(g, L) {
+  var out = [];
+  MC_COURSES.forEach(function (grp) {
+    grp.items.forEach(function (c) {
+      if (c.level !== g) return;
+      var st = mcPlan.courses[c.id];
+      if (st) out.push('<span class="mc-yr ' + st + '">' + mcEsc(mcShortCourse(c.id)) + '</span>');
+    });
+  });
+  // Needed groups not yet marked at this grade: show the group once.
+  var seen = {};
+  Object.keys(L.direct).concat(Object.keys(L.leads)).forEach(function (id) {
+    var c = MC_COURSE_BY_ID[id]; if (!c || c.level !== g || mcPlan.courses[id]) return;
+    var key = c.subj + c.lvl;
+    var marked = MC_COURSES.some(function (grp) { return grp.items.some(function (x) { return x.subj === c.subj && x.level === g && x.lvl === c.lvl && mcPlan.courses[x.id]; }); });
+    if (marked || seen[key]) return; seen[key] = 1;
+    var alts = Object.keys(L.direct).concat(Object.keys(L.leads)).filter(function (x) { var k = MC_COURSE_BY_ID[x]; return k && k.subj === c.subj && k.lvl === c.lvl && k.level === g; });
+    out.push('<span class="mc-yr need">' + mcEsc(sdCompactNames(alts.filter(function (x, i) { return alts.indexOf(x) === i; }))) + ' — to plan</span>');
+  });
+  return out.length ? '<div class="mc-yr-list">' + out.join('') + '</div>' : '';
+}
 function mcCoursesHtml() {
-  return MC_COURSES.map(function (grp) {
-    return '<div class="mc-group"><div class="mc-group-title">' + mcEsc(grp.group) + '</div>' + grp.items.map(function (c) {
+  var L = mcCourseLinks(), mine = mcCourseFilter === 'mine' && mcPlan.careers.length;
+  return mcCourseFilterHtml(L) + MC_COURSES.map(function (grp) {
+    var items = grp.items.filter(function (c) { return !mine || mcCourseRelevant(c.id, L); });
+    if (!items.length) return '';
+    return '<div class="mc-group"><div class="mc-group-title">' + mcEsc(grp.group) + '</div>' + items.map(function (c) {
       var v = mcPlan.courses[c.id] || '';
       function b(val, label) { return '<button type="button" data-v="' + val + '" aria-pressed="' + (v === val) + '" onclick="mcSetCourse(\'' + c.id + '\',\'' + val + '\')">' + label + '</button>'; }
-      return '<div class="mc-course"><span class="mc-course-name">' + mcEsc(c.name) + '<small>Grade ' + c.level + '</small></span>' +
+      return '<div class="mc-course' + (L.direct[c.id] || L.leads[c.id] ? ' rel' : '') + '"><span class="mc-course-name">' + mcEsc(c.name) + '<small>Grade ' + c.level + '</small>' + mcCourseTags(c, L) + '</span>' +
         '<span class="mc-seg" role="group" aria-label="' + mcEsc(c.name) + '">' + b('', 'Not taking') + b('taken', 'Taken') + b('planned', 'Planned') + '</span></div>';
     }).join('') + '</div>';
   }).join('');
@@ -9990,7 +10158,7 @@ function mcStreamAdviceHtml() {
 }
 function mcJourneyHtml() {
   if (mcPlan.grade === null) return '<p class="mc-empty">Choose your grade above to see your journey year by year.</p>';
-  var start = mcSchoolYearStart(), g0 = mcPlan.grade, items = [];
+  var start = mcSchoolYearStart(), g0 = mcPlan.grade, items = [], L = mcCourseLinks();
   for (var g = g0; g <= 12; g++) {
     var yr = mcYearLabel(start + (g - g0)), t = '', b = '';
     if (g <= 8) { t = 'Explore'; b = 'Build confidence in math, science, reading and communication. Try activities that match your interests and find out what you enjoy.'; }
@@ -9998,7 +10166,7 @@ function mcJourneyHtml() {
     else if (g === 10) { t = 'Begin high school'; b = 'Choose your Grade 10 courses (e.g. which math and English stream). Senior high students aged 15+ can ask about the Registered Apprenticeship Program.'; }
     else if (g === 11) { t = 'Build'; b = 'Take the 20-level courses that lead to the 30-level courses your routes need. Review your plan before choosing Grade 12 courses.'; }
     else { t = 'Finish & apply'; b = 'Complete the 30-level courses your routes require and apply. Many programs open applications in the fall (e.g. Mount Royal: Oct. 1).'; }
-    items.push('<li class="' + (g === g0 ? 'now' : '') + '"><div class="mc-tl-title">Grade ' + g + ' — ' + t + ' (' + yr + ')</div><div class="mc-tl-body">' + b + '</div></li>');
+    items.push('<li class="' + (g === g0 ? 'now' : '') + '"><div class="mc-tl-title">Grade ' + g + ' — ' + t + ' (' + yr + ')</div><div class="mc-tl-body">' + b + '</div>' + (g >= 10 ? mcYearCourses(g, L) : '') + '</li>');
   }
   return '<ol class="mc-timeline">' + items.join('') + '</ol>';
 }
@@ -10009,7 +10177,7 @@ function mcDiplomaHtml() {
     var icon = { ok: '✓', plan: '◷', gap: '+', info: '•' }[st];
     return '<div class="mc-req ' + st + '"><span class="mc-req-icon" aria-hidden="true">' + icon + '</span><span>' + mcEsc(q.label) + ': ' + mcEsc(mcCourseNames(q.any).join(', ')) + (q.extra ? ' <span class="mc-req-sub">(' + mcEsc(q.extra) + ')</span>' : '') + '</span></div>';
   }).join('');
-  return '<p class="mc-hint">Current requirements for the Alberta High School Diploma (100 credits):</p>' + reqs +
+  return '<p class="mc-hint">Current requirements for the Alberta High School Diploma (100 credits):</p>' + mcDiplomaProgressHtml(mcCourseLinks()) + reqs +
     '<ul class="mc-list" style="margin-top:8px">' + MC_DIPLOMA.other.map(function (o) { return '<li>' + mcEsc(o) + '</li>'; }).join('') + '</ul>' +
     '<div class="mc-source">Source: <a href="' + MC_DIPLOMA.url + '" target="_blank" rel="noopener">Alberta Guide to Education</a> (updated ' + MC_DIPLOMA.updated + ') · checked ' + MC_CHECKED + '</div>';
 }
