@@ -4733,10 +4733,11 @@ function navEduRowHtml(r) {
   if (r.failed) ready = '<div class="share-meta">Couldn’t load this plan. Try Refresh.</div>';
   else if (!r.ins) ready = '<div class="share-meta">No course plan yet — suggest they start My Courses.</div>';
   else if (r.ins.neutral) ready = '<div class="share-meta">Exploring ' + r.careers + ' career' + (r.careers > 1 ? 's' : '') + ' — no courses marked yet.</div>';
+  else if (!r.withRoute) ready = '<div class="share-meta">Exploring ' + r.careers + ' career' + (r.careers > 1 ? 's' : '') + ' with no specific high school subject prerequisites.</div>';
   else {
     var pct = r.withRoute ? Math.round(100 * r.ready / r.withRoute) : 0;
     ready = '<div class="edu-ready"><div class="edu-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
-      '<span>Meets course requirements for <strong>' + r.ready + ' of ' + r.withRoute + '</strong> career' + (r.withRoute === 1 ? '' : 's') +
+      '<span>Course requirements met for <strong>' + r.ready + ' of ' + r.withRoute + '</strong> career' + (r.withRoute === 1 ? '' : 's') + ' with subject prerequisites' +
       (r.gaps ? ' · ' + r.gaps + ' need' + (r.gaps === 1 ? 's' : '') + ' courses' : '') + '</span></div>';
   }
   return '<div class="share-row edu-row"><div class="share-who">' +
@@ -10122,7 +10123,7 @@ function mcWithPlan(plan, fn) {
 }
 var MC_STATUS = {
   ready:   { label: 'Course requirements met', cls: 'ok',    rank: 0 },
-  open:    { label: 'No course requirements', cls: 'ok', rank: 1 },
+  open:    { label: 'No specific subject prerequisites', cls: 'none', rank: 1 },
   ontrack: { label: 'On track (planned)', cls: 'plan', rank: 2 },
   check:   { label: 'Confirm with source', cls: 'check', rank: 3 },
   gaps:    { label: 'Courses needed', cls: 'gap',  rank: 4 },
@@ -10180,8 +10181,10 @@ function mcInsights() {
   });
   var next = reqs.filter(function (n) { return !n.merged; })
     .sort(function (a, b) { return b.careers.length - a.careers.length || a.chain.length - b.chain.length; });
-  var withRoute = careers.filter(function (c) { return c.status !== 'noroute'; });
-  var ready = careers.filter(function (c) { return c.status === 'ready' || c.status === 'open'; });
+  // Only careers with listed high school subject prerequisites can have them "met";
+  // careers with none ('open') are tracked separately and never counted as met.
+  var withRoute = careers.filter(function (c) { return c.status !== 'noroute' && c.status !== 'open'; });
+  var ready = careers.filter(function (c) { return c.status === 'ready'; });
   var planned = Object.keys(mcPlan.courses).filter(function (k) { return mcPlan.courses[k] === 'planned'; });
   return {
     neutral: neutral, careers: careers, next: next, ready: ready, withRoute: withRoute,
@@ -10225,9 +10228,10 @@ function mcReportHtml() {
     '<div class="r-meta">' + (sid ? 'Student ID <strong>' + e(sid) + '</strong><br>' : '') + (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + 'Alberta<br>' + e(today) + '</div></header>';
 
   // Summary
-  var scoreNum = ins.withRoute.length ? ins.ready.length + ' of ' + ins.withRoute.length : '—';
-  h += '<section class="r-summary"><div class="r-score"><div class="r-score-num">' + (ins.neutral ? ins.careers.length : scoreNum) + '</div><div class="r-score-label">' +
-    (ins.neutral ? 'careers you’re exploring' : 'careers with every listed high school course requirement met') + '</div></div>' +
+  var countOnly = ins.neutral || !ins.withRoute.length || !mcPlan.grade || mcPlan.grade <= 9;
+  var scoreNum = countOnly ? ins.careers.length : ins.ready.length + ' of ' + ins.withRoute.length;
+  h += '<section class="r-summary"><div class="r-score"><div class="r-score-num">' + scoreNum + '</div><div class="r-score-label">' +
+    (countOnly ? (ins.careers.length === 1 ? 'career pathway explored' : 'career pathways explored') : 'careers with subject prerequisites whose listed high school courses are met') + '</div></div>' +
     '<ul class="r-findings">' + mcInsightSentences(ins).map(function (s) { return '<li>' + e(s) + '</li>'; }).join('') + '</ul></section>';
 
   // At a glance
@@ -10327,52 +10331,108 @@ function sdIcon(name) {
   var p = { up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>' }[name];
   return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 }
-function sdRing(done, total) {
+function sdRing(done, total, label) {
+  label = label || 'course requirements met';
   var C = 2 * Math.PI * 52, frac = total ? done / total : 0;
-  return '<div class="sd-ring"><svg width="124" height="124" viewBox="0 0 124 124" role="img" aria-label="Course requirements met for ' + done + ' of ' + total + ' careers">' +
+  if (!total) frac = done ? 1 : 0;
+  return '<div class="sd-ring"><svg width="124" height="124" viewBox="0 0 124 124" role="img" aria-label="' + (total ? 'Course requirements met for ' + done + ' of ' + total + ' careers with subject prerequisites' : done + ' ' + label) + '">' +
     '<circle cx="62" cy="62" r="52" fill="none" stroke="var(--surface3)" stroke-width="12"/>' +
-    (frac > 0 ? '<circle cx="62" cy="62" r="52" fill="none" stroke="var(--crimson)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 62 62)"/>' : '') +
-    '</svg><div class="sd-ring-num"><strong>' + done + '<span>/' + total + '</span></strong><em>course requirements met</em></div></div>';
+    (frac > 0 ? '<circle cx="62" cy="62" r="52" fill="none" stroke="' + (total ? 'var(--crimson)' : 'var(--fg3)') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 62 62)"/>' : '') +
+    '</svg><div class="sd-ring-num"><strong>' + done + (total ? '<span>/' + total + '</span>' : '') + '</strong><em>' + label + '</em></div></div>';
+}
+// Grade-aware focus (owner guidance 2026-11-29):
+//  Grades 7–9 career discovery and foundations · Grade 10 subject selection ·
+//  Grade 11 course gaps and planning · Grade 12 post-secondary transition.
+// "Course requirements met" counts only careers with listed high school subject
+// prerequisites; careers with none (e.g. NAV CANADA roles) are shown as having
+// no specific subject prerequisites, never as "met" — they still have education,
+// age and eligibility requirements.
+function sdStage(grade) {
+  if (!grade || grade <= 9) return 'discover';
+  if (grade === 10) return 'subjects';
+  if (grade === 11) return 'gaps';
+  return 'transition';
+}
+var SD_STAGE = {
+  discover:   { title: 'Explore your career pathways.', focus: 'In Grades 7–9, focus on discovering your interests and building strong foundations in English, math and science.' },
+  subjects:   { title: 'Choose subjects that keep your pathways open.', focus: 'In Grade 10, your subject choices decide which Grade 11 and 12 courses stay open to you.' },
+  gaps:       { title: 'Find and close your course gaps.', focus: 'In Grade 11, check which Grade 12 courses your careers need and plan them now.' },
+  transition: { title: 'Plan your move after high school.', focus: 'In Grade 12, confirm admission requirements, application dates and next steps with each program.' }
+};
+function sdTitles(list) {
+  var t = list.slice(0, 3).map(function (c) { return '<strong>' + escHtml(c.title) + '</strong>'; });
+  var more = list.length > 3 ? ' and ' + (list.length - 3) + ' more' : '';
+  if (more) return t.join(', ') + more;
+  return t.length > 1 ? t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1] : t[0];
 }
 function sdHeroHtml() {
   var e = escHtml, locked = navigatorPlan === 'free' || navigatorPlan === 'expired';
   var ins = mcInsights();
+  var stage = sdStage(mcPlan.grade), st = SD_STAGE[stage];
   var eyebrow = (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + 'Alberta';
   var left, right;
   if (!ins.careers.length) {
     left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">Let’s map your path into aviation.</h1></div>' +
-      '<div class="sd-ready">' + sdRing(0, 0) + '<div class="sd-ready-text"><span>Choose the careers you’re curious about and mark your courses — we’ll show which careers you’re ready for and what to take next.</span></div></div>';
+      '<div class="sd-ready">' + sdRing(0, 0, 'career pathways explored') + '<div class="sd-ready-text"><span>Choose the careers you’re curious about in My Courses — we’ll show what each one asks for and what to focus on next.</span></div></div>';
     right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>' + (locked ? 'Unlock My Courses' : 'Start your course plan') + '</h2>' +
       '<p>' + (locked ? 'My Courses checks your courses against verified university, college, apprenticeship and trades requirements.' : 'It takes a few minutes and works for Grades 7–12.') + '</p></div>' +
       '<div class="sd-next-actions"><button type="button" class="sd-btn-light" onclick="showTab(\'courses\')">' + (locked ? 'See My Courses (Premium)' : 'Start with my courses') + '</button>' +
       '<button type="button" class="sd-btn-ghost" onclick="showTab(\'explore\')">Explore careers</button></div>';
+    return '<div class="sd-card">' + left + '</div><div class="sd-next">' + right + '</div>';
+  }
+  var met = ins.ready.length, withCourses = ins.withRoute.length;
+  var open = ins.careers.filter(function (c) { return c.status === 'open'; });
+  var gaps = ins.careers.filter(function (c) { return c.status === 'gaps'; });
+  var early = stage === 'discover';
+  // Ring: course requirements only where careers list subject prerequisites, and
+  // never as an achievement in Grades 7–9 — there it counts pathways explored.
+  var showMet = !early && !ins.neutral && withCourses > 0;
+  var ring = showMet ? sdRing(met, withCourses, 'course requirements met')
+    : sdRing(ins.careers.length, 0, ins.careers.length === 1 ? 'career pathway explored' : 'career pathways explored');
+  var lines = [];
+  var allOpen = open.length && open.length === ins.careers.length;
+  if (early && allOpen) {
+    lines.push('You’re exploring ' + sdTitles(ins.careers) + ', which ' + (open.length === 1 ? 'has' : 'have') + ' no specific high school subject prerequisites — but ' + (open.length === 1 ? 'it has' : 'they have') + ' education, age and eligibility requirements to check.');
+  } else if (early) {
+    lines.push('You’re exploring ' + sdTitles(ins.careers) + '.');
   } else {
-    var ready = ins.ready.length, total = ins.withRoute.length || ins.careers.length;
-    var gaps = ins.careers.filter(function (c) { return c.status === 'gaps'; }).length;
-    var lead = ins.neutral ? 'You’re exploring ' + ins.careers.length + ' career' + (ins.careers.length > 1 ? 's' : '') + '. Here are the Grade 12 courses they’ll ask for.'
-      : ready ? 'You meet every listed course requirement for <strong>' + (function (t) { return ready > 3 ? t.slice(0, 3).join('</strong>, <strong>') + '</strong> and ' + (ready - 3) + ' more' : (t.length > 1 ? t.slice(0, -1).join('</strong>, <strong>') + '</strong> and <strong>' + t[t.length - 1] : t[0]) + '</strong>'; })(ins.ready.slice(0, 3).map(function (c) { return e(c.title); })) + '.'
-      : 'None of your careers have every listed course requirement met yet — your next step below helps.';
-    left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">' + (ready && ready === total ? 'You meet the listed course requirements for every career you chose.' : 'Your path into aviation is taking shape.') + '</h1></div>' +
-      '<div class="sd-ready">' + sdRing(ins.neutral ? 0 : ready, total) + '<div class="sd-ready-text"><span>' + lead + '</span><div class="sd-chips">' +
-      (ins.neutral ? '' : '<span class="sd-chip ok">Requirements met: ' + ready + '</span>' + (gaps ? '<span class="sd-chip gap">Needs courses: ' + gaps + '</span>' : '')) +
-      '<span class="sd-chip neutral">Courses marked: ' + ins.markedCount + '</span></div></div></div>' +
-      '<p class="sd-limits">Based on listed high school course requirements only. Meeting them doesn’t mean admission, professional training, licensing or employment — confirm with each institution and your counsellor.</p>';
-    var n = ins.next[0];
-    if (n) {
-      var single = n.any.length === 1;
-      right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>' + (ins.neutral ? 'Plan for ' : 'Take ') + e(n.label) + '</h2>' +
-        '<p>It moves <strong>' + n.careers.length + ' of your careers</strong> forward: ' + e(mcJoinWords(n.careers)) + '.' + (n.chain.length ? ' Start with ' + e(n.chain.map(function (c) { return c.name; }).join(', then ')) + '.' : '') + '</p></div>' +
-        '<div class="sd-next-actions">' + (single && !locked ? '<button type="button" class="sd-btn-light" onclick="sdPlanCourse(\'' + n.any[0] + '\')">Add to my course plan</button>' : '<button type="button" class="sd-btn-light" onclick="showTab(\'courses\')">Choose in My Courses</button>') +
-        '<button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
-    } else {
-      right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>' + (ins.noroute.length ? 'Talk with your counsellor about ' + e(ins.noroute[0].title) : 'Compare your ready careers') + '</h2>' +
-        '<p>' + (ins.noroute.length ? 'It has no verified Alberta program yet, so a counsellor can help you find a route.' : 'Your courses cover what we’ve verified. Compare pay, training time and entry routes to choose your focus.') + '</p></div>' +
-        '<div class="sd-next-actions"><button type="button" class="sd-btn-light" onclick="' + (ins.noroute.length ? 'showTab(\'subscribe\')' : 'mcOpenCompare()') + '">' + (ins.noroute.length ? 'Share my plan' : 'Compare careers') + '</button>' +
-        '<button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
-    }
+    if (met) lines.push('You have the listed high school courses for ' + sdTitles(ins.ready) + '.');
+    if (gaps.length) lines.push(sdTitles(gaps) + (gaps.length === 1 ? ' still needs' : ' still need') + ' courses — see your next step.');
+  }
+  if (open.length && !(early && allOpen)) lines.push(sdTitles(open) + (open.length === 1 ? ' has' : ' have') + ' no specific high school subject prerequisites, but ' + (open.length === 1 ? 'it has' : 'they have') + ' education, age and eligibility requirements to check.');
+  var chips = (showMet ? '<span class="sd-chip ok">Requirements met: ' + met + '</span>' : '') +
+    (!early && gaps.length ? '<span class="sd-chip gap">Needs courses: ' + gaps.length + '</span>' : '') +
+    (open.length ? '<span class="sd-chip neutral">No specific subject prerequisites: ' + open.length + '</span>' : '') +
+    '<span class="sd-chip neutral">Courses marked: ' + ins.markedCount + '</span>';
+  left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">' + e(st.title) + '</h1></div>' +
+    '<div class="sd-ready">' + ring + '<div class="sd-ready-text"><span>' + lines.join(' ') + '</span><div class="sd-chips">' + chips + '</div></div></div>' +
+    '<p class="sd-limits">' + e(st.focus) + ' Course requirements are only part of the picture: meeting them doesn’t mean admission, professional training, licensing or employment — confirm with each institution and your counsellor.</p>';
+
+  var n = ins.next[0], first = ins.careers[0];
+  if (n && !(early && ins.neutral)) {
+    var single = n.any.length === 1;
+    var verb = early ? 'Plan for ' : stage === 'subjects' ? 'Keep ' : 'Take ';
+    var tail = early ? ' in high school' : stage === 'subjects' ? ' open' : '';
+    right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>' + verb + e(n.label) + tail + '</h2>' +
+      '<p>' + (early ? 'Later in high school, it opens ' : 'It moves ') + '<strong>' + n.careers.length + ' of your careers</strong>' + (early ? '' : ' forward') + ': ' + e(mcJoinWords(n.careers)) + '.' +
+      (n.chain.length ? ' Start with ' + e(n.chain.map(function (c) { return c.name; }).join(', then ')) + '.' : '') + '</p></div>' +
+      '<div class="sd-next-actions">' + (single && !locked && !early ? '<button type="button" class="sd-btn-light" onclick="sdPlanCourse(\'' + n.any[0] + '\')">Add to my course plan</button>' : '<button type="button" class="sd-btn-light" onclick="showTab(\'courses\')">' + (early ? 'See my course plan' : 'Choose in My Courses') + '</button>') +
+      '<button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
+  } else if (ins.noroute.length) {
+    right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>Talk with your counsellor about ' + e(ins.noroute[0].title) + '</h2>' +
+      '<p>It has no verified Alberta program yet, so a counsellor can help you find a route.</p></div>' +
+      '<div class="sd-next-actions"><button type="button" class="sd-btn-light" onclick="showTab(\'subscribe\')">Share my plan</button><button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
+  } else {
+    var nextTitle = stage === 'transition' ? 'Check admission details for your pathway' : (early || open.length === ins.careers.length) ? 'Explore your career pathway' : 'Compare your career pathways';
+    var nextText = stage === 'transition' ? 'Confirm each program’s current admission average, application dates and any other requirements with the institution.'
+      : 'Discover the education, eligibility and training requirements for your selected career' + (ins.careers.length > 1 ? 's' : '') + '.';
+    right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>' + e(nextTitle) + '</h2><p>' + e(nextText) + '</p></div>' +
+      '<div class="sd-next-actions"><button type="button" class="sd-btn-light" onclick="' + (ins.careers.length > 1 && !early ? 'mcOpenCompare()' : 'navOpenCareer(\'' + first.cid + '\')') + '">' + (ins.careers.length > 1 && !early ? 'Compare careers' : 'Explore pathway') + '</button>' +
+      '<button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
   }
   return '<div class="sd-card">' + left + '</div><div class="sd-next">' + right + '</div>';
 }
+
 function sdPlanCourse(id) {
   mcSetCourse(id, 'planned');
   showToast('Added to your course plan as planned.');
