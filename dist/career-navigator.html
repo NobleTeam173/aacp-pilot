@@ -1212,6 +1212,36 @@ body:has(#guardianWaitModal.open) .acia-fab,body:has(#guardianModal.open) .acia-
 .acia-actions button:disabled{color:#1f8a73;cursor:default}
 .fy-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
 .fy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+
+/* ── Premium look across all tabs ── */
+.cmp-card,.compare-sidebar,.disc-mode-card,.gate-card,.guided-option,.mc-step,.mc-result,.pathway-item,.pathway-section-card,.pathway-stat-tile,.photo-card,.plan-card,.pref-question,.resource-card,.result-card,.scene-match-card,.sector-card,.strength-card,.takeaway-card,.vr-phase-card,.chart-wrap,.share-section,.rv-card,.sid-card,.chat-container,.photo-question-block{border-color:transparent;box-shadow:var(--shadow-1);border-radius:var(--radius-lg)}
+.pathway-item,.sector-card,.guided-option,.disc-mode-card,.result-card{transition:box-shadow .15s,transform .15s}
+.pathway-item:hover,.sector-card:hover,.guided-option:hover,.disc-mode-card:hover{box-shadow:var(--shadow-1),0 0 0 1px var(--crimson) inset}
+/* Boxes styled inline with a surface background and hairline border get the same elevation. */
+[style*="background:var(--surface);border:1px solid var(--border)"],[style*="border:1px solid var(--border);border-radius:var(--radius);padding"]{border-color:transparent!important;box-shadow:var(--shadow-1);border-radius:var(--radius-lg)!important}
+.acia-panel{background:var(--surface);border-color:transparent;box-shadow:var(--shadow-1);border-radius:var(--radius-lg)}
+.acia-panel-head:hover{background:var(--surface2)}
+.section-label{color:var(--crimson);font-weight:700;letter-spacing:.1em}
+.section-title{font-weight:600;letter-spacing:-.01em;font-size:clamp(24px,3.4vw,32px)}
+#tab-explore,#tab-compare,#tab-education,#tab-scholarships,#tab-subscribe,#tab-chat{max-width:1080px}
+.compare-filter-btn,.chart-toggle-btn,.plan-cta,.mc-chip,.edu-chip,.mc-stage-btn{border-radius:999px}
+.compare-filter-btn.active{background:var(--fg);color:var(--bg)}
+.disc-mode-icon{color:#fff;display:flex;align-items:center;justify-content:center}
+.disc-mode-icon svg{display:block}
+.disc-mode-icon.assess{color:var(--fg)}
+.resource-badge{border-radius:999px}
+.gate{border-radius:var(--radius-lg)}
+.chat-container{overflow:hidden}
+.msg{border-radius:16px}
+.ico-inline{display:inline-flex;vertical-align:-3px}
+/* Dark mode: crimson labels need a lighter tint to stay readable. */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .section-label,:root:not([data-theme="light"]) .sd-eyebrow,:root:not([data-theme="light"]) .acia-panel-title,:root:not([data-theme="light"]) .dash-section-title{color:#f08aa4}}
+:root[data-theme="dark"] .section-label,:root[data-theme="dark"] .sd-eyebrow,:root[data-theme="dark"] .acia-panel-title{color:#f08aa4}
+/* Compare: let the chart shrink with the column; sidebar stops being sticky on phones. */
+.compare-layout{grid-template-columns:200px minmax(0,1fr)}
+.compare-layout > *{min-width:0}
+@media(max-width:680px){.compare-layout{grid-template-columns:minmax(0,1fr)}.compare-sidebar{position:static}}
+
 .fy-clear{background:none;border:none;color:var(--fg3);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .acia-cites a{color:var(--crimson)}
 .del-account-row{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
@@ -1379,7 +1409,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
     <!-- Email verification pending -->
     <div id="authStepVerify" style="display:none">
       <div style="text-align:center;padding:16px 0">
-        <div style="font-size:38px;margin-bottom:14px">📬</div>
+        <div style="margin-bottom:14px;color:var(--crimson);display:flex;justify-content:center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
         <h3 style="font-size:17px;font-weight:700;margin-bottom:8px">Check your inbox</h3>
         <p style="font-size:14px;color:var(--fg2);margin-bottom:4px">We've sent a verification link to</p>
         <p id="authVerifyEmailDisplay" style="font-size:14px;font-weight:600;margin-bottom:16px;word-break:break-all;color:var(--fg)"></p>
@@ -1597,7 +1627,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 
 <!-- Students and visitors: ACIA™ stays one tap away on every screen. -->
 <button type="button" class="acia-fab" onclick="showTab('chat')" aria-label="Ask ACIA™, your career mentor">
-  <span aria-hidden="true">&#128172;</span> Ask ACIA&trade;
+  <span class="ico-inline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></span> Ask ACIA&trade;
 </button>
 
 <!-- ═══════════════════════════════════════════════════════════════
@@ -1820,7 +1850,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
     <div class="disc-mode-cards">
 
       <button class="disc-mode-card featured" onclick="startGuidedDiscovery()">
-        <div class="disc-mode-icon guided">&#9654;</div>
+        <div class="disc-mode-icon guided"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></div>
         <div class="disc-mode-title">Guided Discovery Session</div>
         <div class="disc-mode-sub">Explore real images from Canadian aviation careers, reflect on what draws you in, and receive a personalized pathway summary with ACIA™ career insights and actionable next steps.</div>
         <div class="disc-mode-meta">
@@ -1831,7 +1861,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
       </button>
 
       <button class="disc-mode-card" onclick="startAssessment()">
-        <div class="disc-mode-icon assess">&#9632;</div>
+        <div class="disc-mode-icon assess"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div>
         <div class="disc-mode-title">Explore Your Strengths</div>
         <div class="disc-mode-sub">Rate your natural strengths and preferences. See which Canadian aviation and aerospace careers align with what you describe — a quick starting point, not a formal assessment.</div>
         <div class="disc-mode-meta">
@@ -1842,7 +1872,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
       </button>
 
       <button class="disc-mode-card" onclick="startWorkplaceScenes()">
-        <div class="disc-mode-icon" style="background:color-mix(in srgb,#1a6fa8 10%,var(--surface));color:#1a6fa8;border-color:#1a6fa8">&#9654;</div>
+        <div class="disc-mode-icon" style="background:color-mix(in srgb,#1a6fa8 10%,var(--surface));color:#1a6fa8;border-color:#1a6fa8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></div>
         <div class="disc-mode-title">Workplace Scenes</div>
         <div class="disc-mode-sub">Watch four real scenes from Canadian aviation workplaces and reflect on what draws you in. ACIA&#8482; will suggest your best-fit career pathways based on your responses.</div>
         <div class="disc-mode-meta">
@@ -1853,7 +1883,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
       </button>
 
       <button class="disc-mode-card" id="counsellorModeCard" style="display:none" onclick="startCounsellorSession()">
-        <div class="disc-mode-icon" style="background:var(--crimson-soft);color:var(--crimson);border-color:var(--crimson)">&#9670;</div>
+        <div class="disc-mode-icon" style="background:var(--crimson-soft);color:var(--crimson);border-color:var(--crimson)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
         <div class="disc-mode-title">Counsellor Session</div>
         <div class="disc-mode-sub">Answer three structured questions about a student — what they enjoy, what they're good at, and where they want to go. Receive a matched pathway summary to share with them.</div>
         <div class="disc-mode-meta">
@@ -2983,7 +3013,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 
     <!-- Empty state (shown when no pathways saved yet) -->
     <div id="pathwayEmpty" style="display:none;text-align:center;padding:48px 24px">
-      <div style="font-size:36px;margin-bottom:16px;opacity:.4">&#9670;</div>
+      <div style="margin-bottom:16px;color:var(--fg3);display:flex;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
       <p class="section-label" style="margin-bottom:8px">My Career Pathway</p>
       <h2 class="section-title" style="margin-bottom:12px">Your Pathway Starts Here</h2>
       <p class="section-sub" style="max-width:420px;margin:0 auto 24px">Save careers as you explore to build your personalised pathway plan. Start with Career Discovery to find your best-fit roles.</p>
@@ -5659,7 +5689,7 @@ function renderPathwayList() {
         <div class="pathway-title">${p.title}${isLocked ? ' <span style="font-size:10px;opacity:0.6;font-weight:400">Premium</span>' : ''}</div>
         <div class="pathway-desc">${p.tagline}</div>
       </div>
-      <span class="pathway-arrow">${isLocked ? '🔒' : '&#8250;'}</span>
+      <span class="pathway-arrow">${isLocked ? '<span class="ico-inline" title="Premium"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg></span>' : ''}</span>
     </div>`;
   }).join('');
 }
