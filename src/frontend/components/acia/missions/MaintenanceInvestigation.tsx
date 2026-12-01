@@ -791,18 +791,35 @@ const EMPTY_LOGBOOK: LogbookEntry = {
   outstandingConcerns: '', recommendedNextSteps: '', supervisorClarification: '',
 };
 
+function buildSeedLogbook(foundIssues: Zone[]): LogbookEntry {
+  const activityType = 'AME inspection and maintenance investigation — Aircraft 214. Walkthrough pre-flight inspection, maintenance record review, and oil system investigation.';
+
+  const observations = foundIssues.length > 0
+    ? foundIssues.map(z => {
+        const obs = ZONE_OBSERVATIONS[z.id];
+        return obs ? `${z.label}: ${obs}` : `${z.label}: ${z.issue ?? 'Issue noted.'}`;
+      }).join('\n\n')
+    : 'Walkthrough inspection completed. No defects observed during the inspection phase.';
+
+  const infoReviewed = RECORDS.map(r =>
+    `${r.system} — ${r.daysAgo} day${r.daysAgo !== 1 ? 's' : ''} ago (${r.techName}). Status: ${r.status}.`
+  ).join('\n');
+
+  return { activityType, observations, infoReviewed, outstandingConcerns: '', recommendedNextSteps: '', supervisorClarification: '' };
+}
+
 // ── S4: Digital Maintenance Logbook + Supervisor Handover ────────────────────
 function S4Handover({ foundDefectIds, onComplete }: {
   foundDefectIds: string[];
   onComplete: (items: TaggedEvidence[], logbook: LogbookEntry) => void;
 }) {
   const [phase, setPhase] = useState<'logbook' | 'review' | 'handover' | 'done'>('logbook');
-  const [logbook, setLogbook] = useState<LogbookEntry>(EMPTY_LOGBOOK);
-  const [showRef, setShowRef] = useState(false);
+  const foundIssues = ZONES.filter(z => foundDefectIds.includes(z.id) && z.severity !== 'ok');
+  const [logbook, setLogbook] = useState<LogbookEntry>(() => buildSeedLogbook(foundIssues));
+  const [showRef, setShowRef] = useState(true);
   const [supervisorResponse, setSupervisorResponse] = useState('');
 
   const foundDefects = ZONES.filter(z => foundDefectIds.includes(z.id));
-  const foundIssues  = ZONES.filter(z => foundDefectIds.includes(z.id) && z.severity !== 'ok');
 
   function updateField(field: keyof LogbookEntry, val: string) {
     setLogbook(prev => ({ ...prev, [field]: val }));
@@ -952,6 +969,16 @@ function S4Handover({ foundDefectIds, onComplete }: {
 
       {phase === 'logbook' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {/* Pre-fill notice */}
+          <div style={{ background: '#0d1a2a', border: '1px solid #1a3a5a', borderRadius: 10, padding: '10px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <span style={{ color: '#60a5fa', fontSize: 15, flexShrink: 0 }}>✦</span>
+            <div>
+              <div style={{ color: '#7dd3fc', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 3 }}>Auto-filled from your investigation</div>
+              <div style={{ color: '#93c5fd', fontSize: 12, lineHeight: 1.5 }}>
+                Your inspection findings and records have been carried forward. Review and edit each field, then complete the Outstanding Concerns, Recommended Next Steps, and Supervisor fields in your own words.
+              </div>
+            </div>
+          </div>
           {/* Aircraft ID — display only */}
           <div style={{ background: '#0f1020', border: `1px solid #1a2a4a`, borderRadius: 10, padding: '10px 14px' }}>
             <div style={{ color: C.grey, fontSize: 11, marginBottom: 2 }}>Aircraft Identification</div>
