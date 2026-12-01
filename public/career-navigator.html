@@ -747,6 +747,41 @@ video.photo-img{background:#000}
 .edu-chip span{font-weight:700;margin-left:4px;color:var(--fg)}
 .edu-chip.on{background:color-mix(in srgb,var(--crimson) 12%,transparent);border-color:var(--crimson);color:var(--fg)}
 .edu-goal{font-size:13px;margin-top:4px;color:var(--fg)}
+/* Educator dashboard: overview, insights and journey */
+.edu-hero-card{margin:0 0 22px;gap:18px}
+.edu-h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:6px 0 0;color:var(--fg);text-wrap:balance}
+.edu-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.edu-stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:14px;border:1.5px solid transparent;background:var(--surface2);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.edu-stat strong{font-family:'Fraunces',Georgia,serif;font-size:28px;line-height:1;font-weight:600}
+.edu-stat span{font-size:12.5px;color:var(--fg3)}
+.edu-stat:hover{border-color:var(--crimson)}
+.edu-stat.hot{background:color-mix(in srgb,var(--crimson) 10%,var(--surface))}
+.edu-stat.hot strong{color:var(--crimson)}
+.edu-insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.edu-insight{background:var(--surface2);border-radius:14px;padding:14px 16px;min-width:0}
+.edu-insight-title{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px}
+.edu-stage-bars{display:flex;flex-direction:column;gap:7px}
+.edu-stage{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 22px;align-items:center;gap:8px;font-size:12.5px;color:var(--fg2)}
+.edu-stage-bar{height:8px;border-radius:4px;background:var(--surface);overflow:hidden}
+.edu-stage-bar span{display:block;height:100%;background:var(--crimson);border-radius:4px}
+.edu-stage-n{text-align:right;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.edu-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.edu-top li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--fg2)}
+.edu-top li span{min-width:0}
+.edu-top li strong{white-space:nowrap;color:var(--fg);font-variant-numeric:tabular-nums}
+.edu-dots{display:flex;align-items:center;gap:5px;margin-top:8px;flex-wrap:wrap}
+.edu-dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.edu-dot.done{background:var(--crimson)}
+.edu-dot.now{background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.edu-dots-lbl{font-size:12px;color:var(--fg3);margin-left:4px}
+.edu-next{font-size:12.5px;color:var(--fg2);margin-top:4px}
+.edu-next strong{color:var(--crimson)}
+.fp-rail-static .fp-rail-item{position:relative;width:100%;padding:0 4px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--fg)}
+@media (max-width:640px){.fp-rail-static .fp-rail-item{flex-direction:row;text-align:left;gap:12px;padding:4px 0}}
+#tab-studentrecord .sd-card{margin-bottom:16px}
+#tab-studentrecord{max-width:1080px}
+.dash-teacher .edu-students,.dash-advisor .edu-students,#tab-studentrecord .sr-card{border-color:transparent;box-shadow:var(--shadow-1);border-radius:var(--radius-lg);padding:24px}
+.edu-row{border-radius:14px}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -1895,8 +1930,9 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
 
   <!-- ── Teacher Dashboard ─────────────────────────────────────── -->
   <div class="dash-teacher">
-    <div class="dash-welcome">Teacher Dashboard</div>
-    <p class="dash-sub">Designed for classroom-based career exploration.</p>
+    <section class="sd-card edu-hero-card" aria-label="Class overview"><div><div class="sd-eyebrow">Teacher dashboard</div><h1 class="edu-h1">Your students’ career pathways</h1>
+      <p class="fp-lead">See where each student is, what they plan next and who’s waiting for a review. Built from the plans students share with you.</p></div>
+      <div data-edu-hero></div></section>
     <section class="edu-students" aria-label="My Students">
       <div class="edu-students-head"><div class="dash-section-title" style="margin:0">My Students</div><button type="button" class="edu-refresh" onclick="navLoadEducatorStudents()">Refresh</button></div>
       <p class="share-meta edu-students-sub">Students who shared their career plan with you. Plans are view-only, and students can stop sharing at any time.</p>
@@ -1933,17 +1969,18 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <div class="dash-card-title">My Classes <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--fg3);margin-left:6px;vertical-align:middle">Coming Soon</span></div>
         <div class="dash-card-sub">Manage assigned groups and track student engagement.</div>
       </div>
-      <div class="dash-card" style="cursor:default;opacity:.6">
-        <div class="dash-card-title">Class Insights <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--surface2);color:var(--fg3);margin-left:6px;vertical-align:middle">Coming Soon</span></div>
-        <div class="dash-card-sub">View aggregate class engagement and career interest data.</div>
-      </div>
+      <button class="dash-card" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <div class="dash-card-title">Class Insights</div>
+        <div class="dash-card-sub">Where your students are, their most-chosen careers and the courses they plan next — at the top of this page.</div>
+      </button>
     </div>
   </div>
 
   <!-- ── Career Advisor Dashboard ──────────────────────────────── -->
   <div class="dash-advisor">
-    <div class="dash-welcome">Career Advisor Dashboard</div>
-    <p class="dash-sub">Designed for personalized student pathway guidance.</p>
+    <section class="sd-card edu-hero-card" aria-label="Student overview"><div><div class="sd-eyebrow">Career advisor dashboard</div><h1 class="edu-h1">Your students’ career pathways</h1>
+      <p class="fp-lead">See where each student is, what they plan next and who’s waiting for a review. Built from the plans students share with you.</p></div>
+      <div data-edu-hero></div></section>
     <section class="edu-students" aria-label="My Students">
       <div class="edu-students-head"><div class="dash-section-title" style="margin:0">My Students</div><button type="button" class="edu-refresh" onclick="navLoadEducatorStudents()">Refresh</button></div>
       <p class="share-meta edu-students-sub">Students who shared their career plan with you. Plans are view-only, and students can stop sharing at any time.</p>
@@ -4802,6 +4839,7 @@ function navRenderEducatorStudents(d) {
   if (!inc.length) {
     var empty = '<p class="share-meta">No students have shared a plan with you yet. Students can invite you from <strong>Account &amp; Plans → Share my plan</strong>. Invitations appear here for you to accept.</p>';
     lists.forEach(function (el) { el.innerHTML = empty; });
+    eduRows = []; eduRenderHero();
     return;
   }
   var html = '';
@@ -4849,7 +4887,8 @@ function navEduRow(s, v) {
     gaps: ins ? ins.careers.filter(function (c) { return c.status === 'gaps'; }).length : 0,
     open: reviews.filter(function (r) { return r.status === 'requested'; })[0] || null,
     last: reviews.filter(function (r) { return r.status === 'completed'; })[0] || null,
-    updated: updated, ratio: withRoute ? ready / withRoute : (ins ? 1 : -1)
+    updated: updated, ratio: withRoute ? ready / withRoute : (ins ? 1 : -1),
+    j: v ? eduJourney(v) : null, next: ins && ins.next[0] ? ins.next[0] : null
   };
 }
 function navEduSearch(q) { eduQuery = q; navRenderEduRows(); }
@@ -4888,6 +4927,7 @@ function navRenderEduRows() {
   var html = rows.length ? rows.map(navEduRowHtml).join('') : '<p class="share-meta">No students match. Try another search or filter.</p>';
   document.querySelectorAll('[data-edu-chips]').forEach(function (el) { el.innerHTML = chips; });
   document.querySelectorAll('[data-edu-rows]').forEach(function (el) { el.innerHTML = html; });
+  eduRenderHero();
 }
 function navEduRowHtml(r) {
   var s = r.s, id = s.id;
@@ -4910,7 +4950,9 @@ function navEduRowHtml(r) {
   return '<div class="share-row edu-row"><div class="share-who">' +
     '<div class="share-name">Student ' + escHtml(s.studentCode || '') + badges + '</div>' +
     '<div class="share-meta">' + meta.join(' · ') + '</div>' +
-    '<div class="edu-goal">' + (r.goal ? 'Goal: <strong>' + escHtml(r.goal) + '</strong>' : '<span class="share-meta">No main career goal yet</span>') + '</div>' + ready + '</div>' +
+    '<div class="edu-goal">' + (r.goal ? 'Goal: <strong>' + escHtml(r.goal) + '</strong>' : '<span class="share-meta">No main career goal yet</span>') + '</div>' + ready +
+    (r.j ? eduDotsHtml(r.j) : '') +
+    (r.next ? '<div class="edu-next">Next: <strong>' + escHtml(sdCompactNames(r.next.any)) + '</strong> — for ' + escHtml(mcJoinWords(r.next.careers.map(fpShort))) + '</div>' : '') + '</div>' +
     '<div class="share-actions"><button type="button" class="btn-primary" onclick="navOpenStudentRecord(\'' + id + '\')">' + (r.open ? 'Review now' : 'Open record') + '</button>' +
     '<button type="button" class="btn-secondary" onclick="navShareAct(\'' + id + '\',\'revoke\')">Remove</button></div></div>';
 }
@@ -5034,13 +5076,15 @@ async function navOpenStudentRecord(shareId) {
     var open = reviews.filter(function (r) { return r.status === 'requested'; })[0];
     var done = reviews.filter(function (r) { return r.status === 'completed'; });
     var h = open ? navReviewFormHtml(open, shareId, v) : '';
-    h += '<section class="sr-card"><h3>Career plan</h3>' + navPlanHtml(v) + '</section>';
+    h += eduRecordPlanHtml(v);
+    h += '<section class="sr-card"><h3>Career plan details</h3>' + navPlanHtml(v) + '</section>';
     h += '<section class="sr-card"><h3>Your reviews</h3>' + (done.length ? done.map(function (r) {
       return '<div class="rv-item"><div class="share-meta">Sent ' + escHtml(navShareDate(r.completedAt)) + (r.note ? ' · they asked: “' + escHtml(r.note) + '”' : '') + '</div>' +
         '<div class="rv-feedback">' + escHtml(r.feedback) + '</div>' +
         (r.steps.length ? '<ul>' + r.steps.map(function (x) { return '<li>' + escHtml(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }).join('') : '<p class="share-meta">No reviews yet.' + (open ? '' : ' The student can ask you for one from their account.') + '</p>') + '</section>';
     body.innerHTML = h;
+    if (typeof fpWatchMap === 'function') fpWatchMap();
     if (open) navReviewAddStep();
   } catch (e) {
     body.innerHTML = '<p class="share-msg err">' + escHtml(e.message) + '</p>';
@@ -7655,6 +7699,7 @@ function submitPhotoResponse(n) {
   if (fu && fuQ) {
     fuQ.textContent = PHOTO_FOLLOWUPS[n](resp);
     fu.classList.add('visible');
+    setTimeout(function(){ fu.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 80);
   }
   // Show pathway suggestions
   var suggBox = document.getElementById('pathwaySuggestions'+n);
@@ -7695,7 +7740,7 @@ function nextPhoto(n) {
   var current = document.getElementById('photoStep'+n);
   if (current) current.classList.remove('active');
   var nextEl = document.getElementById('photoStep'+next);
-  if (nextEl) { nextEl.classList.add('active'); nextEl.scrollIntoView({behavior:'smooth',block:'start'}); }
+  if (nextEl) { nextEl.classList.add('active'); nextEl.scrollIntoView({behavior:'smooth',block:'nearest'}); }
   currentPhotoStep = next;
   updatePhotoNav(next);
 }
@@ -10878,7 +10923,7 @@ function fpGrade() { return mcPlan && mcPlan.grade ? mcPlan.grade : null; }
 function fpOrdered(ins) {
   var byId = {}; ins.careers.forEach(function (c) { byId[c.cid] = c; });
   var list = mcPlan.careers.map(function (id) { return byId[id]; }).filter(Boolean);
-  var goal = typeof loadPathway === 'function' && loadPathway().primaryGoal ? loadPathway().primaryGoal.id : null;
+  var goal = fpCtx ? fpCtxGoal : (typeof loadPathway === 'function' && loadPathway().primaryGoal ? loadPathway().primaryGoal.id : null);
   var lead = byId[goal] || list.filter(function (c) { return c.status !== 'open' && c.status !== 'noroute'; })[0] || list[0];
   return lead ? [lead].concat(list.filter(function (c) { return c !== lead; })) : list;
 }
@@ -10977,9 +11022,9 @@ function fpMapHtml(ins) {
   var noroute = fpMap.careers.filter(function (c) { return c.status === 'noroute'; });
   var insight = '';
   if (top && top.careers.length > 1) insight = '<strong>Biggest opportunity:</strong> ' + escHtml(top.label) + ' connects to ' + escHtml(mcJoinWords(top.careers.map(function (id) { return titleOf[id]; }))) + '.';
-  else if (top) insight = '<strong>Your courses:</strong> each career below shows the high school courses its program lists.';
+  else if (top) insight = '<strong>' + fpW('Your courses', 'Courses') + ':</strong> each career shows the high school courses its program lists.';
   if (open.length) insight += ' ' + escHtml(mcJoinWords(open.map(function (c) { return c.title; }))) + (open.length > 1 ? ' have' : ' has') + ' no specific subject prerequisites — check the education, age and eligibility requirements.';
-  if (noroute.length) insight += ' ' + escHtml(mcJoinWords(noroute.map(function (c) { return c.title; }))) + (noroute.length > 1 ? ' have' : ' has') + ' no verified Alberta route yet — your counsellor can help you find one.';
+  if (noroute.length) insight += ' ' + escHtml(mcJoinWords(noroute.map(function (c) { return c.title; }))) + (noroute.length > 1 ? ' have' : ' has') + ' no verified Alberta route yet — ' + fpW('your counsellor can help you find one.', 'help them find one.');
   var nodeHtml = fpMap.nodes.map(function (n) {
     var st = FP_STATE[n.state] || FP_STATE.plan;
     return '<button type="button" class="fp-node ' + st[1] + '" data-fp="' + escHtml(n.key) + '" aria-pressed="false" onclick="fpMapFocus(this.dataset.fp)">' +
@@ -10992,11 +11037,11 @@ function fpMapHtml(ins) {
       '<span class="fp-ic">' + fpIcon('plane', 16) + '</span><span class="fp-node-text"><span class="fp-nm">' + escHtml(c.title) + '</span>' +
       '<span class="fp-st">' + escHtml(MC_STATUS[c.status] ? MC_STATUS[c.status].label : '') + '</span></span></button>';
   }).join('');
-  return '<div class="sd-card-head"><div class="sd-eyebrow">How your pathways connect</div><h2 class="sd-h2">One set of courses, many possibilities</h2>' +
+  return '<div class="sd-card-head"><div class="sd-eyebrow">' + fpW('How your pathways connect', 'How their pathways connect') + '</div><h2 class="sd-h2">' + fpW('One set of courses, many possibilities', 'Their courses and careers') + '</h2>' +
     '<p class="fp-lead">Tap a course or a career to see how they link.</p></div>' +
     '<div class="fp-map" id="fpMap"><svg class="fp-links" id="fpLinks" aria-hidden="true"></svg>' +
-    '<div class="fp-col"><div class="fp-col-title">' + (ins.neutral || (fpGrade() || 0) <= 9 ? 'High school courses' : 'Your courses') + '</div>' + nodeHtml + '</div>' +
-    '<div class="fp-col"><div class="fp-col-title">Your careers</div>' + careerHtml + '</div></div>' +
+    '<div class="fp-col"><div class="fp-col-title">' + (ins.neutral || (fpGrade() || 0) <= 9 ? 'High school courses' : fpW('Your courses', 'Courses')) + '</div>' + nodeHtml + '</div>' +
+    '<div class="fp-col"><div class="fp-col-title">' + fpW('Your careers', 'Careers') + '</div>' + careerHtml + '</div></div>' +
     '<div class="fp-legend" aria-hidden="true"><span><i class="ok"></i>Taken</span><span><i class="plan"></i>Planned</span><span><i class="gap"></i>Course to plan</span>' + (ins.neutral ? '<span><i class="info"></i>Plan for later</span>' : '') + '</div>' +
     (insight ? '<p class="fp-insight">' + insight + '</p>' : '');
 }
@@ -11041,13 +11086,13 @@ function fpRouteStops(c) {
   var taken = Object.keys(mcPlan.courses).filter(function (k) { return mcPlan.courses[k] === 'taken'; }).map(function (k) { return MC_COURSE_BY_ID[k]; }).filter(Boolean);
   if (taken.length && grade && grade >= 10) {
     var names = taken.sort(function (a, b) { return (b.lvl || 0) - (a.lvl || 0); }).slice(0, 3).map(function (x) { return x.name.replace('English Language Arts', 'English').replace('Mathematics', 'Math'); });
-    stops.push({ s: 'done', icon: 'check', when: 'So far', what: 'Courses you’ve taken', tag: names.join(', ') + (taken.length > 3 ? ' and more' : ''),
-      body: 'You’ve completed ' + taken.length + ' course' + (taken.length > 1 ? 's' : '') + ' in your plan: ' + mcJoinWords(taken.map(function (x) { return x.name; })) + '.' });
+    stops.push({ s: 'done', icon: 'check', when: 'So far', what: fpW('Courses you’ve taken', 'Courses taken'), tag: names.join(', ') + (taken.length > 3 ? ' and more' : ''),
+      body: fpW('You’ve completed ', 'Completed ') + taken.length + ' course' + (taken.length > 1 ? 's' : '') + ' in your plan: ' + mcJoinWords(taken.map(function (x) { return x.name; })) + '.' });
   }
   var hs;
   if (c.status === 'noroute') {
     hs = { s: 'here', icon: 'plane', when: grade ? 'Grade ' + grade : 'Now', what: 'Find your route', tag: 'No verified Alberta route yet',
-      body: 'Career Navigator hasn’t verified an Alberta program for this career yet. Your counsellor can help you find a route, and you can explore it in Education & Training.' };
+      body: 'Career Navigator hasn’t verified an Alberta program for this career yet. ' + fpW('Your counsellor can help you find a route, and you can explore it in Education & Training.', 'You can help them find a route; Education & Training lists options.') };
   } else if (c.status === 'open') {
     var notes = (c.prog && c.prog.notes || []).slice(0, 2).join(' ');
     hs = { s: 'here', icon: 'plane', when: grade && grade >= 10 ? 'Grade 12' : 'High school', what: 'High school diploma', tag: 'No specific subject prerequisites',
@@ -11089,19 +11134,19 @@ function fpRouteHtml(ins) {
     return '<button type="button" role="tab" class="fp-tab" aria-selected="' + (x.cid === fpRouteCareer) + '" onclick="fpPickRoute(\'' + x.cid + '\')">' + escHtml(fpShort(x.title)) + '</button>';
   }).join('') + '</div>';
   var route = '<ol class="fp-route">' + stops.map(function (s, i) {
-    return '<li class="fp-stop ' + s.s + '">' + (s.s === 'here' ? '<span class="fp-here">You are here</span>' : '') +
+    return '<li class="fp-stop ' + s.s + '">' + (s.s === 'here' ? '<span class="fp-here">' + fpW('You are here', 'Now') + '</span>' : '') +
       '<span class="fp-marker">' + fpIcon(s.icon, 17) + '</span>' +
       '<button type="button" class="fp-stop-btn" aria-expanded="' + (i === fpRouteStop) + '" onclick="fpPickStop(' + i + ')"><span class="fp-when">' + escHtml(s.when) + '</span><span class="fp-what">' + escHtml(s.what) + '</span>' +
       (s.tag ? '<span class="fp-tag">' + escHtml(s.tag) + '</span>' : '') + '</button></li>';
   }).join('') + '</ol>';
   var src = st.src && st.src.url ? '<p class="fp-src">Source: <a href="' + escHtml(st.src.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(mcShortUrl(st.src.url)) + '</a> · checked ' + escHtml(MC_CHECKED) + '</p>' : '';
   var detail = '<div class="fp-detail"><div><h3>' + escHtml(st.what) + '</h3><p>' + escHtml(st.body) + '</p>' + src + '</div>' +
-    '<button type="button" class="fp-ask" onclick="fpAskStep()">' + fpIcon('chat', 16) + 'Ask ACIA™ about this step</button></div>';
-  return '<div class="sd-card-head"><div class="sd-eyebrow">Your route</div><h2 class="sd-h2">From your classroom to your career</h2>' +
-    '<p class="fp-lead">Every stop on the way, and what it takes. Tap a stop to learn more.</p></div>' + tabs + route + detail +
+    (fpCtx ? '' : '<button type="button" class="fp-ask" onclick="fpAskStep()">' + fpIcon('chat', 16) + 'Ask ACIA™ about this step</button>') + '</div>';
+  return '<div class="sd-card-head"><div class="sd-eyebrow">' + fpW('Your route', 'Their routes') + '</div><h2 class="sd-h2">' + fpW('From your classroom to your career', 'From classroom to career') + '</h2>' +
+    '<p class="fp-lead">' + fpW('Every stop on the way, and what it takes. Tap a stop to learn more.', 'Each career they chose, stop by stop. Tap a stop for details and sources.') + '</p></div>' + tabs + route + detail +
     '<p class="sd-limits">Course alignment does not guarantee admission, licensing or employment eligibility — confirm with each institution and your counsellor.</p>';
 }
-function fpRenderRoute() { var el = document.getElementById('sdRoute'); if (el) el.innerHTML = fpRouteHtml(mcInsights()); fpWatchAsk(); }
+function fpRenderRoute() { var el = document.getElementById(fpCtx ? 'srRoute' : 'sdRoute'); if (el) el.innerHTML = fpWith(function () { return fpRouteHtml(mcInsights()); }); fpWatchAsk(); }
 // While the route's own Ask ACIA button is on screen, hide the floating one so they never overlap.
 var fpAskObserver = null;
 function fpWatchAsk() {
@@ -11184,6 +11229,7 @@ function fpAsk(text) {
 }
 function sdScrollTo(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
 function fpRender() {
+  fpCtx = null; fpCtxGoal = null;
   var ins = mcInsights();
   var set = function (id, html) { var el = document.getElementById(id); if (!el) return; el.innerHTML = html; el.hidden = !html; };
   set('sdJourney', fpJourneyHtml(ins));
@@ -11193,6 +11239,114 @@ function fpRender() {
   set('sdAsk', fpAskHtml(ins));
   fpWatchMap();
   fpWatchAsk();
+}
+
+// ── Educator view: journey, class insights and the student's flight plan ──
+// Uses only what the student shared (view-only plan, goal, reviews). ACIA interests
+// stay private to the student and are never read here.
+function eduJourney(v) {
+  var plan = v && v.coursePlan;
+  var ins = plan && (plan.careers || []).length ? mcWithPlan(plan, mcInsights) : null;
+  var grade = plan && plan.grade ? plan.grade : null, early = !grade || grade <= 9;
+  var reviews = (v && v.reviews) || [];
+  var saved = (v && v.pathway && v.pathway.saved) || [];
+  var nC = ins ? ins.careers.length : 0;
+  var completed = reviews.some(function (r) { return r.status === 'completed'; });
+  var requested = reviews.some(function (r) { return r.status === 'requested'; });
+  var discovered = !!((plan && ((plan.interests || []).length || (plan.strengths || []).length)) || saved.length || nC);
+  var planned = nC > 0 && ins.markedCount > 0 && (early || !ins.next.length);
+  var steps = [
+    { id: 'discover', icon: 'search', label: 'Discover interests', done: discovered, sub: discovered ? 'Started' : 'Not started' },
+    { id: 'careers', icon: 'heart', label: 'Choose careers', done: nC > 0, sub: nC ? nC + ' career' + (nC > 1 ? 's' : '') : 'None yet' },
+    { id: 'courses', icon: 'list', label: early ? 'Plan ahead' : 'Plan courses', done: planned,
+      sub: planned ? 'Courses planned' : ins && ins.next.length && !early ? ins.next.length + ' course' + (ins.next.length > 1 ? 's' : '') + ' to plan' : ins && ins.markedCount ? ins.markedCount + ' marked' : 'Not started' },
+    { id: 'review', icon: 'review', label: 'Pathway review', done: completed, sub: requested ? 'Waiting for you' : completed ? 'Feedback sent' : 'Not requested' },
+    { id: 'launch', icon: 'plane', label: 'Take off', done: false, sub: grade === 12 ? 'Applying this year' : 'In Grade 12' }
+  ];
+  var cur = steps.filter(function (s) { return !s.done; })[0];
+  if (cur && cur.id === 'launch' && grade !== 12) { cur = steps[2]; cur.done = false; cur.sub = 'Keep building the plan'; }
+  if (requested) cur = steps[3];
+  if (cur) cur.now = true;
+  return { steps: steps, cur: cur, ins: ins, grade: grade };
+}
+function eduRailHtml(steps) {
+  return '<ol class="fp-rail fp-rail-static">' + steps.map(function (s) {
+    return '<li class="' + (s.done ? 'done' : s.now ? 'now' : '') + '"><div class="fp-rail-item"' + (s.now ? ' aria-current="step"' : '') + '>' +
+      '<span class="fp-dot">' + fpIcon(s.done ? 'check' : s.icon, 18) + '</span>' +
+      '<span class="fp-rail-text"><span class="fp-rail-lbl">' + escHtml(s.label) + '</span><span class="fp-rail-sub">' + escHtml(s.sub) + '</span></span></div></li>';
+  }).join('') + '</ol>';
+}
+function eduDotsHtml(j) {
+  return '<div class="edu-dots" aria-label="Journey: ' + escHtml(j.cur ? 'now at ' + j.cur.label : 'complete') + '">' + j.steps.map(function (s) {
+    return '<span class="edu-dot ' + (s.done ? 'done' : s.now ? 'now' : '') + '" title="' + escHtml(s.label + ' — ' + s.sub) + '"></span>';
+  }).join('') + '<span class="edu-dots-lbl">' + escHtml(j.cur ? j.cur.label + ' · ' + j.cur.sub : 'All steps done') + '</span></div>';
+}
+// Class insights from all shared plans.
+function eduHeroHtml(rows) {
+  var n = rows.length;
+  var counts = {
+    review: rows.filter(function (r) { return r.open; }).length,
+    gaps: rows.filter(function (r) { return r.gaps; }).length,
+    noplan: rows.filter(function (r) { return !r.ins; }).length
+  };
+  var stat = function (num, label, filter, tone) {
+    return '<button type="button" class="edu-stat ' + (tone || '') + '"' + (filter ? ' onclick="eduFilter=\'' + filter + '\';navRenderEduRows();eduScrollStudents()"' : ' onclick="eduScrollStudents()"') + '><strong>' + num + '</strong><span>' + label + '</span></button>';
+  };
+  var stats = '<div class="edu-stats">' + stat(n, 'Student' + (n === 1 ? '' : 's') + ' sharing', 'all') + stat(counts.review, 'Review' + (counts.review === 1 ? '' : 's') + ' waiting', 'review', counts.review ? 'hot' : '') +
+    stat(counts.gaps, 'With courses to consider', 'gaps') + stat(counts.noplan, 'No course plan yet', 'noplan') + '</div>';
+  if (!n) return stats;
+  // Where students are in their journey.
+  var stages = ['Discover interests', 'Choose careers', 'Plan courses', 'Pathway review', 'Take off'], at = [0, 0, 0, 0, 0];
+  rows.forEach(function (r) { var j = r.j; if (!j || !j.cur) return; var i = j.steps.indexOf(j.cur); if (i >= 0) at[i]++; });
+  var journey = '<div class="edu-insight"><div class="edu-insight-title">Where your students are</div><div class="edu-stage-bars">' + stages.map(function (label, i) {
+    var pct = n ? Math.round(100 * at[i] / n) : 0;
+    return '<div class="edu-stage"><span class="edu-stage-lbl">' + escHtml(label) + '</span><span class="edu-stage-bar"><span style="width:' + pct + '%"></span></span><span class="edu-stage-n">' + at[i] + '</span></div>';
+  }).join('') + '</div></div>';
+  // Most-chosen careers and the courses students need next.
+  var careers = {}, courses = {};
+  rows.forEach(function (r) {
+    if (!r.ins) return;
+    r.ins.careers.forEach(function (c) { var k = fpShort(c.title); careers[k] = (careers[k] || 0) + 1; });
+    r.ins.next.slice(0, 2).forEach(function (x) { var k = sdCompactNames(x.any); courses[k] = (courses[k] || 0) + 1; });
+  });
+  var top = function (o, max) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || (a < b ? -1 : 1); }).slice(0, max); };
+  var list = function (o, keys, unit) {
+    return keys.length ? '<ol class="edu-top">' + keys.map(function (k) { return '<li><span>' + escHtml(k) + '</span><strong>' + o[k] + ' ' + unit + (o[k] === 1 ? '' : 's') + '</strong></li>'; }).join('') + '</ol>'
+      : '<p class="share-meta" style="margin:0">Nothing to show yet.</p>';
+  };
+  var insights = '<div class="edu-insights">' + journey +
+    '<div class="edu-insight"><div class="edu-insight-title">Most-chosen careers</div>' + list(careers, top(careers, 5), 'student') + '</div>' +
+    '<div class="edu-insight"><div class="edu-insight-title">Courses students plan next</div>' + list(courses, top(courses, 4), 'student') +
+    '<p class="share-meta" style="margin:8px 0 0">From each student’s next course to plan.</p></div></div>';
+  return stats + insights;
+}
+function eduRenderHero() {
+  var html = eduHeroHtml(eduRows);
+  document.querySelectorAll('[data-edu-hero]').forEach(function (el) { el.innerHTML = html; });
+}
+// Student record: their flight plan, drawn with the same engine students use.
+var fpCtx = null, fpCtxGoal = null;
+function fpWith(fn) { return fpCtx ? mcWithPlan(fpCtx, fn) : fn(); }
+function fpW(you, they) { return fpCtx ? they : you; }
+function eduRecordPlanHtml(v) {
+  var plan = v && v.coursePlan;
+  fpCtx = plan && (plan.careers || []).length ? plan : null;
+  fpCtxGoal = v && v.pathway && v.pathway.primaryGoal ? v.pathway.primaryGoal.id : null;
+  fpRouteCareer = null; fpRouteStop = null;
+  var j = eduJourney(v);
+  var goal = v && v.pathway && v.pathway.primaryGoal ? v.pathway.primaryGoal.title : '';
+  var facts = [j.grade ? 'Grade ' + j.grade : 'Grade not set', goal ? 'Goal: ' + goal : 'No main goal yet'];
+  var head = '<section class="sd-card fp-sec sr-journey"><div class="fp-journey-top"><div><div class="sd-eyebrow">Journey</div><h2 class="sd-h2">Where they are now</h2></div>' +
+    '<span class="sd-chip neutral">' + escHtml(facts.join(' · ')) + '</span></div>' + eduRailHtml(j.steps) + '</section>';
+  if (!fpCtx) return head;
+  var map = fpWith(function () { return fpMapHtml(mcInsights()); });
+  var route = fpWith(function () { return fpRouteHtml(mcInsights()); });
+  return head + (map ? '<section class="sd-card fp-sec" id="srMap">' + map + '</section>' : '') + '<section class="sd-card fp-sec" id="srRoute">' + route + '</section>';
+}
+
+function eduScrollStudents() {
+  var el = Array.prototype.filter.call(document.querySelectorAll('section.edu-students[aria-label="My Students"]'), function (x) { return x.offsetParent; })[0];
+  if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
 function sdRender() {
