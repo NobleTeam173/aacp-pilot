@@ -74,7 +74,7 @@ const DEFECTS = ZONES.filter(z => z.severity !== 'ok');
 // Zones with real photos use data URIs; zones without use SVG fallback
 const ZONE_CLOSEUP: Record<string, string> = {
   nose: IMG_NOSE,
-  pitot_tube: IMG_PITOT_TUBE,
+  pitot_tube: `data:image/svg+xml,<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="80" fill="%230a0d14"/><rect x="20" y="38" width="72" height="10" rx="5" fill="%23b8c2cc" stroke="%23a0aab4" stroke-width="0.5"/><rect x="12" y="34" width="22" height="18" rx="4" fill="%23ef4444" stroke="%23dc2626" stroke-width="1"/><rect x="92" y="41" width="10" height="4" rx="2" fill="%23d0d8e0"/><line x1="22" y1="26" x2="22" y2="34" stroke="%23ef4444" stroke-width="2.5" stroke-linecap="round"/><text x="23" y="24" font-family="sans-serif" font-size="5.5" fill="%23ef4444" font-weight="bold" text-anchor="middle">REMOVE</text><text x="23" y="30.5" font-family="sans-serif" font-size="5" fill="%23ef4444" text-anchor="middle">BEFORE</text><text x="60" y="68" font-family="sans-serif" font-size="6.5" fill="%23ef4444" font-weight="bold" text-anchor="middle">COVER NOT REMOVED</text></svg>`,
   static_port: IMG_STATIC_PORT,
   nose_gear: IMG_NOSE_GEAR,
   l_fuel_cap: IMG_L_FUEL_CAP,
