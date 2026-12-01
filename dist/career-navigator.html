@@ -782,6 +782,50 @@ video.photo-img{background:#000}
 #tab-studentrecord{max-width:1080px}
 .dash-teacher .edu-students,.dash-advisor .edu-students,#tab-studentrecord .sr-card{border-color:transparent;box-shadow:var(--shadow-1);border-radius:var(--radius-lg);padding:24px}
 .edu-row{border-radius:14px}
+/* Career Discovery entry */
+.disc-hero{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.disc-hero .section-title{text-wrap:balance}
+.disc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.disc-stat{background:var(--surface2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.disc-stat strong{font-family:'Fraunces',Georgia,serif;font-size:26px;line-height:1;font-weight:600;color:var(--fg)}
+.disc-stat span{font-size:12.5px;color:var(--fg3)}
+.disc-progress-next{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--fg2)}
+.disc-mode-card{position:relative;overflow:hidden}
+.disc-mode-thumb{display:block;width:calc(100% + 2px);aspect-ratio:16/7;object-fit:cover;margin:-1px -1px 4px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;background:var(--surface2)}
+.disc-mode-card .disc-mode-thumb + .disc-mode-icon{margin-top:-30px;position:relative;z-index:1;border:3px solid var(--surface)}
+.disc-mode-thumb.strengths{display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--crimson) 18%,var(--surface)),color-mix(in srgb,var(--gold) 22%,var(--surface)))}
+.disc-mode-thumb.strengths span{display:flex;gap:6px}
+.disc-mode-thumb.strengths i{width:26px;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--crimson) 70%,transparent);align-self:flex-end}
+.disc-mode-card.recommended{box-shadow:var(--shadow-1),0 0 0 2px var(--gold) inset}
+.disc-mode-card.recommended::after{content:"Recommended for you";position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold);color:#fff;z-index:2}
+.disc-next-strip{list-style:none;margin:6px 0 22px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.disc-next-strip li{min-width:0}
+.disc-next-strip button{width:100%;height:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid transparent;background:var(--surface);box-shadow:var(--shadow-1);color:var(--fg);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.disc-next-strip button:hover{border-color:var(--crimson)}
+.disc-next-strip b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:color-mix(in srgb,var(--crimson) 12%,var(--surface));color:var(--crimson);font-size:12px}
+@media (max-width:720px){.disc-next-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Education & Training */
+.et-sec{margin-bottom:22px}
+.et-empty{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.et-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+.et-prog{background:var(--surface2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.et-prog-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.et-type{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.et-st{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface);color:var(--fg2)}
+.et-st.ok{background:var(--green-soft);color:var(--green-fg)}.et-st.plan{background:var(--blue-soft);color:var(--blue-fg)}.et-st.gap{background:color-mix(in srgb,var(--crimson) 12%,var(--surface));color:var(--crimson)}.et-st.check{background:var(--gold-soft);color:var(--gold)}
+.et-prog-name{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;margin:0;line-height:1.25;color:var(--fg)}
+.et-prog-inst{font-size:13px;color:var(--fg2)}
+.et-prog-for{font-size:12.5px;color:var(--crimson);font-weight:600}
+.et-details{margin-top:6px;font-size:13px}
+.et-details summary{cursor:pointer;color:var(--fg2);font-weight:600}
+.et-details .mc-program{margin-top:8px;background:var(--surface);border-radius:10px;padding:10px 12px}
+.et-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.et-chip{border:1.5px solid var(--border);background:var(--surface);color:var(--fg2);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.et-chip span{color:var(--fg3);font-weight:500;margin-left:2px}
+.et-chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.et-chip[aria-pressed="true"] span{color:inherit;opacity:.75}
+.et-inst-head{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px}
+#eduResourceGrid .resource-card[hidden]{display:none}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -2044,15 +2088,19 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   </div>
 
   <div id="discEntry">
-    <div class="disc-entry-header">
-      <p class="section-label">Career Discovery</p>
-      <h2 class="section-title">Where Will Your Career Take You?</h2>
-      <p class="section-sub">Choose how you'd like to start exploring Canadian aviation and aerospace careers.</p>
+    <div class="disc-entry-header sd-card disc-hero">
+      <div>
+        <p class="section-label">Career Discovery</p>
+        <h2 class="section-title">Discover where your interests could take you.</h2>
+        <p class="section-sub" style="margin-bottom:0">Choose how you’d like to start exploring Canadian aviation and aerospace careers.</p>
+      </div>
+      <div id="discProgress"></div>
     </div>
 
     <div class="disc-mode-cards">
 
       <button class="disc-mode-card featured" onclick="startGuidedDiscovery()">
+        <img class="disc-mode-thumb" src="/media/discovery/flight-crew-departure.jpg" alt="" loading="lazy">
         <div class="disc-mode-icon guided"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></div>
         <div class="disc-mode-title">Guided Discovery Session</div>
         <div class="disc-mode-sub">Explore images and video from Canadian aviation careers, reflect on what draws you in, and receive a personalized pathway summary with ACIA™ career insights and actionable next steps.</div>
@@ -2064,6 +2112,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </button>
 
       <button class="disc-mode-card" onclick="startAssessment()">
+        <div class="disc-mode-thumb strengths" aria-hidden="true"><span><i style="height:22px"></i><i style="height:38px"></i><i style="height:30px"></i><i style="height:48px"></i><i style="height:26px"></i></span></div>
         <div class="disc-mode-icon assess"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div>
         <div class="disc-mode-title">Explore Your Strengths</div>
         <div class="disc-mode-sub">Rate your natural strengths and preferences. See which Canadian aviation and aerospace careers align with what you describe — a quick starting point, not a formal assessment.</div>
@@ -2075,6 +2124,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </button>
 
       <button class="disc-mode-card" onclick="startWorkplaceScenes()">
+        <img class="disc-mode-thumb" src="/media/discovery/pilots-and-air-traffic-control.jpg" alt="" loading="lazy">
         <div class="disc-mode-icon" style="background:color-mix(in srgb,#1a6fa8 10%,var(--surface));color:#1a6fa8;border-color:#1a6fa8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></div>
         <div class="disc-mode-title">Workplace Scenes</div>
         <div class="disc-mode-sub">Watch four scenes from Canadian aviation workplaces and reflect on what draws you in. ACIA&#8482; will suggest your best-fit career pathways based on your responses.</div>
@@ -2098,6 +2148,12 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
 
     </div>
 
+    <ol class="disc-next-strip" aria-label="How discovery connects to your plan">
+      <li><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>1</b>Discover what you enjoy</button></li>
+      <li><button type="button" onclick="showTab('explore')"><b>2</b>Save careers you like</button></li>
+      <li><button type="button" onclick="showTab('courses')"><b>3</b>Plan your courses</button></li>
+      <li><button type="button" onclick="showTab('chat')"><b>4</b>Ask ACIA™ your questions</button></li>
+    </ol>
     <p style="font-size:12px;color:var(--fg3);line-height:1.6">The Guided Discovery Session uses structured open-ended reflection and delivers a personalized pathway summary powered by ACIA™ — available to subscribers. The free Explore Your Strengths tool is a self-guided starting point; results reflect your self-reported preferences and are not a formal competency assessment, employment eligibility decision, or career outcome guarantee.</p>
   </div>
 
@@ -2569,6 +2625,8 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   <h2 class="section-title">Education &amp; Training</h2>
   <p class="section-sub">Accredited programs at Canadian colleges, universities, and Transport Canada Approved Training Organizations (ATOs) and Flight Training Units (FTUs). Data sourced from Transport Canada and NAV Canada. <span class="dsrc dsrc-verified">✓ TC / NAV Canada</span></p>
 
+  <div id="eduForYou"></div>
+
   <!-- ACIA™ panel: Education -->
   <div class="acia-panel" id="aciaEducation">
     <div class="acia-panel-head" onclick="toggleAciaPanel('aciaEducation')">
@@ -2583,6 +2641,8 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     </div>
   </div>
 
+  <div class="et-inst-head"><p class="section-label" style="margin:0">Training institutions</p><h3 class="sd-h2" style="margin:0">Colleges, universities and training organizations</h3></div>
+  <div id="eduAreaChips" class="et-chips" role="group" aria-label="Career area"></div>
   <div id="eduResourceGrid" class="resource-grid">
 
     <div class="resource-card">
@@ -4057,6 +4117,8 @@ function showTab(id) {
   if (id === 'subscribe') { renderPathwayDashboard(); renderAccountPlans(); }
   if (id === 'dashboard' && navigatorRole === 'student') renderStudentDashboard();
   if (id === 'dashboard' && navIsEducator()) navLoadEducatorStudents();
+  if (id === 'discovery' && typeof discRenderEntry === 'function') discRenderEntry();
+  if (id === 'education' && typeof etRender === 'function') etRender();
   if (id === 'courses' && typeof mcInit === 'function') mcInit();
   if ((id === 'dashboard' || id === 'subscribe') && typeof mcRenderSummaryCards === 'function') mcRenderSummaryCards();
   applyNavContext(id);
@@ -11347,6 +11409,92 @@ function eduRecordPlanHtml(v) {
 function eduScrollStudents() {
   var el = Array.prototype.filter.call(document.querySelectorAll('section.edu-students[aria-label="My Students"]'), function (x) { return x.offsetParent; })[0];
   if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+// ── Career Discovery entry: progress, recommendation and what comes next ──
+function discRenderEntry() {
+  var el = document.getElementById('discProgress'); if (!el) return;
+  var signedIn = typeof navShareToken === 'function' && !!navShareToken();
+  var student = !navigatorRole || navigatorRole === 'student';
+  var saved = typeof loadPathway === 'function' ? (loadPathway().saved || []) : [];
+  var interests = typeof mcPlan !== 'undefined' && mcPlan.interests ? mcPlan.interests.length : 0;
+  var careers = typeof mcPlan !== 'undefined' && mcPlan.careers ? mcPlan.careers.length : 0;
+  var asked = student && typeof navAciaExplored === 'function' ? navAciaExplored().length : 0;
+  var premium = navigatorPlan && navigatorPlan !== 'free' && navigatorPlan !== 'expired';
+  var started = saved.length || interests || careers || asked;
+  // Recommend one activity: Guided for Premium students who haven't started, otherwise the free strengths tool.
+  var rec = !student ? null : (premium && !started) ? 'guided' : !started ? 'assess' : 'scenes';
+  document.querySelectorAll('#discEntry .disc-mode-card').forEach(function (c) {
+    var key = c.getAttribute('onclick') || '';
+    var k = /Guided/.test(key) ? 'guided' : /Assessment/.test(key) ? 'assess' : /Workplace/.test(key) ? 'scenes' : '';
+    c.classList.toggle('recommended', !!rec && k === rec);
+  });
+  var stat = function (n, label) { return '<div class="disc-stat"><strong>' + n + '</strong><span>' + label + '</span></div>'; };
+  var html;
+  if (!signedIn || !student) {
+    html = '<p class="fp-lead" style="margin:0">Pick an activity below. Each one ends with careers to explore, and you can save the ones you like to your plan.</p>';
+  } else if (!started) {
+    html = '<p class="fp-lead" style="margin:0"><strong>Start here.</strong> ' + (premium ? 'The Guided Discovery Session gives you the fullest picture.' : 'Most students start with Explore Your Strengths — it’s free and takes about 10 minutes.') + '</p>';
+  } else {
+    html = '<div class="disc-stats">' + stat(saved.length, 'career' + (saved.length === 1 ? '' : 's') + ' saved') + stat(careers, 'in your course plan') +
+      stat(interests, 'interest' + (interests === 1 ? '' : 's') + ' found') + stat(asked, 'asked ACIA™ about') + '</div>' +
+      '<div class="disc-progress-next"><span>' + (careers ? 'Your careers are in My Courses — see the courses they ask for.' : saved.length ? 'Next: add your saved careers to My Courses to see the courses they ask for.' : 'Try another activity, or save a career you like.') + '</span>' +
+      '<button type="button" class="btn-primary" onclick="showTab(\'courses\')">Open My Courses</button></div>';
+  }
+  el.innerHTML = html;
+}
+
+// ── Education & Training: verified programs for the student's careers ──
+var etType = 'all', etArea = 'all';
+var ET_AREAS = [['all', 'All'], ['pilot', 'Pilot & flight'], ['maint', 'Maintenance & avionics'], ['atc', 'Air traffic'], ['eng', 'Engineering']];
+var ET_AREA_RX = { pilot: /pilot|flight|CPL|FTU/i, maint: /AME|AMT|avionics|structures|maintenance/i, atc: /NAV Canada|air traffic|ATC/i, eng: /engineering|aerospace/i };
+function etProgramCard(p, careerTitles) {
+  var best = mcBestRoute(p), neutral = mcNeutral(), hasReqs = p.routes.some(function (r) { return r.reqs.some(function (q) { return !q.diploma; }); });
+  var st = !hasReqs ? ['none', 'No specific subject prerequisites'] : neutral ? ['none', 'Courses to plan for'] : best.s.gaps ? ['gap', best.s.gaps + ' course' + (best.s.gaps > 1 ? 's' : '') + ' to plan'] :
+    best.s.checks ? ['check', 'Confirm with the program'] : best.s.plans ? ['plan', 'On track with planned courses'] : ['ok', 'Course requirements met'];
+  return '<article class="et-prog"><div class="et-prog-top"><span class="et-type">' + mcEsc(MC_TYPES[p.type] || '') + '</span><span class="et-st ' + st[0] + '">' + mcEsc(st[1]) + '</span></div>' +
+    '<h3 class="et-prog-name">' + mcEsc(p.name) + '</h3><div class="et-prog-inst">' + mcEsc(p.inst) + '</div>' +
+    (careerTitles.length ? '<div class="et-prog-for">Leads to ' + mcEsc(mcJoinWords(careerTitles)) + '</div>' : '') +
+    '<details class="et-details"><summary>Requirements and source</summary>' + mcProgramHtml(p) + '</details></article>';
+}
+function etRender() {
+  var el = document.getElementById('eduForYou'); if (!el) return;
+  var done = function () {
+    var mine = typeof mcPlan !== 'undefined' ? mcPlan.careers : [];
+    var title = function (id) { return fpShort(mcCareerTitle(id)); };
+    var mineProgs = MC_PROGRAMS.filter(function (p) { return p.careers.some(function (c) { return mine.indexOf(c) >= 0; }); });
+    var types = ['all'].concat(Object.keys(MC_TYPES).filter(function (t) { return MC_PROGRAMS.some(function (p) { return p.type === t; }); }));
+    var all = MC_PROGRAMS.filter(function (p) { return etType === 'all' || p.type === etType; });
+    var forYou = mineProgs.length ? '<section class="sd-card et-sec"><div class="sd-card-head"><div class="sd-eyebrow">For your careers</div><h2 class="sd-h2">Programs that lead to your careers</h2>' +
+      '<p class="fp-lead">Verified Alberta routes for the careers in your plan, checked against your courses.</p></div>' +
+      '<div class="et-grid">' + mineProgs.map(function (p) { return etProgramCard(p, p.careers.filter(function (c) { return mine.indexOf(c) >= 0; }).map(title)); }).join('') + '</div></section>'
+      : '<section class="sd-card et-sec et-empty"><div><div class="sd-eyebrow">For your careers</div><h2 class="sd-h2">See the programs that lead to your careers</h2>' +
+        '<p class="fp-lead">Choose careers in My Courses and we’ll show the verified programs for each one, checked against your courses.</p></div>' +
+        '<button type="button" class="btn-primary" onclick="showTab(\'courses\')">Choose careers</button></section>';
+    var browse = '<section class="sd-card et-sec"><div class="sd-card-head"><div class="sd-eyebrow">Verified Alberta routes</div><h2 class="sd-h2">Every route we’ve verified</h2>' +
+      '<p class="fp-lead">University, college, apprenticeship and employer-trained routes, each with its official source.</p></div>' +
+      '<div class="et-chips" role="group" aria-label="Route type">' + types.map(function (t) {
+        var n = t === 'all' ? MC_PROGRAMS.length : MC_PROGRAMS.filter(function (p) { return p.type === t; }).length;
+        return '<button type="button" class="et-chip" aria-pressed="' + (etType === t) + '" onclick="etType=\'' + t + '\';etRender()">' + mcEsc(t === 'all' ? 'All' : MC_TYPES[t]) + ' <span>' + n + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="et-grid">' + all.map(function (p) { return etProgramCard(p, p.careers.map(title).filter(function (t, i, a) { return a.indexOf(t) === i; }).slice(0, 4)); }).join('') + '</div></section>';
+    el.innerHTML = forYou + browse;
+  };
+  if (typeof mcEnsureLoaded === 'function') mcEnsureLoaded().then(done, done); else done();
+  etTagInstitutions();
+}
+// Filter the institution cards by career area.
+function etTagInstitutions() {
+  var grid = document.getElementById('eduResourceGrid'), bar = document.getElementById('eduAreaChips');
+  if (!grid || !bar) return;
+  grid.querySelectorAll('.resource-card').forEach(function (c) {
+    var text = c.innerText || c.textContent;
+    c.dataset.areas = Object.keys(ET_AREA_RX).filter(function (k) { return ET_AREA_RX[k].test(text); }).join(' ');
+    c.hidden = etArea !== 'all' && (' ' + c.dataset.areas + ' ').indexOf(' ' + etArea + ' ') < 0;
+  });
+  bar.innerHTML = ET_AREAS.map(function (a) {
+    return '<button type="button" class="et-chip" aria-pressed="' + (etArea === a[0]) + '" onclick="etArea=\'' + a[0] + '\';etTagInstitutions()">' + a[1] + '</button>';
+  }).join('');
 }
 
 function sdRender() {
