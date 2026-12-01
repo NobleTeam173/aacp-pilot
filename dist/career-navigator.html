@@ -7655,6 +7655,7 @@ function submitPhotoResponse(n) {
   if (fu && fuQ) {
     fuQ.textContent = PHOTO_FOLLOWUPS[n](resp);
     fu.classList.add('visible');
+    setTimeout(function(){ fu.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 80);
   }
   // Show pathway suggestions
   var suggBox = document.getElementById('pathwaySuggestions'+n);
@@ -7695,7 +7696,7 @@ function nextPhoto(n) {
   var current = document.getElementById('photoStep'+n);
   if (current) current.classList.remove('active');
   var nextEl = document.getElementById('photoStep'+next);
-  if (nextEl) { nextEl.classList.add('active'); nextEl.scrollIntoView({behavior:'smooth',block:'start'}); }
+  if (nextEl) { nextEl.classList.add('active'); nextEl.scrollIntoView({behavior:'smooth',block:'nearest'}); }
   currentPhotoStep = next;
   updatePhotoNav(next);
 }
