@@ -145,7 +145,7 @@ export interface CareerAlignment {
   observedStrengths: string[];
   developmentOpportunities: string[];
   evidenceConfidence: EvidenceConfidence;
-  nextSteps: string[];
+  nextSteps: (string | { text: string; url: string })[];
 }
 
 // ── Question Bank Schema ──────────────────────────────────────────────────────

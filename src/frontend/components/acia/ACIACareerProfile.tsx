@@ -337,7 +337,11 @@ export function ACIACareerProfile({ alignments, evidence, responses, onReset, on
           </h3>
           <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {top.nextSteps.map((step, i) => (
-              <li key={i} style={{ color: C.grey, fontSize: 14, lineHeight: 1.6 }}>{step}</li>
+              <li key={i} style={{ color: C.grey, fontSize: 14, lineHeight: 1.6 }}>
+                {typeof step === 'string' ? step : (
+                  <a href={step.url} target="_blank" rel="noopener noreferrer" style={{ color: C.grey, textDecoration: 'underline' }}>{step.text}</a>
+                )}
+              </li>
             ))}
           </ol>
         </div>

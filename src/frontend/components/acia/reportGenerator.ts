@@ -13,7 +13,7 @@ export interface ReportData {
     description?: string;
     observedStrengths?: string[];
     developmentOpportunities?: string[];
-    nextSteps?: string[];
+    nextSteps?: (string | { text: string; url: string })[];
     aviationBridgeNeeded?: string[];
     credentialNote?: string;
   }>;
@@ -118,7 +118,7 @@ export function openACIAReport(data: ReportData): void {
       ${a.nextSteps?.length ? `
         <div class="sub-section">
           <div class="sub-label">Recommended Next Steps</div>
-          <ol>${a.nextSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+          <ol>${a.nextSteps.map(s => typeof s === 'string' ? `<li>${esc(s)}</li>` : `<li><a href="${esc(s.url)}" target="_blank">${esc(s.text)}</a></li>`).join('')}</ol>
         </div>` : ''}
     </div>
   `).join('');

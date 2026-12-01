@@ -232,7 +232,7 @@ const PATHWAY_META: Record<PathwayId, {
   label: string;
   description: string;
   observedStrengthLabels: Partial<Record<CompetencyKey, string>>;
-  nextSteps: string[];
+  nextSteps: (string | { text: string; url: string })[];
 }> = {
   pilot: {
     label: 'Pilot',
@@ -389,8 +389,8 @@ const PATHWAY_META: Record<PathwayId, {
       WM: 'Strong working memory and updating ability',
     },
     nextSteps: [
-      "Research NAV CANADA's ATC selection process and aptitude testing requirements",
-      "Explore Transport Canada ATC licensing requirements (ATCO licence)",
+      { text: "Research NAV CANADA's ATC selection process and aptitude testing requirements", url: "https://www.navcanada.ca/en/careers/air-traffic-controller.aspx" },
+      { text: "Explore Transport Canada ATC licensing requirements (ATCO licence)", url: "https://tc.canada.ca/en/aviation/licences-permits-approvals/air-traffic-controllers" },
       "Connect with an AACP ATC pathway mentor for insight into the selection pipeline",
     ],
   },
@@ -405,8 +405,8 @@ const PATHWAY_META: Record<PathwayId, {
       DM: 'Sound judgment under operational constraint',
     },
     nextSteps: [
-      "Research NAV CANADA Flight Service Specialist pathways",
-      "Explore Transport Canada FSS licensing requirements",
+      { text: "Research NAV CANADA Flight Service Specialist pathways", url: "https://www.navcanada.ca/en/careers/flight-service-specialist.aspx" },
+      { text: "Explore Transport Canada FSS licensing requirements", url: "https://tc.canada.ca/en/aviation/licences-permits-approvals" },
       "Connect with an AACP ATC/FSS pathway mentor",
     ],
   },

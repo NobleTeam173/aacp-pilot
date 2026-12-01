@@ -45,10 +45,12 @@ export function AIMentorChat({ missionId, systemPrompt, welcomeMessage, minMessa
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [canComplete, setCanComplete] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesRef.current) {
+      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+    }
   }, [messages]);
 
   const userMessages = messages.filter(m => m.role === 'user');
@@ -107,7 +109,7 @@ export function AIMentorChat({ missionId, systemPrompt, welcomeMessage, minMessa
         gap: 16,
         minHeight: 0,
         maxHeight: 420,
-      }}>
+      }} ref={messagesRef}>
         {messages.map((msg, i) => (
           <div key={i} style={{
             display: 'flex',
@@ -146,7 +148,7 @@ export function AIMentorChat({ missionId, systemPrompt, welcomeMessage, minMessa
             {error}
           </div>
         )}
-        <div ref={endRef} />
+        <div />
       </div>
 
       <div style={{
