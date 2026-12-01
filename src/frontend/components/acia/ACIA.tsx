@@ -217,60 +217,77 @@ const ECOSYSTEM_CONTEXT: Record<string, string> = {
 };
 
 // Neutral mission preamble text — describes what the participant will do without naming competencies
-const MISSION_PREAMBLES: Record<string, { what: string; interactions: string; time: string; note?: string }> = {
+type TaskType = 'scenario' | 'reflective' | 'independent_research' | 'technical_discovery';
+const TASK_TYPE_GUIDANCE: Record<TaskType, { label: string; instruction: string }> = {
+  scenario:             { label: 'Scenario-Based Task',    instruction: 'Use the information provided within the mission.' },
+  reflective:           { label: 'Reflective Task',        instruction: 'Draw on your own experiences and understanding.' },
+  independent_research: { label: 'Independent Research',   instruction: 'You may consult reliable external resources. Prior knowledge of aviation is not required — we are interested in how you discover, interpret and apply new information. Use your own words and, where possible, identify the sources you consulted.' },
+  technical_discovery:  { label: 'Technical Discovery',   instruction: 'Explore unfamiliar concepts using permitted resources and explain your understanding.' },
+};
+
+const MISSION_PREAMBLES: Record<string, { what: string; interactions: string; time: string; note?: string; taskType: TaskType }> = {
   'm1': {
     what: 'You will have a conversation with ACIA™ — your career intelligence advisor. Share your background and what draws you to aviation and aerospace.',
     interactions: '3 or more exchanges',
     time: '~ 5 minutes',
     note: 'There are no right or wrong answers. Respond naturally.',
+    taskType: 'reflective',
   },
   'm2': {
     what: 'You will conduct a five-scenario aircraft maintenance investigation — exterior inspection, maintenance record review, mechanical system analysis, a handover briefing, and a priorities decision under operational pressure.',
     interactions: '5 connected scenarios',
     time: '~ 8 minutes',
     note: 'Observations from early scenarios carry forward. Take your time.',
+    taskType: 'scenario',
   },
   'm3': {
     what: 'You will work through a diagnostic scenario involving an aircraft discrepancy. You will review information and answer a series of questions.',
     interactions: '4 – 6 decision points',
     time: '~ 4 minutes',
     note: 'Each answer is locked once confirmed.',
+    taskType: 'scenario',
   },
   'm4': {
     what: 'You will classify a set of aircraft components by dragging them into the correct system categories.',
     interactions: '16 components to classify',
     time: '~ 3 minutes',
     note: 'Hover over any component to see a description.',
+    taskType: 'scenario',
   },
   'm5': {
     what: 'You will interpret readings from four aircraft instrument gauges and answer questions about each reading.',
     interactions: '4 instruments',
     time: '~ 4 minutes',
     note: 'Each answer is locked once confirmed. All information needed is provided with each question.',
+    taskType: 'scenario',
   },
   'm6': {
     what: 'You will work through five connected flight operations scenarios for a simulated regional flight. Review the information provided, identify discrepancies, communicate with your crew, and make operational decisions.',
     interactions: '5 connected scenarios',
     time: '~ 10–12 minutes',
     note: 'All information needed is provided within the simulation. Each scenario builds on the previous one.',
+    taskType: 'scenario',
   },
   'm7': {
     what: 'You will work through four air traffic services scenarios — responding to aircraft, managing information updates, and coordinating with flight crew. All information needed is provided in each scenario.',
     interactions: '4 exercises',
     time: '~ 4 minutes',
     note: 'Each exercise is locked once submitted.',
+    taskType: 'scenario',
   },
   'm8': {
     what: 'You will rank a set of operational tasks in order of priority based on the situation described.',
     interactions: '2 rounds',
     time: '~ 3 minutes',
     note: 'Rankings are locked once submitted.',
+    taskType: 'scenario',
   },
   'm9': {
     what: 'You will have a closing conversation with ACIA™ to reflect on what you noticed across the nine missions.',
     interactions: '3 or more exchanges',
     time: '~ 4 minutes',
     note: 'This is a reflective conversation — there are no correct or incorrect answers.',
+    taskType: 'reflective',
   },
 };
 
@@ -1128,60 +1145,69 @@ function MissionRenderer({ mission, stage, chatEndpoint, isRpas, sessionId, m9Sy
   }
 }
 
-const RPAS_MISSION_PREAMBLES: Record<string, { what: string; interactions: string; time: string; note?: string }> = {
+const RPAS_MISSION_PREAMBLES: Record<string, { what: string; interactions: string; time: string; note?: string; taskType: TaskType }> = {
   'm1': {
     what: 'You will have a conversation with Captain ACIA — an RPAS career mentor. Share your background and what draws you to remotely piloted aviation.',
     interactions: '3 or more exchanges',
     time: '~ 5 minutes',
     note: 'There are no right or wrong answers. Respond naturally.',
+    taskType: 'reflective',
   },
   'm2': {
     what: 'You will conduct a pre-flight walkaround inspection of a remotely piloted aircraft (RPA) by tapping zones on a diagram. Document any findings you observe.',
     interactions: 'Up to 15 zones to inspect',
     time: '~ 4 minutes',
     note: 'Once submitted, your inspection report cannot be changed.',
+    taskType: 'scenario',
   },
   'm3': {
     what: 'You will work through a diagnostic scenario involving an in-flight RPAS anomaly. You will review telemetry and answer a series of decision questions.',
     interactions: '4 – 6 decision points',
     time: '~ 4 minutes',
     note: 'Each answer is locked once confirmed.',
+    taskType: 'scenario',
   },
   'm4': {
     what: 'You will classify a set of RPAS components by dragging them into the correct system categories.',
     interactions: '16 components to classify',
     time: '~ 3 minutes',
     note: 'Hover over any component to see a description.',
+    taskType: 'scenario',
   },
   'm5': {
     what: 'You will interpret four telemetry readings from an RPAS ground-control station and answer questions about each reading.',
     interactions: '4 telemetry readings',
     time: '~ 4 minutes',
     note: 'Each answer is locked once confirmed. All information needed is provided with each question.',
+    taskType: 'scenario',
   },
   'm6': {
     what: 'You will work through a series of RPAS operational situations and make decisions using the information provided.',
     interactions: '3 scenarios',
     time: '~ 4 minutes',
     note: 'Each decision is locked once confirmed.',
+    taskType: 'scenario',
   },
   'm7': {
     what: 'You will compose flight-authorization requests, lost-link reports, and operator handover messages using scenario information provided to you.',
     interactions: '4 exercises',
     time: '~ 4 minutes',
     note: 'Each exercise is locked once submitted. All information needed is provided in the scenario briefing.',
+    taskType: 'scenario',
   },
   'm8': {
     what: 'You will rank a set of RPAS operational tasks in order of priority based on the situation described.',
     interactions: '2 rounds',
     time: '~ 3 minutes',
     note: 'Rankings are locked once submitted.',
+    taskType: 'scenario',
   },
   'm9': {
     what: 'You will have a closing conversation with Captain ACIA to reflect on your RPAS assessment experience.',
     interactions: '3 or more exchanges',
     time: '~ 4 minutes',
     note: 'This is a reflective conversation — there are no correct or incorrect answers.',
+    taskType: 'reflective',
   },
 };
 
@@ -1260,6 +1286,27 @@ function MissionPreamble({
               )}
             </div>
           </div>
+
+          {/* Resource guidance — required by assessment integrity standards */}
+          {preamble?.taskType && (() => {
+            const guidance = TASK_TYPE_GUIDANCE[preamble.taskType];
+            const isReflective = preamble.taskType === 'reflective';
+            return (
+              <div style={{ background: isReflective ? '#0d150d' : '#0d1220', border: `1px solid ${isReflective ? '#1a3a1a' : '#1a2a40'}`, borderRadius: 14, padding: '14px 18px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <div style={{ color: isReflective ? '#86efac' : '#7dd3fc', fontSize: 16, lineHeight: 1, flexShrink: 0 }}>
+                  {isReflective ? '💭' : '📋'}
+                </div>
+                <div>
+                  <div style={{ color: isReflective ? '#86efac' : '#7dd3fc', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 }}>
+                    {guidance.label}
+                  </div>
+                  <p style={{ color: isReflective ? '#bbf7d0' : '#bae6fd', fontSize: 13, lineHeight: 1.65, margin: 0 }}>
+                    {guidance.instruction}
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* One-sitting notice — only for designated missions */}
           {currentMission.oneSitting && (
