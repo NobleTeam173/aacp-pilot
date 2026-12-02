@@ -4389,7 +4389,7 @@ export function RpasHubAdminPanel() {
                         {app.preferredCohort && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Preferred: </span><span style={{ color: C.greyD }}>{RPAS_COHORT_LABELS[app.preferredCohort] ?? app.preferredCohort}</span></div>}
                         {app.assignedCohort && app.assignedCohort !== 'not_assigned' && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Assigned: </span><span style={{ color: C.white }}>{RPAS_COHORT_LABELS[app.assignedCohort] ?? app.assignedCohort}</span></div>}
                         {app.careerStage && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Stage: </span><span style={{ color: C.greyD }}>{app.careerStage.replace(/_/g, ' ')}</span></div>}
-                        {app.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[app.referralSourceKey] ?? app.referralSourceKey.replace(/_/g, ' ')}</span></div>}
+                        {app.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[app.referralSourceKey] ?? app.referralSourceKey.replace(/_/g, ' ')}{app.referralSourceOther ? ` — ${app.referralSourceOther}` : ''}</span></div>}
                         <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Submitted: </span><span style={{ color: C.greyD }}>{fmtDate(app.createdAt)}</span></div>
                         <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Fee ack: </span><span style={{ color: app.feeAcknowledged ? C.green : C.red }}>{app.feeAcknowledged ? 'Yes' : 'No'}</span></div>
                       </div>
@@ -4500,7 +4500,7 @@ interface EoiIndividual {
   rpasExperience: string | null; background: string | null;
   willingnessToPay: string | null; fundingDependency: string | null;
   cohortPreference: string | null;
-  referralSourceKey: string | null; comment: string | null;
+  referralSourceKey: string | null; referralSourceOther: string | null; comment: string | null;
   utmSource: string | null; utmMedium: string | null; utmCampaign: string | null;
   status: string; followUpNotes: string | null; contactedAt: string | null;
   createdAt: string;
@@ -4510,7 +4510,7 @@ interface EoiPartner {
   id: string; firstName: string; lastName: string; jobTitle: string | null;
   email: string; phone: string | null; orgName: string; orgType: string | null;
   city: string | null; province: string | null; country: string; website: string | null;
-  partnershipInterests: string[]; comment: string | null; referralSourceKey: string | null;
+  partnershipInterests: string[]; comment: string | null; referralSourceKey: string | null; referralSourceOther: string | null;
   utmSource: string | null; utmMedium: string | null; utmCampaign: string | null;
   status: string; followUpNotes: string | null; contactedAt: string | null;
   createdAt: string;
@@ -4751,7 +4751,7 @@ function EoiIndividualsPanel() {
                   <div style={{ display: 'flex', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
                     {item.careerStage && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Stage: </span><span style={{ color: C.greyD }}>{item.careerStage.replace(/_/g, ' ')}</span></div>}
                     {item.willingnessToPay && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>WTP: </span><span style={{ color: C.greyD }}>{item.willingnessToPay.replace(/_/g, ' ')}</span></div>}
-                    {item.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[item.referralSourceKey] ?? item.referralSourceKey.replace(/_/g, ' ')}</span></div>}
+                    {item.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[item.referralSourceKey] ?? item.referralSourceKey.replace(/_/g, ' ')}{item.referralSourceOther ? ` — ${item.referralSourceOther}` : ''}</span></div>}
                     <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Submitted: </span><span style={{ color: C.greyD }}>{fmtDate(item.createdAt)}</span></div>
                   </div>
                 </div>
@@ -4863,7 +4863,7 @@ function EoiPartnersPanel() {
                   {(item.city || item.province) && <div style={{ color: C.grey, fontSize: 11, marginTop: 2 }}>{[item.city, item.province].filter(Boolean).join(', ')}</div>}
                   <div style={{ display: 'flex', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
                     {item.orgType && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Type: </span><span style={{ color: C.greyD }}>{item.orgType.replace(/_/g, ' ')}</span></div>}
-                    {item.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[item.referralSourceKey] ?? item.referralSourceKey.replace(/_/g, ' ')}</span></div>}
+                    {item.referralSourceKey && <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Source: </span><span style={{ color: C.greyD }}>{REFERRAL_LABELS[item.referralSourceKey] ?? item.referralSourceKey.replace(/_/g, ' ')}{item.referralSourceOther ? ` — ${item.referralSourceOther}` : ''}</span></div>}
                     <div style={{ fontSize: 11 }}><span style={{ color: C.grey }}>Submitted: </span><span style={{ color: C.greyD }}>{fmtDate(item.createdAt)}</span></div>
                   </div>
                 </div>
