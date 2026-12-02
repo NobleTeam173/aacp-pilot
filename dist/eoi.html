@@ -221,7 +221,22 @@
         <div class="fields" style="margin-top:20px">
           <div class="field">
             <label for="bg">Educational or professional background <span class="opt-label">(optional)</span></label>
-            <input id="bg" type="text" placeholder="e.g. STEM, engineering, aviation, career changer" />
+            <select id="bg">
+              <option value="">Select…</option>
+              <option value="aviation_aerospace">Aviation / Aerospace</option>
+              <option value="engineering_technical">Engineering / Technical</option>
+              <option value="stem">STEM / Science / Technology</option>
+              <option value="trades">Skilled Trades</option>
+              <option value="military_defence">Military / Defence</option>
+              <option value="business_management">Business / Management</option>
+              <option value="education">Education</option>
+              <option value="healthcare">Healthcare</option>
+              <option value="transportation_logistics">Transportation / Logistics</option>
+              <option value="internationally_trained">Internationally trained professional</option>
+              <option value="recent_graduate">Recent graduate</option>
+              <option value="career_changer">Career changer</option>
+              <option value="other">Other</option>
+            </select>
           </div>
         </div>
       </div>
@@ -450,7 +465,7 @@ el('eoi-form').addEventListener('submit', function(e){
   if (hasCareer||hasRpas){
     submits.push(fetch('/eoi/individual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{
       areasOfInterest:progs,
-      background:val('bg')||undefined,
+      background:selVal('bg')||undefined,
       fundingArrangement:funding?funding.value:undefined,
     }))}));
   }
