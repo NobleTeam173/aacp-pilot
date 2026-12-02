@@ -400,7 +400,7 @@ document.querySelectorAll('.radio-opt input[type=checkbox]').forEach(function(cb
 });
 
 el('consent').addEventListener('change', updateBtn);
-el('rpas-ack').addEventListener('change', updateBtn);
+if (el('rpas-ack')) el('rpas-ack').addEventListener('change', updateBtn);
 
 // Referral specify
 el('src').addEventListener('change', function(){
