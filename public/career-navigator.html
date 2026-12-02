@@ -826,6 +826,10 @@ video.photo-img{background:#000}
 .et-chip[aria-pressed="true"] span{color:inherit;opacity:.75}
 .et-inst-head{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px}
 #eduResourceGrid .resource-card[hidden]{display:none}
+.acia-plan-status{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--crimson);background:color-mix(in srgb,var(--crimson) 8%,var(--surface));border-radius:10px;padding:6px 10px}
+.et-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.et-act{border:1px solid var(--crimson);background:var(--surface);color:var(--crimson);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.et-act:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -6491,6 +6495,38 @@ function navOpenCareer(id) {
   if (info && info.compareOnly) { mcOpenCompare([id]); return; }
   openSavedCareer(id);
 }
+// ── One plan across the platform ──
+// Saving a career anywhere (Explore, ACIA, For you, Discovery) also adds it to My Courses,
+// so the dashboard, routes and Education all see it. Guardrails: only for students who have
+// My Courses, only ever adds (never removes), and only careers with a verified career record.
+function navHasCourses() { return navIsStudentView() && navigatorPlan !== 'free' && navigatorPlan !== 'expired'; }
+function navAddToCourses(ids, quiet) {
+  if (!navHasCourses() || typeof mcEnsureLoaded !== 'function') return Promise.resolve(0);
+  return mcEnsureLoaded().then(function () {
+    var added = ids.filter(function (id) { return mcCareer(id) && mcPlan.careers.indexOf(id) < 0; });
+    if (!added.length) return 0;
+    added.forEach(function (id) { mcPlan.careers.push(id); });
+    mcSave();
+    if (typeof mcRender === 'function') try { mcRender(); } catch (e) {}
+    if (typeof sdRender === 'function') sdRender();
+    if (typeof discRenderEntry === 'function') discRenderEntry();
+    if (!quiet) showToast(added.length === 1 ? mcCareerTitle(added[0]) + ' added to My Courses' : added.length + ' careers added to My Courses');
+    return added.length;
+  }, function () { return 0; });
+}
+function navSavedNotInCourses() {
+  if (!navHasCourses() || typeof mcPlan === 'undefined') return [];
+  return (loadPathway().saved || []).map(function (x) { return x.id; }).filter(function (id) { return mcCareer(id) && mcPlan.careers.indexOf(id) < 0; });
+}
+// Status of one career in the student's plan, for ACIA replies and program cards.
+function navPlanStatus(id) {
+  if (!navHasCourses() || typeof mcPlan === 'undefined' || mcPlan.careers.indexOf(id) < 0) return null;
+  var c = mcInsights().careers.filter(function (x) { return x.cid === id; })[0];
+  if (!c) return null;
+  var text = c.status === 'gaps' ? c.missing.length + ' course' + (c.missing.length > 1 ? 's' : '') + ' to plan: ' + c.missing.map(function (q) { return sdCompactNames(q.any); }).join('; ')
+    : MC_STATUS[c.status] ? MC_STATUS[c.status].label : '';
+  return { c: c, text: text };
+}
 function navSaveCareer(id) {
   if (isPathwaySaved(id)) return;
   var info = navCareerInfo(id); if (!info) return;
@@ -6518,8 +6554,12 @@ function aciaActionsHtml(id) {
   var info = navCareerInfo(id); if (!info) return '';
   var saved = isPathwaySaved(id);
   var canCompare = (typeof COMPARE_CAREERS !== 'undefined' ? COMPARE_CAREERS : []).some(function (c) { return c.id === id; });
-  return '<div class="acia-actions">' +
+  var ps = navPlanStatus(id), inCourses = typeof mcPlan !== 'undefined' && mcPlan.careers && mcPlan.careers.indexOf(id) >= 0;
+  var status = ps ? '<div class="acia-plan-status">In your course plan · ' + escHtml(ps.text) + '</div>' : '';
+  return status + '<div class="acia-actions">' +
     (navIsStudentView() ? '<button type="button" ' + (saved ? 'disabled>✓ In my plan' : 'onclick="aciaSaveCareer(\'' + id + '\', this)">+ Save ' + escHtml(info.title) + ' to my plan') + '</button>' : '') +
+    (navHasCourses() && saved && !inCourses && typeof mcCareer === 'function' && mcCareer(id) ? '<button type="button" onclick="navAddToCourses([\'' + id + '\']);this.disabled=true;this.textContent=\'✓ In My Courses\'">Add to My Courses</button>' : '') +
+    (ps && ps.c.status === 'gaps' ? '<button type="button" onclick="showTab(\'courses\');mcGoStage(1,true)">Plan these courses</button>' : '') +
     '<button type="button" onclick="navOpenCareer(\'' + id + '\')">See the pathway</button>' +
     (canCompare ? '<button type="button" onclick="mcOpenCompare([\'' + id + '\'])">Compare</button>' : '') + '</div>';
 }
@@ -8672,8 +8712,10 @@ function toggleSavePathway(id, title, sector) {
     d.saved.push({ id: id, title: title, sector: sector, savedAt: Date.now(), status: 'Exploring' });
     // auto-mark explore step done
     d.roadmap.explore = true;
+    var addedToCourses = true;
   }
   savePathway(d);
+  if (addedToCourses && typeof navAddToCourses === 'function') navAddToCourses([id], true);
   // update button
   var btn = document.getElementById('savePathwayBtn-' + id);
   if (btn) {
@@ -11246,6 +11288,8 @@ function fpTodoItems(ins) {
     var c = fpOrdered(ins).filter(function (x) { return x.prog; })[0];
     if (c) items.push({ t: 'Check application dates for ' + c.prog.name, s: c.prog.inst + ' — confirm the current admission average and deadlines.', go: "fpPickRoute('" + c.cid + "');sdScrollTo('sdRoute')" });
   }
+  var pendingSaved = typeof navSavedNotInCourses === 'function' ? navSavedNotInCourses() : [];
+  if (pendingSaved.length) items.unshift({ t: 'Add ' + (pendingSaved.length === 1 ? fpShort(mcCareerTitle(pendingSaved[0])) : pendingSaved.length + ' saved careers') + ' to My Courses', s: 'You saved ' + (pendingSaved.length === 1 ? 'it' : 'them') + ' — add to see the courses and routes.', go: 'navAddToCourses(navSavedNotInCourses())' });
   var fy = typeof navForYouItems === 'function' ? navForYouItems()[0] : null;
   if (fy) items.push({ t: 'Explore ' + fpShort(fy.title), s: fy.why + '.', go: "navOpenCareer('" + fy.id + "')" });
   return items.slice(0, 4);
@@ -11438,8 +11482,13 @@ function discRenderEntry() {
   } else {
     html = '<div class="disc-stats">' + stat(saved.length, 'career' + (saved.length === 1 ? '' : 's') + ' saved') + stat(careers, 'in your course plan') +
       stat(interests, 'interest' + (interests === 1 ? '' : 's') + ' found') + stat(asked, 'asked ACIA™ about') + '</div>' +
-      '<div class="disc-progress-next"><span>' + (careers ? 'Your careers are in My Courses — see the courses they ask for.' : saved.length ? 'Next: add your saved careers to My Courses to see the courses they ask for.' : 'Try another activity, or save a career you like.') + '</span>' +
-      '<button type="button" class="btn-primary" onclick="showTab(\'courses\')">Open My Courses</button></div>';
+      (function () {
+        var pending = typeof navSavedNotInCourses === 'function' ? navSavedNotInCourses() : [];
+        if (pending.length) return '<div class="disc-progress-next"><span>' + pending.length + ' saved career' + (pending.length > 1 ? 's aren’t' : ' isn’t') + ' in My Courses yet. Add ' + (pending.length > 1 ? 'them' : 'it') + ' to see the courses ' + (pending.length > 1 ? 'they ask' : 'it asks') + ' for.</span>' +
+          '<button type="button" class="btn-primary" onclick="navAddToCourses(navSavedNotInCourses())">Add to My Courses</button></div>';
+        return '<div class="disc-progress-next"><span>' + (careers ? 'Your careers are in My Courses — see the courses they ask for.' : saved.length ? 'Next: add your saved careers to My Courses to see the courses they ask for.' : 'Try another activity, or save a career you like.') + '</span>' +
+          '<button type="button" class="btn-primary" onclick="showTab(\'courses\')">Open My Courses</button></div>';
+      })();
   }
   el.innerHTML = html;
 }
@@ -11455,7 +11504,17 @@ function etProgramCard(p, careerTitles) {
   return '<article class="et-prog"><div class="et-prog-top"><span class="et-type">' + mcEsc(MC_TYPES[p.type] || '') + '</span><span class="et-st ' + st[0] + '">' + mcEsc(st[1]) + '</span></div>' +
     '<h3 class="et-prog-name">' + mcEsc(p.name) + '</h3><div class="et-prog-inst">' + mcEsc(p.inst) + '</div>' +
     (careerTitles.length ? '<div class="et-prog-for">Leads to ' + mcEsc(mcJoinWords(careerTitles)) + '</div>' : '') +
-    '<details class="et-details"><summary>Requirements and source</summary>' + mcProgramHtml(p) + '</details></article>';
+    etActions(p) + '<details class="et-details"><summary>Requirements and source</summary>' + mcProgramHtml(p) + '</details></article>';
+}
+function etActions(p) {
+  if (!navHasCourses()) return '';
+  var notIn = p.careers.filter(function (c) { return mcCareer(c) && mcPlan.careers.indexOf(c) < 0; });
+  var inPlan = p.careers.some(function (c) { return mcPlan.careers.indexOf(c) >= 0; });
+  var best = mcBestRoute(p);
+  var btns = '';
+  if (inPlan && best.s.gaps && !mcNeutral()) btns += '<button type="button" class="et-act" onclick="showTab(\'courses\');mcGoStage(1,true)">Plan the courses</button>';
+  if (!inPlan && notIn.length) btns += '<button type="button" class="et-act" onclick="navAddToCourses([\'' + notIn[0] + '\']).then(etRender)">Add ' + mcEsc(fpShort(mcCareerTitle(notIn[0]))) + ' to My Courses</button>';
+  return btns ? '<div class="et-acts">' + btns + '</div>' : '';
 }
 function etRender() {
   var el = document.getElementById('eduForYou'); if (!el) return;
@@ -11467,7 +11526,8 @@ function etRender() {
     var all = MC_PROGRAMS.filter(function (p) { return etType === 'all' || p.type === etType; });
     var forYou = mineProgs.length ? '<section class="sd-card et-sec"><div class="sd-card-head"><div class="sd-eyebrow">For your careers</div><h2 class="sd-h2">Programs that lead to your careers</h2>' +
       '<p class="fp-lead">Verified Alberta routes for the careers in your plan, checked against your courses.</p></div>' +
-      '<div class="et-grid">' + mineProgs.map(function (p) { return etProgramCard(p, p.careers.filter(function (c) { return mine.indexOf(c) >= 0; }).map(title)); }).join('') + '</div></section>'
+      '<div class="et-grid">' + mineProgs.map(function (p) { return etProgramCard(p, p.careers.filter(function (c) { return mine.indexOf(c) >= 0; }).map(title)); }).join('') + '</div>' +
+      '<p class="sd-limits">Course alignment does not guarantee admission, licensing or employment eligibility — confirm with each institution and your counsellor.</p></section>'
       : '<section class="sd-card et-sec et-empty"><div><div class="sd-eyebrow">For your careers</div><h2 class="sd-h2">See the programs that lead to your careers</h2>' +
         '<p class="fp-lead">Choose careers in My Courses and we’ll show the verified programs for each one, checked against your courses.</p></div>' +
         '<button type="button" class="btn-primary" onclick="showTab(\'courses\')">Choose careers</button></section>';
