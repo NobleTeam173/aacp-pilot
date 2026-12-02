@@ -10454,6 +10454,7 @@ const REFERRAL_SOURCE_KEYS = new Set([
   'cjwe_fm',
   'aboriginal_futures',
   'community_futures_treaty_seven',
+  'tech_connect_alberta',
   'other',
 ]);
 
