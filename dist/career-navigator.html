@@ -830,6 +830,34 @@ video.photo-img{background:#000}
 .et-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .et-act{border:1px solid var(--crimson);background:var(--surface);color:var(--crimson);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .et-act:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
+/* Scholarships & Financial Aid: info cards */
+#tab-scholarships .sch-summary{margin:4px 0 16px}
+#tab-scholarships .resource-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:stretch}
+#tab-scholarships .resource-card.sch-card{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
+#tab-scholarships .resource-card[hidden]{display:none}
+.sch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sch-kind{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.sch-fit{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--green-soft);color:var(--green-fg)}
+.sch-amount{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:600;line-height:1.15;color:var(--crimson);margin-top:2px}
+.sch-name{font-size:15.5px;font-weight:700;line-height:1.3;margin:0;color:var(--fg)}
+.sch-desc{font-size:13px;line-height:1.55;color:var(--fg2);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sch-card:hover .sch-desc,.sch-card:focus-within .sch-desc{-webkit-line-clamp:unset;overflow:visible}
+.sch-facts{margin:2px 0 0;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:10px}
+.sch-facts div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:12.5px}
+.sch-facts dt{font-weight:700;color:var(--fg3);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;padding-top:2px}
+.sch-facts dd{margin:0;color:var(--fg)}
+.sch-status{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--fg2)}
+.sch-dot{width:9px;height:9px;border-radius:50%;background:var(--fg3);flex-shrink:0}
+.sch-status.open .sch-dot{background:var(--green-fg)}.sch-status.open{color:var(--green-fg)}
+.sch-status.soon .sch-dot{background:var(--crimson)}.sch-status.soon{color:var(--crimson)}
+.sch-status.upcoming .sch-dot{background:var(--blue-fg)}.sch-status.upcoming{color:var(--blue-fg)}
+.sch-status.rolling .sch-dot{background:var(--gold)}
+.sch-note{margin:0;font-size:12.5px;color:var(--fg3)}
+.sch-due{margin:0;font-size:12.5px;font-weight:600;color:var(--crimson);background:color-mix(in srgb,var(--crimson) 8%,var(--surface));border-radius:8px;padding:6px 9px}
+.sch-checked{margin:0;font-size:11.5px;color:var(--fg3)}
+.sch-next strong{font-size:20px}
+.sch-link{margin-top:auto;align-self:flex-start;border:1px solid var(--crimson);color:var(--crimson);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;text-decoration:none}
+.sch-link:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -2789,6 +2817,9 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   <h2 class="section-title">Scholarships &amp; Financial Aid</h2>
   <p class="section-sub">Aviation and aerospace scholarships, bursaries and government grants for Canadian students. Each listing links to its official page. Amounts and dates were checked in November 2026 — confirm them on the official page before you apply.</p>
 
+  <div class="disc-stats sch-summary" id="schSummary"></div>
+  <div id="schFilters" class="et-chips sch-filters" role="group" aria-label="Filter funding"></div>
+
   <div class="resource-grid">
 
     <div class="resource-card">
@@ -4123,6 +4154,7 @@ function showTab(id) {
   if (id === 'dashboard' && navIsEducator()) navLoadEducatorStudents();
   if (id === 'discovery' && typeof discRenderEntry === 'function') discRenderEntry();
   if (id === 'education' && typeof etRender === 'function') etRender();
+  if (id === 'scholarships' && typeof schRender === 'function') { schRender(); if (typeof mcEnsureLoaded === 'function' && navShareToken()) mcEnsureLoaded().then(schRender, function () {}); }
   if (id === 'courses' && typeof mcInit === 'function') mcInit();
   if ((id === 'dashboard' || id === 'subscribe') && typeof mcRenderSummaryCards === 'function') mcRenderSummaryCards();
   applyNavContext(id);
@@ -11555,6 +11587,145 @@ function etTagInstitutions() {
   bar.innerHTML = ET_AREAS.map(function (a) {
     return '<button type="button" class="et-chip" aria-pressed="' + (etArea === a[0]) + '" onclick="etArea=\'' + a[0] + '\';etTagInstitutions()">' + a[1] + '</button>';
   }).join('');
+}
+
+// ── Scholarship dates and expiry tracking ──
+// Only dates the verified listings state (checked November 2026). Each entry has a
+// `review` date: after it, the card tells students to recheck the official page, and
+// scripts/check-scholarship-dates.mjs lists it for the owner to re-verify.
+// kinds: window = opens/closes each year · month = "usually in <month>" · approx = next round only roughly known
+//        rolling = apply any time through student aid · yearly = dates change, check the official page
+var SCH_CHECKED = '2026-11-29';
+var SCH_DATES = {
+  'Canada Student Grant for Full-Time Students': { kind: 'rolling', note: 'Amounts are for 2026–27.', review: '2027-07-31' },
+  'Air Access Bursary': { kind: 'rolling', label: 'Apply through your institution', review: '2027-05-31' },
+  'Captain Judy Cameron Scholarship': { kind: 'window', open: [11, 1], close: [11, 30], review: '2027-10-15' },
+  'Captain Christina Thomson ALPA Scholarship': { kind: 'month', month: 11, review: '2027-10-15' },
+  'RCAF Foundation Scholarships': { kind: 'approx', last: '2026-05-20', next: 'late April', review: '2027-04-01' },
+  'Air Cadet Glider & Power Pilot Scholarships': { kind: 'yearly', note: 'Apply through your squadron.', review: '2027-05-31' },
+  'COPA New Wings Scholarship': { kind: 'yearly', review: '2027-05-31' },
+  'COPA Advanced Flight Training & Morris Kansun Scholarships': { kind: 'yearly', review: '2027-05-31' },
+  'COPA Rene Cutforth Memorial Scholarship': { kind: 'yearly', review: '2027-05-31' },
+  'The Ninety-Nines — Canadian Sections': { kind: 'yearly', review: '2027-05-31' },
+  'Elevate Aviation Bursaries': { kind: 'yearly', review: '2027-05-31' },
+  'Indspire — Building Brighter Futures': { kind: 'yearly', review: '2027-05-31' },
+  'BC Aviation Council Scholarships': { kind: 'window', open: [2, 1], close: [4, 30], review: '2027-01-15' },
+  'Alberta Student Grant for Full-Time Students': { kind: 'rolling', note: 'You’re assessed automatically with Alberta student aid.', review: '2027-07-31' },
+  'Canada Student Grant for Students with Permanent Disabilities': { kind: 'rolling', note: 'Amounts are for 2026–27.', review: '2027-07-31' }
+};
+var SCH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function schFmt(d) { return SCH_MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+// → { state: open|soon|upcoming|closed|rolling|check, label, sortKey, due }
+function schStatus(name, today) {
+  var t = today || new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  var s = SCH_DATES[name];
+  if (!s) return { state: 'check', label: 'Check dates on the official page', sortKey: 9e15 };
+  var due = s.review && t > new Date(s.review + 'T00:00:00');
+  var r;
+  if (s.kind === 'window' || s.kind === 'month') {
+    var o = s.kind === 'month' ? [s.month, 1] : s.open, c = s.kind === 'month' ? [s.month, new Date(t.getFullYear(), s.month, 0).getDate()] : s.close;
+    var open = new Date(t.getFullYear(), o[0] - 1, o[1]), close = new Date(t.getFullYear(), c[0] - 1, c[1]);
+    if (t >= open && t <= close) {
+      var days = Math.round((close - t) / 864e5);
+      r = { state: days <= 14 ? 'soon' : 'open', label: (days <= 14 ? 'Closing soon · ' : 'Open now · ') + 'closes ' + schFmt(close) + (s.kind === 'month' ? ' (usual window)' : ''), sortKey: close.getTime() };
+    } else {
+      if (t > close) open = new Date(t.getFullYear() + 1, o[0] - 1, o[1]);
+      var soon = (open - t) / 864e5 <= 75;
+      r = { state: soon ? 'upcoming' : 'closed', label: (s.kind === 'month' ? 'Usually opens in ' + SCH_MONTHS[o[0] - 1] + ' ' + open.getFullYear() : 'Opens ' + schFmt(open)), sortKey: open.getTime() };
+    }
+  } else if (s.kind === 'approx') {
+    r = { state: 'closed', label: 'Closed · next round usually opens in ' + s.next + ' ' + (new Date(s.last + 'T00:00:00').getFullYear() + 1), sortKey: 8e15 };
+  } else if (s.kind === 'rolling') {
+    r = { state: 'rolling', label: s.label || 'Apply any time through student aid', sortKey: 7e15 };
+  } else {
+    r = { state: 'check', label: 'Dates change each year — check the official page', sortKey: 9e15 };
+  }
+  r.note = s.note || '';
+  r.due = !!due;
+  return r;
+}
+
+// ── Scholarships & Financial Aid as info cards ──
+// Built from the verified listings already on the page (name, badge, description,
+// tags, official link) — nothing is added or changed in the facts themselves.
+var schFilter = 'all';
+var SCH_AREAS = { pilot: /pilot|flight|PPL|CPL|glider|fixed-wing/i, maint: /AME|aircraft maintenance/i, atc: /\bATC\b|air traffic/i };
+var SCH_CAREER_AREA = { pilot: 'pilot', uav: 'pilot', ame: 'maint', avionics: 'maint', structures: 'maint', gas_turbine: 'maint', atc: 'atc', fss: 'atc' };
+function schCards() { return Array.prototype.slice.call(document.querySelectorAll('#tab-scholarships .resource-grid .resource-card')); }
+function schData(card) {
+  if (card._sch) return card._sch;
+  var q = function (sel) { var el = card.querySelector(sel); return el ? el.textContent.trim() : ''; };
+  var tags = Array.prototype.map.call(card.querySelectorAll('.resource-tag'), function (t) { return t.textContent.trim(); });
+  var link = card.querySelector('a.resource-link');
+  var amount = tags.filter(function (t) { return /\$|awards?\b/i.test(t); })[0] || '';
+  var when = tags.filter(function (t) { return /^apply|deadline/i.test(t); })[0] || '';
+  var who = tags.filter(function (t) { return t !== amount && t !== when; });
+  var badge = q('.resource-badge');
+  var text = [q('.resource-name'), q('.resource-desc'), tags.join(' ')].join(' ');
+  var d = {
+    name: q('.resource-name'), badge: badge, desc: q('.resource-desc'), amount: amount, when: when, who: who,
+    url: link ? link.getAttribute('href') : '',
+    gov: /gov|province/i.test(badge), women: /women/i.test(badge + ' ' + tags.join(' ')), indigenous: /indigenous/i.test(badge + ' ' + text), youth: /youth|cadet/i.test(badge + ' ' + text),
+    areas: Object.keys(SCH_AREAS).filter(function (k) { return SCH_AREAS[k].test(text); }),
+    province: /\bAlberta\b|AB Province/.test(badge + ' ' + tags.join(' ')) ? 'AB' : /\bBC\b/.test(tags.join(' ')) ? 'BC' : ''
+  };
+  card._sch = d;
+  return d;
+}
+// A listing fits the plan when it names one of the student's career areas, or is
+// open to any field (no area named) — and isn't limited to another province.
+function schFits(d) {
+  if (typeof mcPlan === 'undefined' || !mcPlan.careers || !mcPlan.careers.length) return false;
+  if (d.province && mcPlan.province && d.province !== mcPlan.province) return false;
+  var mine = mcPlan.careers.map(function (c) { return SCH_CAREER_AREA[c]; }).filter(Boolean);
+  return !d.areas.length || d.areas.some(function (a) { return mine.indexOf(a) >= 0; });
+}
+function schCardHtml(d, fits) {
+  var e = escHtml, st = schStatus(d.name);
+  return '<div class="sch-top"><span class="sch-kind">' + e(d.badge) + '</span>' + (fits ? '<span class="sch-fit">Fits your plan</span>' : '') + '</div>' +
+    '<div class="sch-status ' + st.state + '"><span class="sch-dot" aria-hidden="true"></span>' + e(st.label) + '</div>' +
+    '<div class="sch-amount">' + e(d.amount || 'See the official page for amounts') + '</div>' +
+    '<h3 class="sch-name">' + e(d.name) + '</h3>' +
+    '<p class="sch-desc">' + e(d.desc) + '</p>' +
+    '<dl class="sch-facts">' + (d.who.length ? '<div><dt>Who</dt><dd>' + e(d.who.join(' · ')) + '</dd></div>' : '') +
+      (d.when ? '<div><dt>When</dt><dd>' + e(d.when) + '</dd></div>' : '') + '</dl>' +
+    (st.note ? '<p class="sch-note">' + e(st.note) + '</p>' : '') +
+    (st.due ? '<p class="sch-due">These details are due for a recheck — confirm amounts and dates on the official page.</p>' : '') +
+    '<p class="sch-checked">Checked ' + e(schFmt(new Date(SCH_CHECKED + 'T00:00:00'))) + '</p>' +
+    (d.url ? '<a class="sch-link" href="' + e(d.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' : '');
+}
+function schRender() {
+  var cards = schCards(); if (!cards.length) return;
+  var data = cards.map(schData);
+  var hasPlan = typeof mcPlan !== 'undefined' && mcPlan.careers && mcPlan.careers.length;
+  var fits = data.map(function (d) { return schFits(d); });
+  cards.forEach(function (c, i) {
+    var key = (fits[i] ? 'f' : '') + 'v2-' + new Date().toDateString();
+    if (c.dataset.sch !== key) { c.innerHTML = schCardHtml(data[i], fits[i]); c.dataset.sch = key; c.classList.add('sch-card'); }
+  });
+  var filters = [['all', 'All', function () { return true; }]];
+  if (hasPlan) filters.push(['fits', 'Fits my plan', function (d, i) { return fits[i]; }]);
+  filters.push(['open', 'Open or opening soon', function (d) { var s = schStatus(d.name).state; return s === 'open' || s === 'soon' || s === 'upcoming' || s === 'rolling'; }]);
+  filters.push(['gov', 'Government grants', function (d) { return d.gov; }], ['women', 'Women in aviation', function (d) { return d.women; }],
+    ['indigenous', 'Indigenous students', function (d) { return d.indigenous; }], ['youth', 'Youth & cadets', function (d) { return d.youth; }]);
+  if (!filters.some(function (f) { return f[0] === schFilter; })) schFilter = 'all';
+  var test = filters.filter(function (f) { return f[0] === schFilter; })[0][2];
+  cards.forEach(function (c, i) { c.hidden = !test(data[i], i); });
+  var bar = document.getElementById('schFilters');
+  if (bar) bar.innerHTML = filters.map(function (f) {
+    var n = data.filter(function (d, i) { return f[2](d, i); }).length;
+    return '<button type="button" class="et-chip" aria-pressed="' + (schFilter === f[0]) + '" onclick="schFilter=\'' + f[0] + '\';schRender()">' + f[1] + ' <span>' + n + '</span></button>';
+  }).join('');
+  var sum = document.getElementById('schSummary');
+  if (sum) {
+    var nFit = fits.filter(Boolean).length;
+    var dated = data.map(function (d) { return { d: d, s: schStatus(d.name) }; }).filter(function (x) { return x.s.state === 'open' || x.s.state === 'soon' || x.s.state === 'upcoming'; })
+      .sort(function (a, b) { return a.s.sortKey - b.s.sortKey; })[0];
+    sum.innerHTML = '<div class="disc-stat"><strong>' + data.length + '</strong><span>funding sources</span></div>' +
+      (dated ? '<div class="disc-stat sch-next"><strong>' + escHtml(schFmt(new Date(dated.s.sortKey))) + '</strong><span>' + escHtml((dated.s.state === 'upcoming' || dated.s.state === 'closed' ? 'next opening: ' : 'next deadline: ') + dated.d.name) + '</span></div>' : '') +
+      '<div class="disc-stat"><strong>' + data.filter(function (d) { return d.gov; }).length + '</strong><span>government grants</span></div>' +
+      (hasPlan ? '<div class="disc-stat"><strong>' + nFit + '</strong><span>fit your plan</span></div>' : '<div class="disc-stat"><strong>' + data.filter(function (d) { return d.women || d.indigenous || d.youth; }).length + '</strong><span>for specific groups</span></div>');
+  }
 }
 
 function sdRender() {
