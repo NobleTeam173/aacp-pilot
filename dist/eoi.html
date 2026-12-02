@@ -4,150 +4,157 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Express Your Interest | AACP™</title>
-  <meta name="description" content="Discover career opportunities, workforce development programs and strategic partnerships in aviation and aerospace." />
+  <meta name="description" content="Tell us what excites you. No commitment required. AACP™ Workforce Intelligence." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *,:before,:after{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --bg:#08020a;--surface:#100614;--border:#2e1035;
-      --cr:#80011f;--cr-dim:#5c0116;--cr-glow:#80011f22;--cr-mid:#80011f40;
-      --text:#f0eef2;--muted:#9490a0;--dim:#4a4752;--grey:#6b7074;
+      --bg:#08020a;--surface:#100614;
+      --cr:#80011f;--cr-dim:#5c0116;--cr-glow:#80011f1a;--cr-mid:#80011f35;
+      --text:#f0eef2;--muted:#9490a0;--dim:#4a4752;
     }
     body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+    [hidden]{display:none!important}
 
-    nav{z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:#08020af2;border-bottom:1px solid #2e103580;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 6vw;position:sticky;top:0}
+    nav{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:#08020af0;border-bottom:1px solid #2e103555;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 6vw;position:sticky;top:0;z-index:100}
     .nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
-    .nav-logo-mark{color:#fff;background:linear-gradient(135deg,#80011f,#a8022a);border-radius:8px;display:flex;justify-content:center;align-items:center;width:32px;height:32px;font-family:'Fraunces',serif;font-size:10px;font-weight:900}
-    .nav-logo-text{color:var(--text);font-family:'Fraunces',serif;font-size:14px;font-weight:700}
-    .nav-logo-sub{color:var(--muted);letter-spacing:.8px;text-transform:uppercase;font-size:9px;margin-top:1px}
-    .nav-back{color:var(--muted);display:flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;transition:color .2s}
+    .nav-mark{background:linear-gradient(135deg,#80011f,#a8022a);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:10px;font-weight:900;color:#fff}
+    .nav-name{font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--text)}
+    .nav-sub{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+    .nav-back{color:var(--muted);font-size:13px;text-decoration:none;transition:color .2s}
     .nav-back:hover{color:var(--text)}
 
-    .page-wrap{max-width:900px;margin:0 auto;padding:52px 6vw 100px}
-    .eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cr);text-align:center;margin-bottom:12px}
-    h1{font-family:'Fraunces',serif;font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;letter-spacing:-.8px;line-height:1.1;text-align:center;margin-bottom:12px}
-    .sub{color:var(--muted);font-size:.93rem;line-height:1.8;text-align:center;max-width:560px;margin:0 auto 44px}
+    /* Hero */
+    .hero{text-align:center;padding:60px 6vw 0;max-width:620px;margin:0 auto}
+    .eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cr);margin-bottom:16px}
+    h1{font-family:'Fraunces',serif;font-size:clamp(2rem,4vw,2.75rem);font-weight:800;letter-spacing:-.8px;line-height:1.1;margin-bottom:14px}
+    .lead{color:var(--muted);font-size:1rem;line-height:1.75}
 
     /* Step track */
-    .step-track{display:flex;align-items:flex-start;justify-content:center;margin-bottom:36px}
-    .sn{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:80px}
-    .sg{flex:1;height:1px;background:#2e103555;margin-top:14px;min-width:40px;max-width:80px}
-    .sd{width:28px;height:28px;border-radius:50%;border:1px solid #2e1035;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--dim);transition:all .22s}
+    .step-track{display:flex;align-items:flex-start;justify-content:center;padding:44px 6vw 0;gap:0}
+    .sn{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:80px}
+    .sg{flex:1;height:1px;background:#2e103555;margin-top:14px;min-width:36px;max-width:72px}
+    .sd{width:28px;height:28px;border-radius:50%;border:1.5px solid #2e1035;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--dim);transition:all .22s}
     .sn.active .sd{border-color:var(--cr);background:var(--cr-glow);color:var(--cr)}
     .sn.done .sd{border-color:var(--cr);background:var(--cr);color:#fff}
-    .sl{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);transition:color .22s;white-space:nowrap;text-align:center}
+    .sl{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);transition:color .22s;text-align:center;white-space:nowrap}
     .sn.active .sl,.sn.done .sl{color:var(--muted)}
 
-    /* Interest cards */
-    .interest-cards{display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto}
-    .ic{background:var(--surface);cursor:pointer;text-align:left;border:1px solid #2e103580;border-radius:16px;padding:20px 22px;transition:border-color .2s,background .2s;width:100%;display:flex;align-items:center;gap:16px}
-    .ic:hover{border-color:var(--cr-mid);background:#2e103520}
-    .ic.selected{border-color:var(--cr);background:var(--cr-glow);box-shadow:0 0 0 1px var(--cr)}
-    .ic-icon{width:38px;height:38px;border-radius:10px;background:#2e103540;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
-    .ic-body{flex:1;min-width:0}
-    .ic-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cr);margin-bottom:4px}
-    .ic-title{color:var(--text);font-family:'Fraunces',serif;font-size:.95rem;font-weight:700;line-height:1.2;margin-bottom:4px}
-    .ic-desc{color:var(--muted);font-size:12px;line-height:1.5}
-    .ic-radio{width:20px;height:20px;border-radius:50%;border:2px solid #2e1035;background:var(--bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
-    .ic.selected .ic-radio{border-color:var(--cr)}
-    .ic.selected .ic-radio::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--cr);display:block}
+    /* Step 1 */
+    .cards-wrap{max-width:680px;margin:36px auto 0;padding:0 6vw;display:flex;flex-direction:column;gap:10px}
+    .ic{background:var(--surface);cursor:pointer;text-align:left;border:1.5px solid #2e103560;border-radius:18px;padding:22px 24px;transition:border-color .2s,background .2s;width:100%;display:flex;align-items:flex-start;gap:16px}
+    .ic:hover{border-color:var(--cr-mid)}
+    .ic.selected{border-color:var(--cr);background:var(--cr-glow)}
+    .ic-dot{width:20px;height:20px;border-radius:50%;border:2px solid #2e1035;background:var(--bg);flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+    .ic.selected .ic-dot{border-color:var(--cr)}
+    .ic.selected .ic-dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--cr);display:block}
+    .ic-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cr);margin-bottom:5px}
+    .ic-title{color:var(--text);font-weight:700;font-size:.95rem;margin-bottom:4px}
+    .ic-desc{color:var(--muted);font-size:12.5px;line-height:1.6}
 
     /* Program selector */
-    .prog-select{max-width:720px;margin:16px auto 0;display:none}
-    .prog-select.on{display:block}
-    .prog-select-box{background:var(--surface);border:1px solid #2e103580;border-radius:16px;padding:24px}
-    .prog-q{color:var(--text);font-weight:600;font-size:.9rem;margin-bottom:4px}
-    .prog-hint{color:var(--muted);font-size:12px;margin-bottom:16px}
-    .prog-list{display:flex;flex-direction:column;gap:1px}
-    .pl-item{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:10px;cursor:pointer;transition:background .15s}
+    .prog-wrap{max-width:680px;margin:12px auto 0;padding:0 6vw;display:none}
+    .prog-wrap.on{display:block}
+    .prog-box{background:var(--surface);border:1.5px solid #2e103560;border-radius:16px;padding:22px 22px 16px}
+    .prog-q{color:var(--text);font-weight:600;font-size:.88rem;margin-bottom:3px}
+    .prog-hint{color:var(--muted);font-size:12px;margin-bottom:14px}
+    .pl-item{display:flex;align-items:center;gap:14px;padding:11px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
     .pl-item:hover{background:#2e103530}
     .pl-item:has(input:checked){background:var(--cr-glow)}
-    .pl-cb{accent-color:var(--cr);width:17px;height:17px;flex-shrink:0;cursor:pointer}
+    .pl-cb{accent-color:var(--cr);width:16px;height:16px;flex-shrink:0;cursor:pointer}
     .pl-text{font-size:14px;color:var(--text)}
-    .prog-count{margin-top:12px;padding-top:12px;border-top:1px solid #2e103555;font-size:12px;color:var(--muted);text-align:right}
+    .prog-count{margin-top:10px;padding-top:10px;border-top:1px solid #2e103555;font-size:12px;color:var(--muted);text-align:right}
     .prog-count span{color:var(--cr);font-weight:700}
 
+    /* Continue button (step 1) */
+    .s1-cta{max-width:680px;margin:16px auto 0;padding:0 6vw}
+
     /* Form */
-    .form-wrap{max-width:740px;margin:0 auto}
-    .panel{background:var(--surface);border:1px solid #2e103580;border-radius:20px;padding:36px;position:relative;overflow:hidden}
-    .panel::before{content:'';background:linear-gradient(90deg,#0000,#80011f70,#0000);height:1px;position:absolute;top:0;left:0;right:0}
-    .form{display:flex;flex-direction:column;gap:15px}
+    .form-wrap{max-width:680px;margin:36px auto 0;padding:0 6vw 100px}
+    .panel{background:var(--surface);border:1.5px solid #2e103560;border-radius:20px;padding:38px 36px;position:relative;overflow:hidden}
+    .panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#80011f60,transparent)}
+    .panel-title{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;margin-bottom:22px;color:var(--text)}
+    .form{display:flex;flex-direction:column;gap:16px}
     .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-    .field{display:flex;flex-direction:column;gap:5px}
-    .field label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
-    .opt{color:var(--dim);font-weight:500;text-transform:none;letter-spacing:0}
-    .field input,.field select,.field textarea{background:var(--bg);color:var(--text);border:1px solid #2e1035b3;border-radius:10px;outline:none;padding:11px 14px;font-family:inherit;font-size:14px;transition:border-color .2s;resize:vertical}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.3px}
+    .opt{color:var(--dim);font-weight:400}
+    .field input,.field select,.field textarea{background:var(--bg);color:var(--text);border:1.5px solid #2e103599;border-radius:11px;outline:none;padding:12px 15px;font-family:inherit;font-size:14px;transition:border-color .2s;resize:vertical;width:100%}
     .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cr)}
     .field input::placeholder,.field textarea::placeholder{color:var(--dim)}
     .field select option{background:#100614}
-    .hint{font-size:11px;color:var(--dim);margin-top:3px}
-    .div{border:none;border-top:1px solid #2e103555;margin:4px 0}
-    .sec{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey)}
+    .hint{font-size:11px;color:var(--dim);margin-top:4px}
+    .divider{border:none;border-top:1px solid #2e103555;margin:6px 0}
+    .sec-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
 
-    /* Dynamic detail cards */
-    .detail-cards{display:flex;flex-direction:column;gap:14px}
-    .dc{border:1px solid #2e103580;border-radius:12px;overflow:hidden;display:none}
-    .dc.on{display:block}
-    .dc-head{padding:14px 16px;background:#2e103520;display:flex;align-items:center;gap:10px}
-    .dc-title{color:var(--text);font-weight:600;font-size:13px}
-    .dc-body{padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
-
-    /* Fee box */
-    .fee-box{background:#2e10352e;border:1px solid var(--cr-mid);border-radius:8px;padding:13px 15px;font-size:12px;line-height:1.65;color:var(--muted)}
-    .fee-box strong{color:var(--text)}
-    .fee-box a{color:var(--cr);text-decoration:none}
-    .ack-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:12px;line-height:1.5;color:var(--muted)}
-    .ack-row input{accent-color:var(--cr);flex-shrink:0;margin-top:2px}
-
-    /* Partner interests */
-    .check-group{display:flex;flex-direction:column;gap:2px}
-    .ci{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
-    .ci:hover{background:#2e103530;color:var(--text)}
-    .ci input[type=checkbox]{accent-color:var(--cr);width:16px;height:16px;flex-shrink:0}
-    .ci:has(input:checked){background:var(--cr-glow);color:var(--text)}
-
-    .consent{font-size:12px;color:var(--dim);line-height:1.75;margin-top:2px}
-    .consent a{color:var(--muted)}
-
-    .nav-btns{display:flex;gap:10px;margin-top:4px}
-    .btn-back{flex:0 0 auto;background:transparent;color:var(--muted);cursor:pointer;border:1px solid #2e103599;border-radius:10px;padding:14px 20px;font-family:inherit;font-size:14px;font-weight:600;transition:border-color .2s,color .2s}
-    .btn-back:hover{border-color:var(--cr);color:var(--text)}
-    .btn-next{flex:1;background:linear-gradient(135deg,var(--cr),var(--cr-dim));color:var(--text);cursor:pointer;border:none;border-radius:10px;display:flex;justify-content:center;align-items:center;padding:15px;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;transition:opacity .2s;width:100%}
-    .btn-next:hover{opacity:.88}
-    .btn-next:disabled{opacity:.5;cursor:not-allowed}
-
-    .msg{border-radius:10px;padding:14px 18px;font-size:14px;line-height:1.6;margin-top:4px}
-    .msg.ok{color:#86efac;background:#22c55e12;border:1px solid #22c55e40}
-    .msg.err{color:#fca5a5;background:#ef444412;border:1px solid #ef444440}
-
-    .status-wrap{border-top:1px solid #2e103555;margin-top:22px;padding-top:22px}
-    .status-toggle{color:var(--grey);cursor:pointer;background:none;border:none;display:flex;align-items:center;gap:6px;padding:0;font-family:inherit;font-size:12px;transition:color .2s}
-    .status-toggle:hover{color:var(--text)}
-    .status-row{display:flex;gap:8px;margin-top:12px}
-    .status-input{background:var(--bg);color:var(--text);border:1px solid #2e103599;border-radius:8px;outline:none;flex:1;padding:9px 12px;font-family:inherit;font-size:13px}
-    .status-input:focus{border-color:var(--cr)}
-    .status-btn{color:var(--text);cursor:pointer;white-space:nowrap;background:#80011f33;border:1px solid var(--cr-mid);border-radius:8px;padding:9px 16px;font-family:inherit;font-size:12px;font-weight:600;transition:background .2s}
-    .status-btn:hover{background:#80011f55}
-    .status-result{margin-top:10px;font-size:13px;line-height:1.5}
-
-    /* Referral specify field — shown when source suggests an org/event */
+    /* Referral specify */
     .ref-specify{display:none;margin-top:8px}
     .ref-specify.on{display:block}
 
-    [hidden]{display:none!important}
+    /* Detail cards */
+    .dc{border:1.5px solid #2e103560;border-radius:14px;overflow:hidden;display:none;margin-bottom:4px}
+    .dc.on{display:block}
+    .dc-head{padding:14px 18px;background:#2e10351a;border-bottom:1px solid #2e103555}
+    .dc-title{color:var(--text);font-weight:600;font-size:13px}
+    .dc-body{padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+    .cohort-note{background:#2e10352e;border:1px solid var(--cr-mid);border-radius:9px;padding:12px 15px;font-size:12px;line-height:1.65;color:var(--muted)}
+    .cohort-note strong{color:var(--text)}
+
+    /* Fee ack */
+    .fee-box{background:#2e10352e;border:1px solid var(--cr-mid);border-radius:9px;padding:13px 15px;font-size:12px;line-height:1.7;color:var(--muted)}
+    .fee-box strong{color:var(--text)}
+    .fee-box a{color:var(--cr);text-decoration:none}
+    .ack-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;line-height:1.55;color:var(--muted)}
+    .ack-row input{accent-color:var(--cr);flex-shrink:0;margin-top:3px;width:16px;height:16px}
+
+    /* Partner interests */
+    .pi-list{display:flex;flex-direction:column;gap:1px}
+    .pi{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--muted);transition:background .15s,color .15s}
+    .pi:hover{background:#2e103530;color:var(--text)}
+    .pi input[type=checkbox]{accent-color:var(--cr);width:16px;height:16px;flex-shrink:0}
+    .pi:has(input:checked){background:var(--cr-glow);color:var(--text)}
+
+    /* Consent */
+    .consent{font-size:12px;color:var(--dim);line-height:1.75}
+    .consent a{color:var(--muted)}
+
+    /* Buttons */
+    .btn-row{display:flex;gap:10px;margin-top:6px}
+    .btn-back{flex:0 0 auto;background:transparent;color:var(--muted);cursor:pointer;border:1.5px solid #2e103599;border-radius:11px;padding:14px 20px;font-family:inherit;font-size:14px;font-weight:600;transition:border-color .2s,color .2s}
+    .btn-back:hover{border-color:var(--cr);color:var(--text)}
+    .btn-primary{flex:1;background:linear-gradient(135deg,var(--cr),var(--cr-dim));color:#fff;cursor:pointer;border:none;border-radius:11px;padding:15px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.2px;transition:opacity .2s}
+    .btn-primary:hover{opacity:.88}
+    .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+
+    /* Messages */
+    .msg{border-radius:11px;padding:15px 18px;font-size:14px;line-height:1.65;margin-top:6px}
+    .msg.ok{color:#86efac;background:#22c55e10;border:1px solid #22c55e35}
+    .msg.err{color:#fca5a5;background:#ef444410;border:1px solid #ef444435}
+
+    /* RPAS status */
+    .status-wrap{border-top:1px solid #2e103555;margin-top:24px;padding-top:24px}
+    .status-toggle{color:var(--muted);cursor:pointer;background:none;border:none;font-family:inherit;font-size:12.5px;display:flex;align-items:center;gap:6px;padding:0;transition:color .2s}
+    .status-toggle:hover{color:var(--text)}
+    .status-row{display:flex;gap:8px;margin-top:12px}
+    .status-input{background:var(--bg);color:var(--text);border:1.5px solid #2e103599;border-radius:9px;outline:none;flex:1;padding:10px 13px;font-family:inherit;font-size:13px}
+    .status-input:focus{border-color:var(--cr)}
+    .status-btn{color:var(--text);cursor:pointer;white-space:nowrap;background:var(--cr-mid);border:1px solid var(--cr-mid);border-radius:9px;padding:10px 16px;font-family:inherit;font-size:12px;font-weight:600;transition:background .2s}
+    .status-btn:hover{background:#80011f55}
+    .status-result{margin-top:10px;font-size:13px;line-height:1.5}
+
+    /* Steps */
     .step{display:none}.step.on{display:block}
 
-    footer{color:var(--dim);border-top:1px solid #2e103555;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:28px 6vw;font-size:12px}
+    footer{color:var(--dim);border-top:1px solid #2e103555;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:28px 6vw;font-size:12px;margin-top:60px}
     footer a{color:var(--muted);text-decoration:none}
     footer a:hover{color:var(--text)}
 
-    @media(width<=680px){
-      .page-wrap{padding:36px 5vw 80px}
-      .panel{padding:24px 18px}
-      .row2,.row3{grid-template-columns:1fr}
+    @media(width<=640px){
+      .panel{padding:24px 20px}
+      .row2{grid-template-columns:1fr}
       .sl{display:none}
+      .cards-wrap,.prog-wrap,.s1-cta,.form-wrap{padding:0 4vw}
     }
   </style>
 </head>
@@ -155,705 +162,612 @@
 
 <nav>
   <a href="/" class="nav-logo">
-    <div class="nav-logo-mark">AACP</div>
+    <div class="nav-mark">AACP</div>
     <div>
-      <div class="nav-logo-text">AACP™</div>
-      <div class="nav-logo-sub">Workforce Intelligence</div>
+      <div class="nav-name">AACP™</div>
+      <div class="nav-sub">Workforce Intelligence</div>
     </div>
   </a>
   <a href="/" class="nav-back">&#8592; Back</a>
 </nav>
 
-<div class="page-wrap">
-
+<!-- Hero -->
+<div class="hero">
   <div class="eyebrow">Get Involved</div>
   <h1>Express Your Interest</h1>
-  <p class="sub">Discover career opportunities, workforce development programs and strategic partnerships in aviation and aerospace.</p>
+  <p class="lead">Tell us what excites you. No commitment required &mdash; this is simply your first step.</p>
+</div>
 
-  <!-- Step indicator -->
-  <div class="step-track">
-    <div class="sn active" id="sn1"><div class="sd">1</div><div class="sl">Interest</div></div>
-    <div class="sg"></div>
-    <div class="sn" id="sn2"><div class="sd">2</div><div class="sl">About you</div></div>
-    <div class="sg"></div>
-    <div class="sn" id="sn3"><div class="sd">3</div><div class="sl">Details</div></div>
-  </div>
+<!-- Step indicator -->
+<div class="step-track">
+  <div class="sn active" id="sn1"><div class="sd">1</div><div class="sl">Interest</div></div>
+  <div class="sg"></div>
+  <div class="sn" id="sn2"><div class="sd">2</div><div class="sl">About you</div></div>
+  <div class="sg"></div>
+  <div class="sn" id="sn3"><div class="sd">3</div><div class="sl">Details</div></div>
+</div>
 
-  <!-- STEP 1 -->
-  <div class="step on" id="s1">
+<!-- ── STEP 1 ─────────────────────────────────────────────────────────────── -->
+<div class="step on" id="s1">
 
-    <div class="interest-cards">
-      <button class="ic" id="ic-career" type="button" data-path="career">
-        <div class="ic-icon">&#9992;</div>
-        <div class="ic-body">
-          <div class="ic-label">For Individuals</div>
-          <div class="ic-title">Aviation &amp; Aerospace Career Opportunities</div>
-          <div class="ic-desc">Explore career pathways, workforce readiness programs and opportunities to transition into the industry.</div>
-        </div>
-        <div class="ic-radio"></div>
-      </button>
+  <div class="cards-wrap">
 
-      <button class="ic" id="ic-rpas" type="button" data-path="rpas">
-        <div class="ic-icon">&#10006;</div>
-        <div class="ic-body">
-          <div class="ic-label">For Individuals</div>
-          <div class="ic-title">RPAS Workforce Hub</div>
-          <div class="ic-desc">Explore applied drone technology, industry applications and upcoming workforce development cohorts.</div>
-        </div>
-        <div class="ic-radio"></div>
-      </button>
-
-      <button class="ic" id="ic-org" type="button" data-path="org">
-        <div class="ic-icon">&#10070;</div>
-        <div class="ic-body">
-          <div class="ic-label">For Organizations</div>
-          <div class="ic-title">Partner with AACP™</div>
-          <div class="ic-desc">Explore collaboration opportunities for employers, educational institutions, industry associations and community organizations.</div>
-        </div>
-        <div class="ic-radio"></div>
-      </button>
-    </div>
-
-    <!-- Program selector (career path only) -->
-    <div class="prog-select" id="prog-select">
-      <div class="prog-select-box">
-        <div class="prog-q">Which opportunities are you interested in?</div>
-        <div class="prog-hint">Select all that apply.</div>
-        <div class="prog-list">
-          <label class="pl-item">
-            <input class="pl-cb" type="checkbox" value="acpwr_8wk" id="p-acpwr" />
-            <span class="pl-text">8-week Aviation Career Pathways &amp; Workforce Readiness</span>
-          </label>
-          <label class="pl-item">
-            <input class="pl-cb" type="checkbox" value="awtp_2wk" id="p-awtp" />
-            <span class="pl-text">2-week Aviation Workforce Transition Program</span>
-          </label>
-          <label class="pl-item">
-            <input class="pl-cb" type="checkbox" value="rpas_workforce_hub" id="p-rpas-career" />
-            <span class="pl-text">RPAS Workforce Hub</span>
-          </label>
-          <label class="pl-item">
-            <input class="pl-cb" type="checkbox" value="future_opps" />
-            <span class="pl-text">Future aviation and aerospace career opportunities</span>
-          </label>
-          <label class="pl-item">
-            <input class="pl-cb" type="checkbox" value="info_sessions" />
-            <span class="pl-text">Upcoming information sessions</span>
-          </label>
-        </div>
-        <div class="prog-count"><span id="prog-count-n">0</span> opportunities selected</div>
+    <button class="ic" id="ic-career" type="button" data-path="career">
+      <div class="ic-dot"></div>
+      <div>
+        <div class="ic-label">For Individuals</div>
+        <div class="ic-title">Aviation &amp; Aerospace Career Opportunities</div>
+        <div class="ic-desc">Explore career pathways, workforce readiness programs and opportunities to transition into the industry.</div>
       </div>
-    </div>
+    </button>
 
-    <div style="max-width:720px;margin:20px auto 0">
-      <button type="button" class="btn-next" id="s1-next" disabled style="width:100%">Select the opportunity that best reflects your interests</button>
-    </div>
+    <button class="ic" id="ic-rpas" type="button" data-path="rpas">
+      <div class="ic-dot"></div>
+      <div>
+        <div class="ic-label">For Individuals</div>
+        <div class="ic-title">RPAS Workforce Hub</div>
+        <div class="ic-desc">Explore applied drone technology, industry applications and upcoming workforce development cohorts starting December 2026.</div>
+      </div>
+    </button>
+
+    <button class="ic" id="ic-org" type="button" data-path="org">
+      <div class="ic-dot"></div>
+      <div>
+        <div class="ic-label">For Organizations</div>
+        <div class="ic-title">Partner with AACP™</div>
+        <div class="ic-desc">Explore collaboration opportunities for employers, educational institutions, industry associations and community organizations.</div>
+      </div>
+    </button>
 
   </div>
 
+  <!-- Program selector (career path only) -->
+  <div class="prog-wrap" id="prog-wrap">
+    <div class="prog-box">
+      <div class="prog-q">Which programs interest you?</div>
+      <div class="prog-hint">Select all that apply — you can change this later.</div>
+      <div class="pl-item"><label class="pl-item" style="padding:0;width:100%"><input class="pl-cb" type="checkbox" value="acpwr_8wk" /> <span class="pl-text">8-week Aviation Career Pathways &amp; Workforce Readiness</span></label></div>
+      <div class="pl-item"><label class="pl-item" style="padding:0;width:100%"><input class="pl-cb" type="checkbox" value="awtp_2wk" /> <span class="pl-text">2-week Aviation Workforce Transition Program</span></label></div>
+      <div class="pl-item"><label class="pl-item" style="padding:0;width:100%"><input class="pl-cb" type="checkbox" value="rpas_workforce_hub" /> <span class="pl-text">RPAS Workforce Hub</span></label></div>
+      <div class="pl-item"><label class="pl-item" style="padding:0;width:100%"><input class="pl-cb" type="checkbox" value="future_opps" /> <span class="pl-text">Future aviation and aerospace career opportunities</span></label></div>
+      <div class="pl-item"><label class="pl-item" style="padding:0;width:100%"><input class="pl-cb" type="checkbox" value="info_sessions" /> <span class="pl-text">Upcoming information sessions</span></label></div>
+      <div class="prog-count"><span id="prog-count-n">0</span> selected</div>
+    </div>
+  </div>
+
+  <div class="s1-cta">
+    <button type="button" class="btn-primary" id="s1-next" disabled style="width:100%;margin-top:16px">Select what interests you to continue</button>
+  </div>
+
+</div>
+
+<!-- ── STEP 2: About you ───────────────────────────────────────────────────── -->
+<div class="step" id="s2">
   <div class="form-wrap">
+    <div class="panel">
+      <div class="panel-title">A little about you</div>
+      <form class="form" id="f-contact" autocomplete="off">
 
-    <!-- STEP 2: About you -->
-    <div class="step" id="s2">
-      <div class="panel">
-        <form class="form" id="f-contact" autocomplete="off">
-
-          <div id="s2-ind">
-            <div class="form" style="gap:15px">
-              <div class="row2">
-                <div class="field"><label for="ci-fn">First Name *</label><input id="ci-fn" type="text" name="firstName" placeholder="First name" /></div>
-                <div class="field"><label for="ci-ln">Last Name *</label><input id="ci-ln" type="text" name="lastName" placeholder="Last name" /></div>
-              </div>
-              <div class="field"><label for="ci-em">Email Address *</label><input id="ci-em" type="email" name="email" placeholder="your@email.com" /></div>
-              <div class="row2">
-                <div class="field"><label for="ci-ph">Phone <span class="opt">(optional)</span></label><input id="ci-ph" type="tel" name="phone" placeholder="+1 (000) 000-0000" /></div>
-                <div class="field"><label for="ci-ct">City <span class="opt">(optional)</span></label><input id="ci-ct" type="text" name="city" placeholder="City" /></div>
-              </div>
-              <div class="row2">
-                <div class="field">
-                  <label for="ci-pr">Province / Territory <span class="opt">(optional)</span></label>
-                  <select id="ci-pr" name="province">
-                    <option value="">Select…</option>
-                    <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
-                    <option>New Brunswick</option><option>Newfoundland and Labrador</option>
-                    <option>Northwest Territories</option><option>Nova Scotia</option><option>Nunavut</option>
-                    <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
-                    <option>Saskatchewan</option><option>Yukon</option>
-                  </select>
-                </div>
-                <div class="field"><label for="ci-co">Country</label><input id="ci-co" type="text" name="country" value="Canada" /></div>
-              </div>
-              <div class="row2">
-                <div class="field">
-                  <label for="ci-stage">Which best describes you? <span class="opt">(optional)</span></label>
-                  <select id="ci-stage" name="careerStage">
-                    <option value="">Select…</option>
-                    <option value="student">Student</option>
-                    <option value="recent_graduate">Recent graduate</option>
-                    <option value="early_career">Early-career professional</option>
-                    <option value="experienced_professional">Experienced professional</option>
-                    <option value="career_transitioner">Career transitioner</option>
-                    <option value="internationally_trained">Internationally trained professional</option>
-                    <option value="seeking_employment">Currently seeking employment</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="ci-bg">Educational / professional background <span class="opt">(optional)</span></label>
-                  <select id="ci-bg" name="background">
-                    <option value="">Select…</option>
-                    <option value="aviation_aerospace">Aviation / Aerospace</option>
-                    <option value="engineering_technical">Engineering / Technical</option>
-                    <option value="stem">STEM / Science / Technology</option>
-                    <option value="trades">Skilled Trades</option>
-                    <option value="business_management">Business / Management</option>
-                    <option value="military_defence">Military / Defence</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
+        <!-- Individual -->
+        <div id="s2-ind">
+          <div class="form" style="gap:16px">
+            <div class="row2">
+              <div class="field"><label for="ci-fn">First name *</label><input id="ci-fn" type="text" name="firstName" placeholder="First name" autocomplete="given-name" /></div>
+              <div class="field"><label for="ci-ln">Last name *</label><input id="ci-ln" type="text" name="lastName" placeholder="Last name" autocomplete="family-name" /></div>
             </div>
-          </div>
-
-          <div id="s2-org" hidden>
-            <div class="form" style="gap:15px">
-              <div class="row2">
-                <div class="field"><label for="co-fn">First Name *</label><input id="co-fn" type="text" name="oFirstName" placeholder="First name" /></div>
-                <div class="field"><label for="co-ln">Last Name *</label><input id="co-ln" type="text" name="oLastName" placeholder="Last name" /></div>
-              </div>
-              <div class="row2">
-                <div class="field"><label for="co-jt">Job Title <span class="opt">(optional)</span></label><input id="co-jt" type="text" name="oJobTitle" placeholder="Your title" /></div>
-                <div class="field"><label for="co-em">Work Email *</label><input id="co-em" type="email" name="oEmail" placeholder="you@organization.com" /></div>
-              </div>
-              <div class="row2">
-                <div class="field"><label for="co-on">Organization Name *</label><input id="co-on" type="text" name="oOrgName" placeholder="Organization" /></div>
-                <div class="field">
-                  <label for="co-ot">Organization Type <span class="opt">(optional)</span></label>
-                  <select id="co-ot" name="oOrgType">
-                    <option value="">Select…</option>
-                    <option value="employer_aviation">Employer: Aviation / Aerospace</option>
-                    <option value="employer_other">Employer: Other Industry</option>
-                    <option value="postsecondary">Post-Secondary Institution</option>
-                    <option value="training_provider">Training Provider</option>
-                    <option value="industry_association">Industry Association</option>
-                    <option value="indigenous_org">Indigenous Organization / Community</option>
-                    <option value="community_workforce">Community / Workforce Organization</option>
-                    <option value="economic_development">Economic Development Organization</option>
-                    <option value="government">Government</option>
-                    <option value="sponsor_funder">Sponsor / Funder</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
-              <div class="row2">
-                <div class="field"><label for="co-ph">Phone <span class="opt">(optional)</span></label><input id="co-ph" type="tel" name="oPhone" placeholder="+1 (000) 000-0000" /></div>
-                <div class="field"><label for="co-ws">Website <span class="opt">(optional)</span></label><input id="co-ws" type="url" name="oWebsite" placeholder="https://…" /></div>
-              </div>
-              <div class="row3">
-                <div class="field"><label for="co-ct">City <span class="opt">(optional)</span></label><input id="co-ct" type="text" name="oCity" placeholder="City" /></div>
-                <div class="field">
-                  <label for="co-pr">Province / Territory <span class="opt">(optional)</span></label>
-                  <select id="co-pr" name="oProvince">
-                    <option value="">Select…</option>
-                    <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
-                    <option>New Brunswick</option><option>Newfoundland and Labrador</option>
-                    <option>Northwest Territories</option><option>Nova Scotia</option><option>Nunavut</option>
-                    <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
-                    <option>Saskatchewan</option><option>Yukon</option>
-                  </select>
-                </div>
-                <div class="field"><label for="co-co">Country</label><input id="co-co" type="text" name="oCountry" value="Canada" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="nav-btns" style="margin-top:8px">
-            <button type="button" class="btn-back" id="s2-back">&#8592; Back</button>
-            <button type="submit" class="btn-next">Continue &#8594;</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- STEP 3: Details -->
-    <div class="step" id="s3">
-      <div class="panel">
-
-        <!-- Individual / RPAS details -->
-        <form class="form" id="f-details" autocomplete="off">
-
-          <div class="detail-cards" id="detail-cards">
-
-            <!-- RPAS card -->
-            <div class="dc" id="dc-rpas">
-              <div class="dc-head"><div class="dc-title">RPAS Workforce Hub — Cohort Details</div></div>
-              <div class="dc-body">
-                <div style="background:#2e10352e;border:1px solid var(--cr-mid);border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.6;color:var(--muted)">
-                  <strong style="color:var(--text);display:block;margin-bottom:2px">Inaugural Cohorts</strong>
-                  December 14, 2026 &nbsp;&middot;&nbsp; January 11, 2027 &nbsp;&middot;&nbsp; 1 week intensive
-                </div>
-                <div class="row2">
-                  <div class="field">
-                    <label for="r-exp">RPAS Experience <span class="opt">(optional)</span></label>
-                    <select id="r-exp" name="rpasExperience">
-                      <option value="">Select…</option>
-                      <option value="none">No experience</option>
-                      <option value="hobbyist">Hobbyist / recreational</option>
-                      <option value="basic_cert">Basic RPAS certificate</option>
-                      <option value="advanced_cert">Advanced RPAS certificate</option>
-                      <option value="professional">Professional / commercial operator</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="r-cohort">Preferred Cohort *</label>
-                    <select id="r-cohort" name="rpasPreferredCohort">
-                      <option value="dec_14_2026">December 14, 2026</option>
-                      <option value="jan_11_2027">January 11, 2027</option>
-                      <option value="either">Either date works</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="fee-box">
-                  <strong>Paid Program</strong><br>
-                  Admission is subject to AACP review. Accepted participants receive next-step instructions including payment arrangements. Your place is not confirmed until payment is received. Contact <a href="mailto:info@aviationaerospacecompetency.com">info@aviationaerospacecompetency.com</a> with questions.
-                </div>
-                <label class="ack-row">
-                  <input type="checkbox" id="r-ack" name="rpasFeeAcknowledged" />
-                  <span>I understand the RPAS Workforce Hub is a paid program and that acceptance is subject to AACP review.</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- ACPWR card -->
-            <div class="dc" id="dc-acpwr">
-              <div class="dc-head"><div class="dc-title">Aviation Career Pathways &amp; Workforce Readiness</div></div>
-              <div class="dc-body">
-                <div class="row2">
-                  <div class="field">
-                    <label for="w-wtp">Participation option most realistic for you? <span class="opt">(optional)</span></label>
-                    <select id="w-wtp" name="willingnessToPay">
-                      <option value="">Select…</option>
-                      <option value="fully_sponsored">Fully sponsored / funded</option>
-                      <option value="up_to_500">Up to $500</option>
-                      <option value="501_1000">$501–$1,000</option>
-                      <option value="1001_1500">$1,001–$1,500</option>
-                      <option value="1501_2000">$1,501–$2,000</option>
-                      <option value="employer_sponsored">Employer-sponsored</option>
-                      <option value="not_sure">Not sure yet</option>
-                    </select>
-                    <span class="hint">For market research only — not a commitment.</span>
-                  </div>
-                  <div class="field">
-                    <label for="w-fund">Would your decision depend on financial support? <span class="opt">(optional)</span></label>
-                    <select id="w-fund" name="fundingDependency">
-                      <option value="">Select…</option>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                      <option value="possibly">Possibly</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AWTP card -->
-            <div class="dc" id="dc-awtp">
-              <div class="dc-head"><div class="dc-title">Aviation Workforce Transition Program</div></div>
-              <div class="dc-body">
-                <div class="field">
-                  <label for="awtp-bg">Transitioning from which field? <span class="opt">(optional)</span></label>
-                  <select id="awtp-bg" name="awtpTransitionFrom">
-                    <option value="">Select…</option>
-                    <option value="military_defence">Military / Defence</option>
-                    <option value="engineering">Engineering / Technical</option>
-                    <option value="trades">Skilled Trades</option>
-                    <option value="other_transport">Other Transportation Sector</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <hr class="div" />
-          <div class="sec">How You Found Us</div>
-          <div class="field">
-            <label for="i-src">How did you hear about AACP™? <span class="opt">(optional)</span></label>
-            <select id="i-src" name="referralSourceKey">
-              <option value="">Select…</option>
-              <option value="city_of_calgary_yec">City of Calgary (YEC)</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="social_media">Social media</option>
-              <option value="aacp_website">AACP website</option>
-              <option value="word_of_mouth">Friend / colleague / word of mouth</option>
-              <option value="employer_referral">Employer referral</option>
-              <option value="post_secondary_institution">Post-secondary institution</option>
-              <option value="industry_association">Industry association</option>
-              <option value="job_board">Job board</option>
-              <option value="news_media">News / media</option>
-              <option value="cjwe_fm">CJWE FM</option>
-              <option value="aboriginal_futures">Aboriginal Futures</option>
-              <option value="community_futures_treaty_seven">Community Futures Treaty Seven</option>
-              <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
-              <option value="other">Other</option>
-            </select>
-            <div class="ref-specify" id="i-src-specify">
-              <input id="i-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" style="width:100%" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="i-cmt">Anything else you'd like us to know? <span class="opt">(optional, max 500 characters)</span></label>
-            <textarea id="i-cmt" name="comment" rows="3" maxlength="500" placeholder="Anything else you'd like us to know about your interest in AACP™?"></textarea>
-          </div>
-
-          <p class="consent">The personal information you provide will be used by Noble Consulting to receive and manage your Expression of Interest, communicate regarding relevant AACP™ opportunities, and for other purposes described in our <a href="privacy.html">Privacy Policy</a>. Submitting this form does not guarantee participation, admission, employment, funding or any program offer.</p>
-
-          <div class="nav-btns">
-            <button type="button" class="btn-back" id="i-back">&#8592; Back</button>
-            <button type="submit" class="btn-next" id="i-submit">Submit Expression of Interest</button>
-          </div>
-        </form>
-        <div id="i-msg" hidden></div>
-
-        <!-- RPAS status check -->
-        <div class="status-wrap" id="rpas-status" hidden>
-          <button class="status-toggle" id="st-toggle" type="button" aria-expanded="false">
-            <span>&#9656;</span> Already submitted? Request a status update
-          </button>
-          <div id="st-panel" hidden>
-            <p style="font-size:.82rem;color:var(--muted);margin:10px 0 10px;line-height:1.6">Enter the email address you used when applying. If we have an application on file, we will send a status update to that address.</p>
-            <div class="status-row">
-              <input class="status-input" id="st-email" type="email" placeholder="Email address you applied with" />
-              <button class="status-btn" id="st-btn" type="button">Send Update</button>
-            </div>
-            <div id="st-result" class="status-result"></div>
+            <div class="field"><label for="ci-em">Email address *</label><input id="ci-em" type="email" name="email" placeholder="your@email.com" autocomplete="email" /></div>
+            <div class="field"><label for="ci-ph">Phone number <span class="opt">(optional)</span></label><input id="ci-ph" type="tel" name="phone" placeholder="+1 (000) 000-0000" autocomplete="tel" /></div>
           </div>
         </div>
 
-        <!-- Partner form -->
-        <form class="form" id="f-org" autocomplete="off" hidden>
-          <div class="sec">Partnership Interests</div>
-          <div class="field">
-            <label>What are you interested in discussing? <span class="opt">(select all that apply)</span></label>
-            <div class="check-group">
-              <label class="ci"><input type="checkbox" value="rpas_workforce_opportunities" /> RPAS workforce opportunities</label>
-              <label class="ci"><input type="checkbox" value="talent_pipeline" /> Talent pipeline</label>
-              <label class="ci"><input type="checkbox" value="hiring_emerging_talent" /> Hiring / emerging talent</label>
-              <label class="ci"><input type="checkbox" value="industry_participation" /> Industry participation</label>
-              <label class="ci"><input type="checkbox" value="workforce_readiness_collaboration" /> Workforce readiness collaboration</label>
-              <label class="ci"><input type="checkbox" value="education_training_pathways" /> Education / training pathways</label>
-              <label class="ci"><input type="checkbox" value="indigenous_workforce" /> Indigenous workforce initiatives</label>
-              <label class="ci"><input type="checkbox" value="newcomer_internationally_trained" /> Newcomer / internationally trained talent</label>
-              <label class="ci"><input type="checkbox" value="cohort_sponsorship" /> Cohort sponsorship</label>
-              <label class="ci"><input type="checkbox" value="workforce_intelligence" /> Workforce intelligence</label>
-              <label class="ci"><input type="checkbox" value="funding_project_collaboration" /> Funding / project collaboration</label>
-              <label class="ci"><input type="checkbox" value="other" /> Other</label>
+        <!-- Organization -->
+        <div id="s2-org" hidden>
+          <div class="form" style="gap:16px">
+            <div class="row2">
+              <div class="field"><label for="co-fn">First name *</label><input id="co-fn" type="text" name="oFirstName" placeholder="First name" /></div>
+              <div class="field"><label for="co-ln">Last name *</label><input id="co-ln" type="text" name="oLastName" placeholder="Last name" /></div>
             </div>
-          </div>
-          <hr class="div" />
-          <div class="sec">How You Found Us</div>
-          <div class="field">
-            <label for="o-src">How did you hear about AACP™? <span class="opt">(optional)</span></label>
-            <select id="o-src" name="referralSourceKey">
-              <option value="">Select…</option>
-              <option value="city_of_calgary_yec">City of Calgary (YEC)</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="social_media">Social media</option>
-              <option value="aacp_website">AACP website</option>
-              <option value="word_of_mouth">Colleague / word of mouth</option>
-              <option value="employer_referral">Employer referral</option>
-              <option value="industry_association">Industry association</option>
-              <option value="news_media">News / media</option>
-              <option value="cjwe_fm">CJWE FM</option>
-              <option value="aboriginal_futures">Aboriginal Futures</option>
-              <option value="community_futures_treaty_seven">Community Futures Treaty Seven</option>
-              <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
-              <option value="other">Other</option>
-            </select>
-            <div class="ref-specify" id="o-src-specify">
-              <input id="o-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" style="width:100%" />
+            <div class="field"><label for="co-em">Work email *</label><input id="co-em" type="email" name="oEmail" placeholder="you@organization.com" /></div>
+            <div class="row2">
+              <div class="field"><label for="co-on">Organization *</label><input id="co-on" type="text" name="oOrgName" placeholder="Organization name" /></div>
+              <div class="field"><label for="co-jt">Your role <span class="opt">(optional)</span></label><input id="co-jt" type="text" name="oJobTitle" placeholder="Job title" /></div>
             </div>
+            <div class="field"><label for="co-ph">Phone <span class="opt">(optional)</span></label><input id="co-ph" type="tel" name="oPhone" placeholder="+1 (000) 000-0000" /></div>
           </div>
-          <div class="field">
-            <label for="o-cmt">Workforce, talent or partnership opportunity to discuss? <span class="opt">(optional, max 500 characters)</span></label>
-            <textarea id="o-cmt" name="comment" rows="3" maxlength="500" placeholder="Briefly describe the opportunity you'd like to explore with AACP™."></textarea>
-          </div>
-          <p class="consent">The personal information you provide will be used by Noble Consulting to receive and manage your Expression of Interest, communicate regarding relevant AACP™ opportunities, and for other purposes described in our <a href="privacy.html">Privacy Policy</a>. Submitting this form does not establish a partnership, agreement or commitment of any kind.</p>
-          <div class="nav-btns">
-            <button type="button" class="btn-back" id="o-back">&#8592; Back</button>
-            <button type="submit" class="btn-next" id="o-submit">Submit Expression of Interest</button>
-          </div>
-        </form>
-        <div id="o-msg" hidden></div>
+        </div>
 
-      </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="btn-back" id="s2-back">&#8592;</button>
+          <button type="submit" class="btn-primary">Continue &#8594;</button>
+        </div>
+      </form>
     </div>
+  </div>
+</div>
 
+<!-- ── STEP 3: Details ────────────────────────────────────────────────────── -->
+<div class="step" id="s3">
+  <div class="form-wrap">
+    <div class="panel">
+
+      <!-- Individual / RPAS details -->
+      <form class="form" id="f-details" autocomplete="off">
+
+        <div id="detail-cards">
+
+          <!-- RPAS -->
+          <div class="dc" id="dc-rpas">
+            <div class="dc-head"><div class="dc-title">RPAS Workforce Hub</div></div>
+            <div class="dc-body">
+              <div class="cohort-note">
+                <strong>Inaugural cohorts</strong><br>
+                December 14, 2026 &nbsp;&middot;&nbsp; January 11, 2027 &nbsp;&middot;&nbsp; 1-week intensive
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="r-exp">Your RPAS experience <span class="opt">(optional)</span></label>
+                  <select id="r-exp" name="rpasExperience">
+                    <option value="">Select…</option>
+                    <option value="none">No experience yet</option>
+                    <option value="hobbyist">Hobbyist / recreational</option>
+                    <option value="basic_cert">Basic RPAS certificate</option>
+                    <option value="advanced_cert">Advanced RPAS certificate</option>
+                    <option value="professional">Professional / commercial operator</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="r-cohort">Preferred start date</label>
+                  <select id="r-cohort" name="rpasPreferredCohort">
+                    <option value="dec_14_2026">December 14, 2026</option>
+                    <option value="jan_11_2027">January 11, 2027</option>
+                    <option value="either">Either works for me</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fee-box">
+                <strong>Paid program</strong><br>
+                Admission is subject to AACP review. Accepted participants receive next-step instructions including payment details. Your place is not confirmed until payment is received. Questions? <a href="mailto:info@aviationaerospacecompetency.com">info@aviationaerospacecompetency.com</a>
+              </div>
+              <label class="ack-row">
+                <input type="checkbox" id="r-ack" name="rpasFeeAcknowledged" />
+                <span>I understand the RPAS Workforce Hub is a paid program and that acceptance is subject to AACP review.</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ACPWR -->
+          <div class="dc" id="dc-acpwr">
+            <div class="dc-head"><div class="dc-title">Aviation Career Pathways &amp; Workforce Readiness</div></div>
+            <div class="dc-body">
+              <div class="row2">
+                <div class="field">
+                  <label for="w-wtp">Most realistic participation option for you <span class="opt">(optional)</span></label>
+                  <select id="w-wtp" name="willingnessToPay">
+                    <option value="">Select…</option>
+                    <option value="fully_sponsored">Fully sponsored / funded</option>
+                    <option value="up_to_500">Up to $500</option>
+                    <option value="501_1000">$501–$1,000</option>
+                    <option value="1001_1500">$1,001–$1,500</option>
+                    <option value="1501_2000">$1,501–$2,000</option>
+                    <option value="employer_sponsored">Employer-sponsored</option>
+                    <option value="not_sure">Not sure yet</option>
+                  </select>
+                  <span class="hint">Market research only — not a quote or commitment.</span>
+                </div>
+                <div class="field">
+                  <label for="w-fund">Would financial support affect your decision? <span class="opt">(optional)</span></label>
+                  <select id="w-fund" name="fundingDependency">
+                    <option value="">Select…</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="possibly">Possibly</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AWTP -->
+          <div class="dc" id="dc-awtp">
+            <div class="dc-head"><div class="dc-title">Aviation Workforce Transition Program</div></div>
+            <div class="dc-body">
+              <div class="field">
+                <label for="awtp-bg">Transitioning from which field? <span class="opt">(optional)</span></label>
+                <select id="awtp-bg" name="awtpTransitionFrom">
+                  <option value="">Select…</option>
+                  <option value="military_defence">Military / Defence</option>
+                  <option value="engineering">Engineering / Technical</option>
+                  <option value="trades">Skilled Trades</option>
+                  <option value="other_transport">Other Transportation Sector</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <label for="i-src">How did you hear about AACP™? <span class="opt">(optional)</span></label>
+          <select id="i-src" name="referralSourceKey">
+            <option value="">Select…</option>
+            <option value="city_of_calgary_yec">City of Calgary (YEC)</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="social_media">Social media</option>
+            <option value="aacp_website">AACP website</option>
+            <option value="word_of_mouth">Friend or colleague</option>
+            <option value="employer_referral">Employer referral</option>
+            <option value="post_secondary_institution">Post-secondary institution</option>
+            <option value="industry_association">Industry association</option>
+            <option value="job_board">Job board</option>
+            <option value="news_media">News / media</option>
+            <option value="cjwe_fm">CJWE FM</option>
+            <option value="aboriginal_futures">Aboriginal Futures</option>
+            <option value="community_futures_treaty_seven">Community Futures Treaty Seven</option>
+            <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
+            <option value="other">Other</option>
+          </select>
+          <div class="ref-specify" id="i-src-specify">
+            <input id="i-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="i-cmt">Anything you'd like to add? <span class="opt">(optional)</span></label>
+          <textarea id="i-cmt" name="comment" rows="3" maxlength="500" placeholder="Questions, context, or anything else on your mind…"></textarea>
+        </div>
+
+        <p class="consent">The information you share will be used by Noble Consulting to manage your Expression of Interest and to contact you about relevant AACP™ opportunities. See our <a href="privacy.html">Privacy Policy</a>. This is not an application, offer or enrolment.</p>
+
+        <div class="btn-row">
+          <button type="button" class="btn-back" id="i-back">&#8592;</button>
+          <button type="submit" class="btn-primary" id="i-submit">Send my interest</button>
+        </div>
+      </form>
+      <div id="i-msg" hidden></div>
+
+      <!-- RPAS status check -->
+      <div class="status-wrap" id="rpas-status" hidden>
+        <button class="status-toggle" id="st-toggle" type="button" aria-expanded="false">
+          <span>&#9656;</span> Already applied? Request a status update
+        </button>
+        <div id="st-panel" hidden>
+          <p style="font-size:12.5px;color:var(--muted);margin:10px 0 10px;line-height:1.65">Enter the email you used when applying. If we have a file for that address, we'll send a status update there.</p>
+          <div class="status-row">
+            <input class="status-input" id="st-email" type="email" placeholder="Your email address" />
+            <button class="status-btn" id="st-btn" type="button">Send update</button>
+          </div>
+          <div id="st-result" class="status-result"></div>
+        </div>
+      </div>
+
+      <!-- Partner form -->
+      <form class="form" id="f-org" autocomplete="off" hidden>
+        <div class="sec-label">What would you like to explore?</div>
+        <div class="pi-list">
+          <label class="pi"><input type="checkbox" value="rpas_workforce_opportunities" /> RPAS workforce opportunities</label>
+          <label class="pi"><input type="checkbox" value="talent_pipeline" /> Talent and workforce pipeline</label>
+          <label class="pi"><input type="checkbox" value="hiring_emerging_talent" /> Hiring emerging talent</label>
+          <label class="pi"><input type="checkbox" value="industry_participation" /> Industry participation</label>
+          <label class="pi"><input type="checkbox" value="workforce_readiness_collaboration" /> Workforce readiness collaboration</label>
+          <label class="pi"><input type="checkbox" value="education_training_pathways" /> Education and training pathways</label>
+          <label class="pi"><input type="checkbox" value="indigenous_workforce" /> Indigenous workforce initiatives</label>
+          <label class="pi"><input type="checkbox" value="newcomer_internationally_trained" /> Newcomer and internationally trained talent</label>
+          <label class="pi"><input type="checkbox" value="cohort_sponsorship" /> Cohort sponsorship</label>
+          <label class="pi"><input type="checkbox" value="workforce_intelligence" /> Workforce intelligence</label>
+          <label class="pi"><input type="checkbox" value="funding_project_collaboration" /> Funding and project collaboration</label>
+          <label class="pi"><input type="checkbox" value="other" /> Something else</label>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <label for="o-src">How did you hear about AACP™? <span class="opt">(optional)</span></label>
+          <select id="o-src" name="referralSourceKey">
+            <option value="">Select…</option>
+            <option value="city_of_calgary_yec">City of Calgary (YEC)</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="social_media">Social media</option>
+            <option value="aacp_website">AACP website</option>
+            <option value="word_of_mouth">Colleague or word of mouth</option>
+            <option value="employer_referral">Employer referral</option>
+            <option value="industry_association">Industry association</option>
+            <option value="news_media">News / media</option>
+            <option value="cjwe_fm">CJWE FM</option>
+            <option value="aboriginal_futures">Aboriginal Futures</option>
+            <option value="community_futures_treaty_seven">Community Futures Treaty Seven</option>
+            <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
+            <option value="other">Other</option>
+          </select>
+          <div class="ref-specify" id="o-src-specify">
+            <input id="o-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="o-cmt">Anything you'd like to share? <span class="opt">(optional)</span></label>
+          <textarea id="o-cmt" name="comment" rows="3" maxlength="500" placeholder="A workforce need, partnership idea, or anything else you'd like us to know…"></textarea>
+        </div>
+
+        <p class="consent">The information you share will be used by Noble Consulting to manage your Expression of Interest and to contact you about relevant AACP™ opportunities. See our <a href="privacy.html">Privacy Policy</a>. This is not a partnership agreement or commitment of any kind.</p>
+
+        <div class="btn-row">
+          <button type="button" class="btn-back" id="o-back">&#8592;</button>
+          <button type="submit" class="btn-primary" id="o-submit">Send my interest</button>
+        </div>
+      </form>
+      <div id="o-msg" hidden></div>
+
+    </div>
   </div>
 </div>
 
 <footer>
   <a href="/">&#8592; aviationaerospacecompetency.com</a>
-  <span>&copy; 2026 Noble Consulting. All rights reserved. AACP™ Workforce Intelligence.</span>
+  <span>&copy; 2026 Noble Consulting &nbsp;&middot;&nbsp; AACP™ Workforce Intelligence</span>
   <a href="privacy.html">Privacy Policy</a>
-  <a href="mailto:info@aviationaerospacecompetency.com">info@aviationaerospacecompetency.com</a>
+  <a href="mailto:info@aviationaerospacecompetency.com">Contact us</a>
 </footer>
 
 <script>
 (function(){
 'use strict';
 
-var path = null; // 'career' | 'rpas' | 'org'
+var path = null;
 var selectedProgs = [];
+var referralLinkKey = null;
 
 function step(n){
   [1,2,3].forEach(function(i){
-    document.getElementById('s'+i).classList.toggle('on',i===n);
-    var sn=document.getElementById('sn'+i);
-    sn.classList.toggle('active',i===n);
-    sn.classList.toggle('done',i<n);
+    document.getElementById('s'+i).classList.toggle('on', i===n);
+    var sn = document.getElementById('sn'+i);
+    sn.classList.toggle('active', i===n);
+    sn.classList.toggle('done', i<n);
   });
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function val(id){ return (document.getElementById(id)||{value:''}).value.trim(); }
 function selVal(id){ return (document.getElementById(id)||{value:''}).value; }
-function showMsg(el,text,cls){ el.textContent=text; el.className='msg '+cls; el.hidden=false; el.scrollIntoView({behavior:'smooth',block:'center'}); }
-function utm(){ var p=new URLSearchParams(window.location.search); return{utmSource:p.get('utm_source')||undefined,utmMedium:p.get('utm_medium')||undefined,utmCampaign:p.get('utm_campaign')||undefined}; }
 
-// Program count
+function showMsg(el, text, cls){
+  el.textContent = text;
+  el.className = 'msg '+cls;
+  el.hidden = false;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function utm(){
+  var p = new URLSearchParams(window.location.search);
+  return { utmSource: p.get('utm_source')||undefined, utmMedium: p.get('utm_medium')||undefined, utmCampaign: p.get('utm_campaign')||undefined };
+}
+
+// Program checkboxes
 function updateProgCount(){
-  var cbs=document.querySelectorAll('.pl-cb:checked');
-  document.getElementById('prog-count-n').textContent=cbs.length;
-  selectedProgs=Array.from(cbs).map(function(c){return c.value;});
-  if(path==='career'){
-    var btn=document.getElementById('s1-next');
-    btn.disabled=cbs.length===0;
-    btn.textContent=cbs.length===0?'Select the opportunity that best reflects your interests':'Continue →';
+  var cbs = document.querySelectorAll('.pl-cb:checked');
+  document.getElementById('prog-count-n').textContent = cbs.length;
+  selectedProgs = Array.from(cbs).map(function(c){ return c.value; });
+  if (path === 'career') {
+    var btn = document.getElementById('s1-next');
+    btn.disabled = cbs.length === 0;
+    btn.textContent = cbs.length === 0 ? 'Select what interests you to continue' : 'Continue →';
   }
 }
-document.querySelectorAll('.pl-cb').forEach(function(cb){ cb.addEventListener('change',updateProgCount); });
+document.querySelectorAll('.pl-cb').forEach(function(cb){ cb.addEventListener('change', updateProgCount); });
 
 // Interest card selection
 function selectPath(p){
-  path=p;
+  path = p;
   ['ic-career','ic-rpas','ic-org'].forEach(function(id){ document.getElementById(id).classList.remove('selected'); });
   document.getElementById(p==='career'?'ic-career':p==='rpas'?'ic-rpas':'ic-org').classList.add('selected');
-  document.getElementById('prog-select').classList.toggle('on',p==='career');
-  var btn=document.getElementById('s1-next');
-  if(p==='career'){
-    var n=document.querySelectorAll('.pl-cb:checked').length;
-    btn.disabled=n===0;
-    btn.textContent=n===0?'Select the opportunity that best reflects your interests':'Continue →';
+  document.getElementById('prog-wrap').classList.toggle('on', p==='career');
+  var btn = document.getElementById('s1-next');
+  if (p === 'career') {
+    var n = document.querySelectorAll('.pl-cb:checked').length;
+    btn.disabled = n === 0;
+    btn.textContent = n === 0 ? 'Select what interests you to continue' : 'Continue →';
   } else {
-    btn.disabled=false;
-    btn.textContent='Continue →';
+    btn.disabled = false;
+    btn.textContent = 'Continue →';
   }
 }
 
 ['ic-career','ic-rpas','ic-org'].forEach(function(id){
-  document.getElementById(id).addEventListener('click',function(){ selectPath(this.dataset.path); });
+  document.getElementById(id).addEventListener('click', function(){ selectPath(this.dataset.path); });
 });
 
 // Step 1 → 2
-document.getElementById('s1-next').addEventListener('click',function(){
-  if(!path) return;
-  if(path==='career') selectedProgs=Array.from(document.querySelectorAll('.pl-cb:checked')).map(function(c){return c.value;});
-  else if(path==='rpas') selectedProgs=['rpas_workforce_hub'];
-  else selectedProgs=[];
+document.getElementById('s1-next').addEventListener('click', function(){
+  if (!path) return;
+  if (path === 'career') selectedProgs = Array.from(document.querySelectorAll('.pl-cb:checked')).map(function(c){ return c.value; });
+  else if (path === 'rpas') selectedProgs = ['rpas_workforce_hub'];
+  else selectedProgs = [];
 
-  document.getElementById('s2-ind').hidden=(path==='org');
-  document.getElementById('s2-org').hidden=(path!=='org');
+  document.getElementById('s2-ind').hidden = (path === 'org');
+  document.getElementById('s2-org').hidden = (path !== 'org');
 
-  // required attrs
   ['ci-fn','ci-ln','ci-em'].forEach(function(id){ var el=document.getElementById(id); if(el) el.required=(path!=='org'); });
   ['co-fn','co-ln','co-em','co-on'].forEach(function(id){ var el=document.getElementById(id); if(el) el.required=(path==='org'); });
 
   step(2);
 });
 
-document.getElementById('s2-back').addEventListener('click',function(){ step(1); });
+document.getElementById('s2-back').addEventListener('click', function(){ step(1); });
 
 // Step 2 → 3
-document.getElementById('f-contact').addEventListener('submit',function(e){
+document.getElementById('f-contact').addEventListener('submit', function(e){
   e.preventDefault();
-  var rpasIn=selectedProgs.indexOf('rpas_workforce_hub')!==-1||path==='rpas';
-  var acpwrIn=selectedProgs.indexOf('acpwr_8wk')!==-1;
-  var awtpIn=selectedProgs.indexOf('awtp_2wk')!==-1;
+  var rpasIn = selectedProgs.indexOf('rpas_workforce_hub') !== -1 || path === 'rpas';
+  var acpwrIn = selectedProgs.indexOf('acpwr_8wk') !== -1;
+  var awtpIn  = selectedProgs.indexOf('awtp_2wk') !== -1;
 
-  document.getElementById('dc-rpas').classList.toggle('on',rpasIn);
-  document.getElementById('dc-acpwr').classList.toggle('on',acpwrIn);
-  document.getElementById('dc-awtp').classList.toggle('on',awtpIn);
+  document.getElementById('dc-rpas').classList.toggle('on', rpasIn);
+  document.getElementById('dc-acpwr').classList.toggle('on', acpwrIn);
+  document.getElementById('dc-awtp').classList.toggle('on', awtpIn);
 
-  document.getElementById('f-details').hidden=(path==='org');
-  document.getElementById('f-org').hidden=(path!=='org');
-  document.getElementById('i-msg').hidden=true;
-  document.getElementById('o-msg').hidden=true;
-  document.getElementById('rpas-status').hidden=true;
+  document.getElementById('f-details').hidden = (path === 'org');
+  document.getElementById('f-org').hidden = (path !== 'org');
+  document.getElementById('i-msg').hidden = true;
+  document.getElementById('o-msg').hidden = true;
+  document.getElementById('rpas-status').hidden = true;
 
   step(3);
 });
 
-document.getElementById('i-back').addEventListener('click',function(){ step(2); });
-document.getElementById('o-back').addEventListener('click',function(){ step(2); });
+document.getElementById('i-back').addEventListener('click', function(){ step(2); });
+document.getElementById('o-back').addEventListener('click', function(){ step(2); });
 
 // Individual submit
-document.getElementById('f-details').addEventListener('submit',function(e){
+document.getElementById('f-details').addEventListener('submit', function(e){
   e.preventDefault();
-  var rpasIn=selectedProgs.indexOf('rpas_workforce_hub')!==-1||path==='rpas';
-  if(rpasIn&&!document.getElementById('r-ack').checked){
-    showMsg(document.getElementById('i-msg'),'Please acknowledge the RPAS program fee to continue.','err');
+  var rpasIn = selectedProgs.indexOf('rpas_workforce_hub') !== -1 || path === 'rpas';
+  if (rpasIn && !document.getElementById('r-ack').checked) {
+    showMsg(document.getElementById('i-msg'), 'Please acknowledge the RPAS program fee to continue.', 'err');
     return;
   }
-  var btn=document.getElementById('i-submit');
-  var msg=document.getElementById('i-msg');
-  btn.disabled=true; btn.textContent='Submitting…'; msg.hidden=true;
+  var btn = document.getElementById('i-submit');
+  var msg = document.getElementById('i-msg');
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.hidden = true;
 
-  var u=utm();
-  var contact={
-    firstName:val('ci-fn'),lastName:val('ci-ln'),email:val('ci-em'),
-    phone:val('ci-ph')||undefined,city:val('ci-ct')||undefined,
-    province:selVal('ci-pr')||undefined,country:val('ci-co')||'Canada',
-    careerStage:selVal('ci-stage')||undefined,background:selVal('ci-bg')||undefined,
+  var u = utm();
+  var contact = {
+    firstName: val('ci-fn'), lastName: val('ci-ln'), email: val('ci-em'),
+    phone: val('ci-ph') || undefined,
   };
 
-  var submits=[];
-  submits.push(fetch('/eoi/individual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},contact,{
-    areasOfInterest:selectedProgs,
-    willingnessToPay:selVal('w-wtp')||undefined,
-    fundingDependency:selVal('w-fund')||undefined,
-    awtpTransitionFrom:selVal('awtp-bg')||undefined,
-    referralSourceKey:selVal('i-src')||undefined,
-    referralSpecify:val('i-src-txt')||undefined,
-    referralLinkKey:referralLinkKey||undefined,
-    comment:val('i-cmt')||undefined,
-    utmSource:u.utmSource,utmMedium:u.utmMedium,utmCampaign:u.utmCampaign,
+  var submits = [];
+  submits.push(fetch('/eoi/individual', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({}, contact, {
+    areasOfInterest: selectedProgs,
+    willingnessToPay: selVal('w-wtp') || undefined,
+    fundingDependency: selVal('w-fund') || undefined,
+    awtpTransitionFrom: selVal('awtp-bg') || undefined,
+    referralSourceKey: selVal('i-src') || undefined,
+    referralSpecify: val('i-src-txt') || undefined,
+    referralLinkKey: referralLinkKey || undefined,
+    comment: val('i-cmt') || undefined,
+    utmSource: u.utmSource, utmMedium: u.utmMedium, utmCampaign: u.utmCampaign,
   }))}));
 
-  if(rpasIn){
-    submits.push(fetch('/rpas/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},contact,{
-      rpasExperience:selVal('r-exp')||undefined,
-      preferredCohort:selVal('r-cohort')||'either',
-      motivation:val('i-cmt')||undefined,
-      referralSourceKey:selVal('i-src')||undefined,
-      referralSpecify:val('i-src-txt')||undefined,
-      referralLinkKey:referralLinkKey||undefined,
-      feeAcknowledged:true,
+  if (rpasIn) {
+    submits.push(fetch('/rpas/apply', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({}, contact, {
+      rpasExperience: selVal('r-exp') || undefined,
+      preferredCohort: selVal('r-cohort') || 'either',
+      motivation: val('i-cmt') || undefined,
+      referralSourceKey: selVal('i-src') || undefined,
+      referralSpecify: val('i-src-txt') || undefined,
+      referralLinkKey: referralLinkKey || undefined,
+      feeAcknowledged: true,
     }))}));
   }
 
   Promise.all(submits)
-    .then(function(rs){return Promise.all(rs.map(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});}));})
+    .then(function(rs){ return Promise.all(rs.map(function(r){ return r.json().then(function(d){ return {ok:r.ok,data:d}; }); })); })
     .then(function(results){
-      var allOk=results.every(function(r){return r.ok;});
-      if(allOk){
-        document.getElementById('f-details').style.display='none';
-        document.getElementById('rpas-status').hidden=!rpasIn;
-        showMsg(msg,'Thank you — your Expression of Interest has been received. We\'ll use the information you provided to match you with relevant AACP™ opportunities and may contact you when a program opens.','ok');
+      var allOk = results.every(function(r){ return r.ok; });
+      if (allOk) {
+        document.getElementById('f-details').style.display = 'none';
+        document.getElementById('rpas-status').hidden = !rpasIn;
+        showMsg(msg, 'Thank you — your interest has been received. We’ll be in touch when there’s a relevant opportunity for you.', 'ok');
       } else {
-        var bad=results.find(function(r){return !r.ok;});
-        showMsg(msg,(bad&&bad.data&&bad.data.error)||'Submission failed. Please try again.','err');
-        btn.disabled=false; btn.textContent='Submit Expression of Interest';
+        var bad = results.find(function(r){ return !r.ok; });
+        showMsg(msg, (bad && bad.data && bad.data.error) || 'Something went wrong. Please try again.', 'err');
+        btn.disabled = false; btn.textContent = 'Send my interest';
       }
     })
     .catch(function(){
-      showMsg(document.getElementById('i-msg'),'A network error occurred. Please check your connection and try again.','err');
-      btn.disabled=false; btn.textContent='Submit Expression of Interest';
+      showMsg(document.getElementById('i-msg'), 'A network error occurred. Please check your connection and try again.', 'err');
+      btn.disabled = false; btn.textContent = 'Send my interest';
     });
 });
 
 // Partner submit
-document.getElementById('f-org').addEventListener('submit',function(e){
+document.getElementById('f-org').addEventListener('submit', function(e){
   e.preventDefault();
-  var btn=document.getElementById('o-submit');
-  var msg=document.getElementById('o-msg');
-  btn.disabled=true; btn.textContent='Submitting…'; msg.hidden=true;
-  var u=utm();
-  var interests=Array.from(document.querySelectorAll('#f-org input[type=checkbox]:checked')).map(function(c){return c.value;});
-  fetch('/eoi/partner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    firstName:val('co-fn'),lastName:val('co-ln'),jobTitle:val('co-jt')||undefined,
-    email:val('co-em'),phone:val('co-ph')||undefined,orgName:val('co-on'),
-    orgType:selVal('co-ot')||undefined,city:val('co-ct')||undefined,
-    province:selVal('co-pr')||undefined,country:val('co-co')||'Canada',
-    website:val('co-ws')||undefined,partnershipInterests:interests,
-    referralSourceKey:selVal('o-src')||undefined,
-    referralSpecify:val('o-src-txt')||undefined,
-    referralLinkKey:referralLinkKey||undefined,
-    comment:val('o-cmt')||undefined,
-    utmSource:u.utmSource,utmMedium:u.utmMedium,utmCampaign:u.utmCampaign,
+  var btn = document.getElementById('o-submit');
+  var msg = document.getElementById('o-msg');
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.hidden = true;
+  var u = utm();
+  var interests = Array.from(document.querySelectorAll('#f-org input[type=checkbox]:checked')).map(function(c){ return c.value; });
+  fetch('/eoi/partner', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    firstName: val('co-fn'), lastName: val('co-ln'), jobTitle: val('co-jt') || undefined,
+    email: val('co-em'), phone: val('co-ph') || undefined, orgName: val('co-on'),
+    partnershipInterests: interests,
+    referralSourceKey: selVal('o-src') || undefined,
+    referralSpecify: val('o-src-txt') || undefined,
+    referralLinkKey: referralLinkKey || undefined,
+    comment: val('o-cmt') || undefined,
+    utmSource: u.utmSource, utmMedium: u.utmMedium, utmCampaign: u.utmCampaign,
   })})
-    .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
+    .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,data:d}; }); })
     .then(function(res){
-      if(res.ok){
-        document.getElementById('f-org').style.display='none';
-        showMsg(msg,'Thank you for your interest in AACP™. Your Expression of Interest has been received. A member of the AACP team may contact you to explore potential alignment and next steps.','ok');
+      if (res.ok) {
+        document.getElementById('f-org').style.display = 'none';
+        showMsg(msg, 'Thank you — your interest has been received. Someone from the AACP team will be in touch to explore next steps.', 'ok');
       } else {
-        showMsg(msg,(res.data&&res.data.error)||'Submission failed. Please try again.','err');
-        btn.disabled=false; btn.textContent='Submit Expression of Interest';
+        showMsg(msg, (res.data && res.data.error) || 'Something went wrong. Please try again.', 'err');
+        btn.disabled = false; btn.textContent = 'Send my interest';
       }
     })
     .catch(function(){
-      showMsg(document.getElementById('o-msg'),'A network error occurred. Please check your connection and try again.','err');
-      btn.disabled=false; btn.textContent='Submit Expression of Interest';
+      showMsg(document.getElementById('o-msg'), 'A network error occurred. Please check your connection and try again.', 'err');
+      btn.disabled = false; btn.textContent = 'Send my interest';
     });
 });
 
 // RPAS status
-document.getElementById('st-toggle').addEventListener('click',function(){
-  var open=document.getElementById('st-panel').hidden;
-  document.getElementById('st-panel').hidden=!open;
-  this.setAttribute('aria-expanded',String(open));
-  this.querySelector('span').textContent=open?'▾':'▶';
+document.getElementById('st-toggle').addEventListener('click', function(){
+  var open = document.getElementById('st-panel').hidden;
+  document.getElementById('st-panel').hidden = !open;
+  this.setAttribute('aria-expanded', String(open));
+  this.querySelector('span').textContent = open ? '▾' : '▶';
 });
-document.getElementById('st-btn').addEventListener('click',function(){
-  var email=document.getElementById('st-email').value.trim();
-  var res=document.getElementById('st-result');
-  if(!email||!email.includes('@')){ res.textContent='Please enter a valid email address.'; res.style.color='var(--muted)'; return; }
-  this.disabled=true; res.textContent='Sending…'; res.style.color='var(--muted)';
-  fetch('/rpas/apply/status-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})})
-    .then(function(r){ if(!r.ok) throw 0; })
-    .then(function(){ res.textContent='If we have an application on file for that address, a status update has been sent. Please check your inbox.'; res.style.color='var(--text)'; document.getElementById('st-btn').disabled=false; })
-    .catch(function(){ res.textContent='Could not send the request. Please try again or contact info@aviationaerospacecompetency.com.'; res.style.color='var(--muted)'; document.getElementById('st-btn').disabled=false; });
+document.getElementById('st-btn').addEventListener('click', function(){
+  var email = document.getElementById('st-email').value.trim();
+  var res = document.getElementById('st-result');
+  if (!email || !email.includes('@')) { res.textContent = 'Please enter a valid email address.'; res.style.color = 'var(--muted)'; return; }
+  this.disabled = true; res.textContent = 'Sending…'; res.style.color = 'var(--muted)';
+  fetch('/rpas/apply/status-request', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:email})})
+    .then(function(r){ if (!r.ok) throw 0; })
+    .then(function(){ res.textContent = 'If we have an application on file for that address, a status update has been sent.'; res.style.color = 'var(--text)'; document.getElementById('st-btn').disabled = false; })
+    .catch(function(){ res.textContent = 'Could not send the request. Please email info@aviationaerospacecompetency.com directly.'; res.style.color = 'var(--muted)'; document.getElementById('st-btn').disabled = false; });
 });
 
-// Referral specify field — show for sources that imply a specifiable org/event
-var SPECIFY_SOURCES=['city_of_calgary_yec','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','word_of_mouth','other'];
+// Referral specify field
+var SPECIFY_SOURCES = ['city_of_calgary_yec','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','word_of_mouth','other'];
 function wireSpecify(selectId, specifyId){
-  document.getElementById(selectId).addEventListener('change',function(){
-    document.getElementById(specifyId).classList.toggle('on', SPECIFY_SOURCES.indexOf(this.value)!==-1);
+  document.getElementById(selectId).addEventListener('change', function(){
+    document.getElementById(specifyId).classList.toggle('on', SPECIFY_SOURCES.indexOf(this.value) !== -1);
   });
 }
-wireSpecify('i-src','i-src-specify');
-wireSpecify('o-src','o-src-specify');
+wireSpecify('i-src', 'i-src-specify');
+wireSpecify('o-src', 'o-src-specify');
 
 // URL params
-var params=new URLSearchParams(window.location.search);
-var refParam=params.get('ref');
-var referralLinkKey=null; // auto-detected from ?ref= URL param — stored separately from participant-reported
-var KNOWN_REFS=['city_of_calgary_yec','linkedin','social_media','aacp_website','word_of_mouth','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','other'];
-if(refParam&&KNOWN_REFS.indexOf(refParam)!==-1){
-  referralLinkKey=refParam; // capture for payload — not shown to user
-  // Pre-fill dropdown as a convenience hint; participant may change it
-  document.getElementById('i-src').value=refParam;
-  document.getElementById('o-src').value=refParam;
-  // Show specify field if the pre-filled source warrants it
-  if(SPECIFY_SOURCES.indexOf(refParam)!==-1){
+var params = new URLSearchParams(window.location.search);
+var refParam = params.get('ref');
+var KNOWN_REFS = ['city_of_calgary_yec','linkedin','social_media','aacp_website','word_of_mouth','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','other'];
+if (refParam && KNOWN_REFS.indexOf(refParam) !== -1) {
+  referralLinkKey = refParam;
+  document.getElementById('i-src').value = refParam;
+  document.getElementById('o-src').value = refParam;
+  if (SPECIFY_SOURCES.indexOf(refParam) !== -1) {
     document.getElementById('i-src-specify').classList.add('on');
     document.getElementById('o-src-specify').classList.add('on');
   }
 }
 
-var typeParam=params.get('type')||params.get('path');
-if(typeParam==='org'||typeParam==='partner') selectPath('org');
-else if(typeParam==='rpas') selectPath('rpas');
-else if(typeParam==='individual'||typeParam==='career') selectPath('career');
+var typeParam = params.get('type') || params.get('path');
+if (typeParam === 'org' || typeParam === 'partner') selectPath('org');
+else if (typeParam === 'rpas') selectPath('rpas');
+else if (typeParam === 'individual' || typeParam === 'career') selectPath('career');
 
-var cohortParam=params.get('cohort');
-if(cohortParam&&['dec_14_2026','jan_11_2027','either'].indexOf(cohortParam)!==-1) document.getElementById('r-cohort').value=cohortParam;
+var cohortParam = params.get('cohort');
+if (cohortParam && ['dec_14_2026','jan_11_2027','either'].indexOf(cohortParam) !== -1)
+  document.getElementById('r-cohort').value = cohortParam;
 
 })();
 </script>
-
 </body>
 </html>
