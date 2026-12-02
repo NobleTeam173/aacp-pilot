@@ -4543,6 +4543,7 @@ const REFERRAL_LABELS: Record<string, string> = {
   cjwe_fm:                 'CJWE FM',
   aboriginal_futures:      'Aboriginal Futures',
   community_futures_treaty_seven: 'Community Futures Treaty Seven',
+  ciwa:                    'CIWA — Canadian Immigrant Women\'s Association',
   other:                   'Other',
 };
 
