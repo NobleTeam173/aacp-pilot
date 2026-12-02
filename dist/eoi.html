@@ -267,12 +267,6 @@
         </div>
       </div>
 
-      <!-- RPAS fee ack -->
-      <label class="ack" id="rpas-ack-wrap">
-        <input type="checkbox" id="rpas-ack" />
-        <span>I understand the RPAS Workforce Hub is a paid program and that my place is not confirmed until payment is received.</span>
-      </label>
-
       <hr class="divider" />
 
       <!-- How did you hear -->
@@ -365,7 +359,6 @@ function updateBtn(){
   var btn = el('sub-btn');
   var paths = getPaths();
   if (!paths.length || !el('consent').checked){ btn.disabled=true; return; }
-  if (paths.indexOf('rpas')!==-1 && !el('rpas-ack').checked){ btn.disabled=true; return; }
   btn.disabled=false;
 }
 
@@ -378,7 +371,6 @@ function syncSections(){
   el('c-opps').hidden = !hasCareer;
   el('c-rpas').hidden = !hasRpas;
   el('c-fund').hidden = (!hasCareer && !hasRpas);
-  el('rpas-ack-wrap').classList.toggle('on', hasRpas);
   el('orgname').required = hasPartner;
   updateBtn();
 }
@@ -465,7 +457,6 @@ el('eoi-form').addEventListener('submit', function(e){
   if (hasRpas){
     submits.push(fetch('/rpas/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{
       preferredCohort:selVal('cohort'),
-      feeAcknowledged:true,
     }))}));
   }
   if (hasPartner){
