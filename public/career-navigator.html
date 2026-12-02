@@ -4696,7 +4696,7 @@ function initRolePicker() {
 function showAuthGate(step) {
   document.getElementById('authGate').style.display = 'block';
   document.getElementById('rolePicker').style.display = 'none';
-  showAuthStep(step || 'welcome');
+  showAuthStep(step || (window.navSignupIntent ? 'register' : 'welcome'));
 }
 
 function showAuthStep(step) {
@@ -7261,6 +7261,12 @@ async function submitResetPassword() {
   var navVerify = params.get('nav_verify');
   var navReset = params.get('nav_reset');
 
+  if (params.get('signup') === '1') {
+    // Direct sign-up link (e.g. from the retired OSCA 2026 workshop hub).
+    history.replaceState({}, '', location.pathname);
+    var hasToken = false; try { hasToken = !!localStorage.getItem('navigatorToken'); } catch (e) {}
+    if (!hasToken) { window.navSignupIntent = true; showAuthGate('register'); }
+  }
   if (navVerify) {
     history.replaceState({}, '', location.pathname);
     verifyEmail(navVerify);
