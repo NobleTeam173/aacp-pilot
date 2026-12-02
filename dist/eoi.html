@@ -47,7 +47,7 @@
     .radio-group{display:flex;flex-direction:column;gap:8px}
     .radio-opt{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:.9rem;color:var(--muted);padding:4px 0;transition:color .15s}
     .radio-opt:hover{color:var(--text)}
-    .radio-opt input[type=radio]{accent-color:var(--cr);width:17px;height:17px;flex-shrink:0;cursor:pointer}
+    .radio-opt input[type=checkbox]{accent-color:var(--cr);width:17px;height:17px;flex-shrink:0;cursor:pointer;border-radius:4px}
     .radio-opt.checked{color:var(--text)}
 
     /* Fields */
@@ -164,15 +164,15 @@
         <div class="sec-title">I'm interested in</div>
         <div class="radio-group">
           <label class="radio-opt" id="lbl-career">
-            <input type="radio" name="interest" value="career" id="r-career" />
+            <input type="checkbox" value="career" id="r-career" />
             Career and workforce opportunities
           </label>
           <label class="radio-opt" id="lbl-rpas">
-            <input type="radio" name="interest" value="rpas" id="r-rpas" />
+            <input type="checkbox" value="rpas" id="r-rpas" />
             RPAS Workforce Hub
           </label>
           <label class="radio-opt" id="lbl-partner">
-            <input type="radio" name="interest" value="partner" id="r-partner" />
+            <input type="checkbox" value="partner" id="r-partner" />
             Partnering with AACP™
           </label>
         </div>
@@ -357,29 +357,36 @@ function el(id){ return document.getElementById(id); }
 function val(id){ return (el(id)||{value:''}).value.trim(); }
 function selVal(id){ return (el(id)||{value:''}).value; }
 
+function getPaths(){
+  return Array.from(document.querySelectorAll('.radio-opt input:checked')).map(function(c){ return c.value; });
+}
+
 function updateBtn(){
   var btn = el('sub-btn');
-  if (!path || !el('consent').checked){ btn.disabled=true; return; }
-  if (path==='rpas' && !el('rpas-ack').checked){ btn.disabled=true; return; }
+  var paths = getPaths();
+  if (!paths.length || !el('consent').checked){ btn.disabled=true; return; }
+  if (paths.indexOf('rpas')!==-1 && !el('rpas-ack').checked){ btn.disabled=true; return; }
   btn.disabled=false;
 }
 
-function setPath(p){
-  path = p;
-  el('c-org').hidden = (p !== 'partner');
-  el('c-opps').hidden = (p !== 'career');
-  el('c-rpas').hidden = (p !== 'rpas');
-  el('c-fund').hidden = (p === 'partner');
-  el('rpas-ack-wrap').classList.toggle('on', p === 'rpas');
-  el('orgname').required = (p === 'partner');
+function syncSections(){
+  var paths = getPaths();
+  var hasCareer = paths.indexOf('career')!==-1;
+  var hasRpas   = paths.indexOf('rpas')!==-1;
+  var hasPartner= paths.indexOf('partner')!==-1;
+  el('c-org').hidden  = !hasPartner;
+  el('c-opps').hidden = !hasCareer;
+  el('c-rpas').hidden = !hasRpas;
+  el('c-fund').hidden = (!hasCareer && !hasRpas);
+  el('rpas-ack-wrap').classList.toggle('on', hasRpas);
+  el('orgname').required = hasPartner;
   updateBtn();
 }
 
-document.querySelectorAll('input[name=interest]').forEach(function(r){
-  r.addEventListener('change', function(){
-    document.querySelectorAll('.radio-opt').forEach(function(l){ l.classList.remove('checked'); });
-    this.closest('.radio-opt').classList.add('checked');
-    setPath(this.value);
+document.querySelectorAll('.radio-opt input[type=checkbox]').forEach(function(cb){
+  cb.addEventListener('change', function(){
+    this.closest('.radio-opt').classList.toggle('checked', this.checked);
+    syncSections();
   });
 });
 
@@ -402,8 +409,8 @@ if (refParam && KNOWN_REFS.indexOf(refParam)!==-1){
 var typeParam = params.get('type')||params.get('path');
 if (typeParam){
   var mp = typeParam==='individual'||typeParam==='career'?'career':typeParam==='partner'||typeParam==='org'?'partner':'rpas';
-  var radio = document.querySelector('input[name=interest][value="'+mp+'"]');
-  if (radio){ radio.checked=true; radio.dispatchEvent(new Event('change')); }
+  var cb = document.querySelector('.radio-opt input[value="'+mp+'"]');
+  if (cb){ cb.checked=true; cb.closest('.radio-opt').classList.add('checked'); syncSections(); }
 }
 var cohortParam = params.get('cohort');
 if (cohortParam && ['dec_14_2026','jan_11_2027','either'].indexOf(cohortParam)!==-1) el('cohort').value=cohortParam;
@@ -420,7 +427,8 @@ function showMsg(text,cls){
 
 el('eoi-form').addEventListener('submit', function(e){
   e.preventDefault();
-  if (!path) return;
+  var paths = getPaths();
+  if (!paths.length) return;
   var btn=el('sub-btn');
   btn.disabled=true; btn.textContent='Sending…'; el('msg').hidden=true;
 
@@ -428,6 +436,9 @@ el('eoi-form').addEventListener('submit', function(e){
   var nameParts = val('fullname').split(' ');
   var firstName = nameParts[0]||'';
   var lastName = nameParts.slice(1).join(' ')||'';
+  var hasCareer = paths.indexOf('career')!==-1;
+  var hasRpas   = paths.indexOf('rpas')!==-1;
+  var hasPartner= paths.indexOf('partner')!==-1;
 
   var base={
     firstName:firstName, lastName:lastName,
@@ -440,23 +451,25 @@ el('eoi-form').addEventListener('submit', function(e){
   };
 
   var submits=[];
+  var progs = Array.from(document.querySelectorAll('#c-opps input[type=checkbox]:checked')).map(function(c){ return c.value; });
+  if (hasRpas) progs.push('rpas_workforce_hub');
+  var funding = document.querySelector('input[name=funding]:checked');
 
-  if (path==='partner'){
-    submits.push(fetch('/eoi/partner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{orgName:val('orgname')||undefined}))}));
-  } else if (path==='rpas'){
-    submits.push(fetch('/eoi/individual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{areasOfInterest:['rpas_workforce_hub']}))}));
-    submits.push(fetch('/rpas/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{
-      preferredCohort:selVal('cohort'),
-      feeAcknowledged:true,
-    }))}));
-  } else {
-    var progs = Array.from(document.querySelectorAll('#c-opps input[type=checkbox]:checked')).map(function(c){ return c.value; });
-    var funding = document.querySelector('input[name=funding]:checked');
+  if (hasCareer||hasRpas){
     submits.push(fetch('/eoi/individual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{
       areasOfInterest:progs,
       background:val('bg')||undefined,
       fundingArrangement:funding?funding.value:undefined,
     }))}));
+  }
+  if (hasRpas){
+    submits.push(fetch('/rpas/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{
+      preferredCohort:selVal('cohort'),
+      feeAcknowledged:true,
+    }))}));
+  }
+  if (hasPartner){
+    submits.push(fetch('/eoi/partner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},base,{orgName:val('orgname')||undefined}))}));
   }
 
   Promise.all(submits)
@@ -464,7 +477,7 @@ el('eoi-form').addEventListener('submit', function(e){
     .then(function(results){
       if (results.every(function(r){ return r.ok; })){
         el('eoi-form').style.display='none';
-        if (path==='rpas') el('status-wrap').hidden=false;
+        if (paths.indexOf('rpas')!==-1) el('status-wrap').hidden=false;
         showMsg('Thank you — your interest has been received. We’ll be in touch when there’s a relevant opportunity for you.','ok');
       } else {
         var bad=results.find(function(r){ return !r.ok; });
