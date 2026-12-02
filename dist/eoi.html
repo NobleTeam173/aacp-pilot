@@ -131,6 +131,10 @@
     .status-btn:hover{background:#80011f55}
     .status-result{margin-top:10px;font-size:13px;line-height:1.5}
 
+    /* Referral specify field — shown when source suggests an org/event */
+    .ref-specify{display:none;margin-top:8px}
+    .ref-specify.on{display:block}
+
     .step{display:none}.step.on{display:block}
 
     footer{color:var(--dim);border-top:1px solid #2e103555;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:28px 6vw;font-size:12px}
@@ -492,6 +496,9 @@
               <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
               <option value="other">Other</option>
             </select>
+            <div class="ref-specify" id="i-src-specify">
+              <input id="i-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" style="width:100%" />
+            </div>
           </div>
           <div class="field">
             <label for="i-cmt">Anything else you'd like us to know? <span class="opt">(optional, max 500 characters)</span></label>
@@ -562,6 +569,9 @@
               <option value="ciwa">CIWA — Canadian Immigrant Women's Association</option>
               <option value="other">Other</option>
             </select>
+            <div class="ref-specify" id="o-src-specify">
+              <input id="o-src-txt" type="text" name="referralSpecify" maxlength="120" placeholder="Which organization, event or platform?" style="width:100%" />
+            </div>
           </div>
           <div class="field">
             <label for="o-cmt">Workforce, talent or partnership opportunity to discuss? <span class="opt">(optional, max 500 characters)</span></label>
@@ -713,6 +723,8 @@ document.getElementById('f-details').addEventListener('submit',function(e){
     fundingDependency:selVal('w-fund')||undefined,
     awtpTransitionFrom:selVal('awtp-bg')||undefined,
     referralSourceKey:selVal('i-src')||undefined,
+    referralSpecify:val('i-src-txt')||undefined,
+    referralLinkKey:referralLinkKey||undefined,
     comment:val('i-cmt')||undefined,
     utmSource:u.utmSource,utmMedium:u.utmMedium,utmCampaign:u.utmCampaign,
   }))}));
@@ -723,6 +735,8 @@ document.getElementById('f-details').addEventListener('submit',function(e){
       preferredCohort:selVal('r-cohort')||'either',
       motivation:val('i-cmt')||undefined,
       referralSourceKey:selVal('i-src')||undefined,
+      referralSpecify:val('i-src-txt')||undefined,
+      referralLinkKey:referralLinkKey||undefined,
       feeAcknowledged:true,
     }))}));
   }
@@ -761,7 +775,10 @@ document.getElementById('f-org').addEventListener('submit',function(e){
     orgType:selVal('co-ot')||undefined,city:val('co-ct')||undefined,
     province:selVal('co-pr')||undefined,country:val('co-co')||'Canada',
     website:val('co-ws')||undefined,partnershipInterests:interests,
-    referralSourceKey:selVal('o-src')||undefined,comment:val('o-cmt')||undefined,
+    referralSourceKey:selVal('o-src')||undefined,
+    referralSpecify:val('o-src-txt')||undefined,
+    referralLinkKey:referralLinkKey||undefined,
+    comment:val('o-cmt')||undefined,
     utmSource:u.utmSource,utmMedium:u.utmMedium,utmCampaign:u.utmCampaign,
   })})
     .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
@@ -798,11 +815,32 @@ document.getElementById('st-btn').addEventListener('click',function(){
     .catch(function(){ res.textContent='Could not send the request. Please try again or contact info@aviationaerospacecompetency.com.'; res.style.color='var(--muted)'; document.getElementById('st-btn').disabled=false; });
 });
 
+// Referral specify field — show for sources that imply a specifiable org/event
+var SPECIFY_SOURCES=['city_of_calgary_yec','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','word_of_mouth','other'];
+function wireSpecify(selectId, specifyId){
+  document.getElementById(selectId).addEventListener('change',function(){
+    document.getElementById(specifyId).classList.toggle('on', SPECIFY_SOURCES.indexOf(this.value)!==-1);
+  });
+}
+wireSpecify('i-src','i-src-specify');
+wireSpecify('o-src','o-src-specify');
+
 // URL params
 var params=new URLSearchParams(window.location.search);
 var refParam=params.get('ref');
+var referralLinkKey=null; // auto-detected from ?ref= URL param — stored separately from participant-reported
 var KNOWN_REFS=['city_of_calgary_yec','linkedin','social_media','aacp_website','word_of_mouth','employer_referral','post_secondary_institution','industry_association','job_board','news_media','cjwe_fm','aboriginal_futures','community_futures_treaty_seven','ciwa','other'];
-if(refParam&&KNOWN_REFS.indexOf(refParam)!==-1){ document.getElementById('i-src').value=refParam; document.getElementById('o-src').value=refParam; }
+if(refParam&&KNOWN_REFS.indexOf(refParam)!==-1){
+  referralLinkKey=refParam; // capture for payload — not shown to user
+  // Pre-fill dropdown as a convenience hint; participant may change it
+  document.getElementById('i-src').value=refParam;
+  document.getElementById('o-src').value=refParam;
+  // Show specify field if the pre-filled source warrants it
+  if(SPECIFY_SOURCES.indexOf(refParam)!==-1){
+    document.getElementById('i-src-specify').classList.add('on');
+    document.getElementById('o-src-specify').classList.add('on');
+  }
+}
 
 var typeParam=params.get('type')||params.get('path');
 if(typeParam==='org'||typeParam==='partner') selectPath('org');
