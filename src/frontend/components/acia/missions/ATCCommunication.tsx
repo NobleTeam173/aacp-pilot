@@ -1495,7 +1495,7 @@ function Scenario5({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
     </ATCConsole>
   );
 
-  return (
+  if (step === 'ack') return (
     <ATCConsole aircraft={aircraftAlert} aircraftInfoRows={info} selectedId={sel} onSelectAircraft={setSel}
       scenarioNum={5} scenarioLabel="Unexpected Operational Event">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
