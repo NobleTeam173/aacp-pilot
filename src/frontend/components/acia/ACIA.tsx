@@ -3,6 +3,7 @@ import { savePendingCompletion, deletePendingCompletion, getAllPendingCompletion
 import type { ACIASession, EvidenceItem, ChatMessage, MissionId, QuestionRecord, QuestionResponse } from './types';
 import { recordEvidence, classifyMissionChatForShadow, extractM1Context, appendShadowEvidence, shadowRecordToLiveEvidence } from './behaviourEngine';
 import { computeAlignments, SCORING_VERSION } from './careerEngine';
+import { computeCompetencyIndex } from './evidenceEngine';
 import { selectNextQuestion, isAssessmentComplete } from './adaptiveEngine';
 import { QUESTION_BANK } from './questionBank';
 import { ACIAJourneyPanel } from './ACIAJourneyPanel';
@@ -393,8 +394,9 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
     // General ACIA payload
     const srScoringActive = (() => { try { return localStorage.getItem('aacp_sr_scoring_active') === 'true'; } catch { return false; } })();
     const alignments = computeAlignments(sess.evidence, sess.responses, srScoringActive);
+    const computedCompetencies = computeCompetencyIndex(sess.responses, sess.evidence);
     const competencyProfile: Record<string, { state: string; evidenceLevel: string; confidence: string }> = {};
-    for (const [compId, obs] of Object.entries(sess.competencies)) {
+    for (const [compId, obs] of Object.entries(computedCompetencies)) {
       if (obs) competencyProfile[compId] = { state: obs.state, evidenceLevel: obs.state, confidence: obs.confidence };
     }
     return {
