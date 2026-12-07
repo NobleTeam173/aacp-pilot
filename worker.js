@@ -4174,7 +4174,7 @@ async function handleAdminAllUsers(request, user, env) {
     params.push(statusFilter);
   }
   // Exclude admin and Career Navigator accounts from AACP participant management list
-  query += statusFilter ? ` AND role NOT IN ('admin', 'super_admin', 'navigator')` : ` WHERE role NOT IN ('admin', 'super_admin', 'navigator')`;
+  query += statusFilter ? ` AND role NOT IN ('admin', 'super_admin', 'navigator', 'participant')` : ` WHERE role NOT IN ('admin', 'super_admin', 'navigator', 'participant')`;
   query += ` ORDER BY created_at DESC`;
   const { results } = params.length
     ? await env.DB.prepare(query).bind(...params).all()
