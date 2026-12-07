@@ -148,6 +148,17 @@ const MFA_ENFORCED_ROLES  = new Set(['super_admin', 'admin', 'employer', 'postse
 const VALID_ROLES = new Set(['youth', 'participant', 'employer', 'postsecondary', 'admin', 'super_admin']);
 const ADMIN_ROLES = new Set(['admin', 'super_admin']); // roles with dashboard access
 
+// ── System boundary: AACP Main vs Career Navigator ───────────────────────────
+// These two systems share the D1 database but must never mix in queries or views.
+// AACP Main owns: youth, employer, postsecondary, coach, admin, super_admin
+// Career Navigator owns: participant, navigator (and all navigator_* tables)
+// Any endpoint that lists or filters users MUST exclude NAVIGATOR_ROLES.
+// Any endpoint that writes participant data MUST NOT touch AACP_MAIN_ROLES.
+const AACP_MAIN_ROLES    = new Set(['youth', 'employer', 'postsecondary', 'coach', 'admin', 'super_admin']);
+const NAVIGATOR_ROLES    = new Set(['participant', 'navigator']);
+const AACP_MAIN_ROLES_SQL    = `'youth', 'employer', 'postsecondary', 'coach', 'admin', 'super_admin'`;
+const NAVIGATOR_ROLES_SQL    = `'participant', 'navigator'`;
+
 // ── FAWN — Future Aviation Workforce Network ──────────────────────────────────
 const NETWORK_ROLES = new Set(['network_member', 'organization_admin', 'aacp_industry_partner']);
 const NETWORK_INVITE_TTL_DAYS = 14;
@@ -4173,8 +4184,8 @@ async function handleAdminAllUsers(request, user, env) {
     query += ` WHERE status = ?`;
     params.push(statusFilter);
   }
-  // Exclude admin and Career Navigator accounts from AACP participant management list
-  query += statusFilter ? ` AND role NOT IN ('admin', 'super_admin', 'navigator', 'participant')` : ` WHERE role NOT IN ('admin', 'super_admin', 'navigator', 'participant')`;
+  // Exclude Career Navigator accounts — AACP Main and Career Navigator must not mix
+  query += statusFilter ? ` AND role NOT IN (${NAVIGATOR_ROLES_SQL})` : ` WHERE role NOT IN (${NAVIGATOR_ROLES_SQL})`;
   query += ` ORDER BY created_at DESC`;
   const { results } = params.length
     ? await env.DB.prepare(query).bind(...params).all()
