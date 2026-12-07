@@ -24,6 +24,7 @@ const FAMILY_TARGETS: Record<string, number> = {
   '13': 2,  // AME/AMT
   '14': 2,  // Adaptive Learning
   '15': 1,  // Career Navigation
+  '16': 2,  // ATC / FSS Pathway Intelligence
 };
 
 // Career stages that have prior aviation/technical knowledge — eligible for AK questions
@@ -33,6 +34,18 @@ const PRIOR_KNOWLEDGE_ELIGIBLE_STAGES = new Set([
   'stem_graduate',
   'stem_student',
 ]);
+
+// Pathway families that should be boosted when a matching career interest is detected
+const INTEREST_FAMILY_MAP: Record<string, string[]> = {
+  atc: ['16'],
+  fss: ['16'],
+  operations_controller: ['16'],
+  flight_dispatcher: ['16'],
+  pilot: ['12'],
+  first_officer: ['12'],
+  ame: ['13'],
+  amt: ['13'],
+};
 
 export interface SelectionContext {
   askedIds: string[];
@@ -61,6 +74,7 @@ export function buildSelectionContext(session: ACIASession): SelectionContext {
     familyCounts,
     competencyCounts: competencyCounts as Record<CompetencyKey, number>,
     interactionCount: session.responses.length,
+    careerInterests: session.discoveredInterests,
   };
 }
 
@@ -141,6 +155,13 @@ function scoreQuestion(q: QuestionRecord, ctx: SelectionContext): number {
 
   // Don't over-saturate a family
   if (familyCount >= familyTarget * 2) score -= 5;
+
+  // Boost pathway-specific families when matching career interests are detected
+  // This ensures participants who signal ATC/pilot/AME interest get routed to those questions
+  if (ctx.careerInterests && ctx.careerInterests.length > 0) {
+    const boostedFamilies = new Set(ctx.careerInterests.flatMap(i => INTEREST_FAMILY_MAP[i] ?? []));
+    if (boostedFamilies.has(q.familyCode) && familyCount < familyTarget) score += 4;
+  }
 
   // Discovery questions early
   if (q.interactionType === 'discovery' && ctx.interactionCount < 4) score += 3;
