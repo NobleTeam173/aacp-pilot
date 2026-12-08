@@ -2715,7 +2715,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <div class="resource-name">SAIT — School of Transportation</div>
         <span class="resource-badge tc">TC ATO</span>
       </div>
-      <p class="resource-desc">Aircraft Maintenance Technician (AMT), Avionics, Structures programs. CARAC-compliant diplomas recognized toward TC AME licensing.</p>
+      <p class="resource-desc">Aircraft Maintenance Technician (AMT), Avionics, Structures programs. Transport Canada-approved programs recognized toward the AME licence.</p>
       <div class="resource-meta">
         <span class="resource-tag">Calgary, AB</span>
         <span class="resource-tag">AME · Avionics · Structures</span>
@@ -4063,7 +4063,7 @@ function aciaPersonalisedTips(tab, profile) {
         fss: 'NAV Canada selects and trains Flight Service Specialists at their Training Institute — no prior aviation credential required.',
         aerospace_mfg: 'Aerospace manufacturing technology programs at BCIT, Seneca, and Cégep de l\'Outaouais combine machining and composites.',
         aviation_tech: 'Aviation systems technology programs at BCIT and NAIT offer a bridge between maintenance and engineering.',
-        gas_turbine: 'Gas turbine maintenance is a specialization within AME-M2 — look for programs offering turbine-heavy shop time.',
+        gas_turbine: 'Gas turbine (aircraft engine) work is its own career, separate from AME — SAIT’s Gas Turbine Technician certificate is the entry program.',
       };
       var eduTip = eduMap[top[0]] || ('Programs aligned with ' + topTitles[0] + ' are listed below. Contact institutions directly for intake dates and fees.');
       tips.push({ text: '<strong>ACIA™ Recommendation for ' + topTitles[0] + ':</strong> ' + eduTip + ' <span class="dsrc dsrc-acia">ACIA™ Insight</span>' });
@@ -4480,10 +4480,10 @@ const PATHWAYS = [
     licenceSource: 'Transport Canada',
     licenceType: 'AME Licence (M1/M2/E/S)',
     journey: [
-      { title: 'Technical Training — 2 yrs', body: 'Diploma program at a Transport Canada Approved Training Organization (ATO): SAIT, NAIT, BCIT, CEGEP Édouard-Montpetit, or equivalent.', tags: ['TC ATO diploma', '2 yr program', 'CARAC-approved'] },
+      { title: 'Technical Training — 2 yrs', body: 'Diploma program at a Transport Canada Approved Training Organization (ATO): SAIT, NAIT, BCIT, CEGEP Édouard-Montpetit, or equivalent.', tags: ['TC ATO diploma', '2 yr program', 'TC-approved'] },
       { title: 'On-the-Job Experience — 2 yrs', body: 'Minimum 2 years of practical aircraft maintenance experience under licensed supervision at a Transport Canada approved maintenance organization (AMO).', tags: ['TC AMO', '2 yrs OJT', 'Supervised maintenance'] },
-      { title: 'Transport Canada AME Written Exams', body: 'Regulatory exam (M1/M2 for piston/turbine, E for avionics, S for structures). Administered by Transport Canada.', tags: ['TC Written Exam', 'M1 / M2 / E / S', 'CARs Part IV'] },
-      { title: 'AME Licence Issued', body: 'Transport Canada issues the AME licence. Continuing airworthiness responsibilities and mandatory recency requirements apply throughout career.', tags: ['TC Licence', 'CARs 571', 'Airworthiness'] },
+      { title: 'Transport Canada AME Written Exams', body: 'A Regulatory Requirements exam plus technical exams for your rating — Standard Practices M, Airframe and Power Plant for M1/M2; separate exams for E (avionics) and S (structures). Administered by Transport Canada.', tags: ['TC Written Exam', 'M1 / M2 / E / S', 'CAR 403 / Std 566'] },
+      { title: 'AME Licence Issued', body: 'Transport Canada issues the AME licence. You must be at least 21 for the licence to be issued. Continuing airworthiness responsibilities and recency requirements apply throughout your career.', tags: ['TC Licence', 'CAR 403', 'Airworthiness'] },
     ],
     salary: { low: '$55,000', high: '$110,000', note: 'Entry AME to senior certifying authority. Source: Job Bank Canada / LMI Insights' },
     education: 'TC ATO diploma required (SAIT, NAIT, BCIT, CEGEP Édouard-Montpetit, or equivalent)',
@@ -4516,7 +4516,7 @@ const PATHWAYS = [
     journey: [
       { title: 'Structures or AMT Diploma', body: 'Technical diploma in aircraft structures or airframe maintenance at a TC ATO. Focus on metals, composites, bonding, and repair techniques.', tags: ['TC ATO diploma', 'Composites', 'Metalwork'] },
       { title: 'AMO Practical Experience', body: 'Two years working under licensed AME at a Transport Canada AMO. Build experience across repair stations, MROs, or airline maintenance bases.', tags: ['TC AMO', 'MRO experience', '2 yrs OJT'] },
-      { title: 'TC Written Exam — S Category', body: 'Transport Canada structures (S) category AME written examination covering airframe maintenance, CARs Part IV, and repair standards.', tags: ['TC Written', 'AME-S category', 'CARs 571'] },
+      { title: 'TC Written Exam — S Category', body: 'Transport Canada structures (S) category AME written examination covering airframe maintenance, CARs Part IV, and repair standards.', tags: ['TC Written', 'AME-S category', 'CAR 403 / Std 566'] },
       { title: 'AME Licence (S) Issued', body: 'Authorizes certification of structures maintenance and repairs. Aerospace manufacturing employers also value S-category AME holders.', tags: ['TC Licence', 'AME-S', 'MRO / mfg path'] },
     ],
     salary: { low: '$48,000', high: '$95,000', note: 'Structures tech to senior lead. Source: Job Bank Canada / LMI Insights' },
@@ -4712,16 +4712,17 @@ const PATHWAYS = [
     progressionNote: 'Illustrative progression. Actual requirements depend on employers, experience and qualifications.',
     whatTheyDo: 'Gas turbine technicians inspect, maintain, repair, overhaul and test gas turbine engines used in aviation, industrial operations and power generation. In aviation, they work on turbofan and turboprop engines at Transport Canada approved maintenance organizations (AMOs), including major MRO facilities and airline heavy maintenance bases.',
     licenceSource: 'Transport Canada',
-    licenceType: 'AME Licence (M2)',
+    licenceType: 'Engine work in an approved maintenance organization (AMO)',
+    credentialNote: 'Gas turbine technicians work in engine shops that are Transport Canada approved maintenance organizations (AMOs). The entry credential is SAIT’s Gas Turbine Technician certificate, which leads to engine mechanic trainee roles. Aircraft Maintenance Engineer (AME) is a separate career with its own Transport Canada licence.',
+    journeyLabel: 'Career Pathway Map · Engine maintenance, repair and overhaul',
     journey: [
-      { title: 'AMT Diploma — Turbine Emphasis', body: 'Complete a 2-year Aircraft Maintenance Technician diploma at a TC-approved ATO with a turbine engine focus. Institutions including SAIT, NAIT, and BCIT cover gas turbine theory under CARAC regulations.', tags: ['TC ATO diploma', 'Turbine systems', '2 yr program'] },
-      { title: 'Engine Shop Experience — 2 yrs', body: 'Work at a Transport Canada AMO with turbine engine capability — an airline heavy maintenance base, an independent MRO (StandardAero, Pratt & Whitney Canada, Field Aviation), or a military contractor. Minimum 2 years OJT required.', tags: ['TC AMO', 'Engine shop', '2 yrs OJT'] },
-      { title: 'TC AME Written Exam — M2 Category', body: 'Transport Canada M2 (turbine engine) category written examination covering CARs Part IV, turbine engine maintenance standards, airworthiness directives, and inspection procedures.', tags: ['TC Written Exam', 'AME-M2', 'CARs 571'] },
-      { title: 'AME Licence (M2) Issued', body: 'Transport Canada issues the M2 licence, authorizing certification of maintenance on turbine-powered aircraft. Many M2 holders also hold S or E endorsements for broader MRO scope.', tags: ['TC M2 Licence', 'CARs 571', 'Engine run authorization'] },
-      { title: 'Engine Overhaul Specialist', body: 'Advance to engine shop lead, quality inspector, or technical representative roles. Major Canadian employers: Air Canada Techops, StandardAero (Winnipeg, Calgary), Pratt & Whitney Canada (Longueuil), Field Aviation.', tags: ['MRO leadership', 'Quality assurance', 'OEM partnerships'] },
+      { title: 'Gas Turbine Technician Certificate', body: 'Learn gas turbine engine systems and hands-on shop practice in SAIT’s Gas Turbine Technician certificate. Through the Fuel the Future Initiative, Lufthansa Technik Canada sponsors selected students with tuition, tools and a paid salary during training.', tags: ['SAIT certificate', 'Fuel the Future'] },
+      { title: 'Engine Mechanic Trainee', body: 'Start at an engine maintenance, repair and overhaul (MRO) shop — for example Lufthansa Technik Canada in Calgary, or StandardAero, which services commercial engines in Winnipeg and Calgary.', tags: ['Engine MRO', 'On-the-job training'] },
+      { title: 'Aircraft Engine Mechanic', body: 'Inspect, take apart, rebuild and test engines in one or more of the shop’s role tracks: inspection, disassembly and assembly, and testing — always following technical manuals, work instructions and safety procedures.', tags: ['Inspection', 'Assembly', 'Testing'] },
+      { title: 'Senior Roles', body: 'With experience, move into senior engine mechanic, maintenance team lead, technical specialist or supervisor roles. Requirements depend on the employer, your experience and your qualifications.', tags: ['Experience-based', 'Illustrative'] }
     ],
     salary: { low: '$58,000', high: '$115,000', note: 'Engine tech to MRO shop lead. Source: Job Bank Canada / LMI Insights' },
-    education: 'TC ATO diploma with turbine focus (SAIT, NAIT, BCIT); engine OEM training courses an asset',
+    education: 'SAIT Gas Turbine Technician certificate — see My Courses for its verified admission requirements',
     free: false,
   },
 ];
@@ -6276,7 +6277,7 @@ function openPathway(id) {
       </div>
       ${pdProfileHtml(p)}
       <div class="journey-map">
-        <div class="journey-label">Career Pathway Map · Regulated by ${p.licenceSource}</div>
+        <div class="journey-label">${p.journeyLabel || ('Career Pathway Map · Regulated by ' + p.licenceSource)}</div>
         <div class="journey-steps">${journeyHtml}</div>
       </div>
       ${gateHtml}
@@ -6288,7 +6289,7 @@ function openPathway(id) {
         </div>
         <div class="detail-section">
           <div class="detail-section-title">Licence / Credential</div>
-          <div class="detail-row"><strong>${p.licenceType}</strong> — issued by ${p.licenceSource}</div>
+          <div class="detail-row">${p.credentialNote ? p.credentialNote : '<strong>' + p.licenceType + '</strong> — issued by ' + p.licenceSource}</div>
         </div>
         <div class="detail-section">
           <div class="detail-section-title">Recommended Education</div>
@@ -6891,17 +6892,17 @@ function getACIAResponse(msg) {
 
   // AME / maintenance general
   if (q.match(/\bame\b|aircraft maintenance engineer|aircraft mechanic|keep.*airworthy|maintenance.*career/)) {
-    return 'The <strong>AME (Aircraft Maintenance Engineer)</strong> licence from Transport Canada is the credential that authorizes you to certify aircraft maintenance in Canada. There are four categories: <strong>M1</strong> (piston), <strong>M2</strong> (turbine), <strong>E</strong> (avionics/electronics), and <strong>S</strong> (structures). The path is roughly: 2-year diploma at a TC ATO like SAIT, NAIT, or BCIT → 2 years of supervised OJT at a TC AMO → TC written exams. AMEs are in high demand across Canada right now. Which category interests you most — turbine engines, avionics, or structures?';
+    return 'The <strong>AME (Aircraft Maintenance Engineer)</strong> licence from Transport Canada is the credential that authorizes you to certify aircraft maintenance in Canada. There are four ratings: <strong>M1</strong> (smaller non-jet aircraft), <strong>M2</strong> (all other aircraft — airframes and engines alike), <strong>E</strong> (avionics) and <strong>S</strong> (structures). The path is roughly: a Transport Canada-approved training program such as SAIT’s diploma → supervised experience at an approved maintenance organization (48 months for M, with up to half credited for approved training) → Transport Canada exams. You must be 21 for the licence to be issued. Which rating interests you most — M, avionics or structures?';
   }
 
   // Gas turbine / engine overhaul
   if (q.match(/turbine|gas turbine|jet engine|engine overhaul|mro|m2 licen/)) {
-    return 'Gas turbine / engine maintenance is a specialized and in-demand stream of the AME pathway. You work toward a <strong>Transport Canada AME M2 licence</strong> (turbine-powered aircraft), typically at an MRO facility — StandardAero in Winnipeg or Calgary, Pratt &amp; Whitney Canada in Longueuil, Field Aviation, or Air Canada Techops. The path is a TC ATO diploma with turbine focus → 2 years engine shop OJT → TC M2 written exam. Senior engine technicians and shop leads can earn $90K–$115K+. Would you like to know more about the top MRO employers in Canada or how to choose the right ATO?';
+    return 'Gas turbine technicians inspect, maintain, repair, overhaul and test gas turbine engines — a career of its own, separate from the AME. The entry program is SAIT’s <strong>Gas Turbine Technician certificate</strong>; Lufthansa Technik Canada’s Fuel the Future Initiative sponsors selected students. Graduates start as engine mechanic trainees at engine shops such as Lufthansa Technik Canada in Calgary or StandardAero in Winnipeg and Calgary, then grow into engine mechanic, team lead and specialist roles. Would you like to see the courses to plan in high school?';
   }
 
   // Avionics
   if (q.match(/avionics|electronics.*aircraft|aircraft.*electronic|navigation.*system|ame.*e\b/)) {
-    return 'Avionics technicians hold a <strong>Transport Canada AME-E (Electronics) licence</strong> and work on aircraft navigation, communication, autopilot, and fly-by-wire systems. The path mirrors the general AME route: diploma at a TC ATO with avionics specialization (SAIT, BCIT, CEGEP Édouard-Montpetit) → 2 years OJT at a TC AMO → TC E-category written exam. The avionics field is evolving quickly as aircraft systems become more software-defined — strong digital skills are increasingly valuable. Many avionics techs also pursue M2 or S endorsements to broaden their scope. Any specific aircraft systems or employers you\'re curious about?';
+    return 'Avionics technicians hold a <strong>Transport Canada AME-E (Electronics) licence</strong> and work on aircraft navigation, communication, autopilot, and fly-by-wire systems. The path mirrors the general AME route: diploma at a TC ATO with avionics specialization (SAIT, BCIT, CEGEP Édouard-Montpetit) → 2 years OJT at a TC AMO → TC E-category written exam. The avionics field is evolving quickly as aircraft systems become more software-defined — strong digital skills are increasingly valuable. Some avionics techs add an M or S rating to broaden their scope. Any specific aircraft systems or employers you\'re curious about?';
   }
 
   // Structures
@@ -6956,12 +6957,12 @@ function getACIAResponse(msg) {
 
   // Salary / pay
   if (q.match(/salary|pay|wage|earn|how much|income/)) {
-    return 'Salaries vary significantly across Canadian aviation careers. Here are typical ranges (Job Bank Canada / LMI Insights):<br><br><strong>Pilot (regional to airline captain):</strong> $45K–$200K+<br><strong>AME (entry to certifying authority):</strong> $55K–$110K<br><strong>Gas Turbine / M2 specialist:</strong> $58K–$115K<br><strong>Avionics tech:</strong> $50K–$100K<br><strong>ATC (NAV Canada):</strong> $75K–$160K<br><strong>Aerospace Engineer (P.Eng):</strong> $70K–$150K+<br><strong>RPAS pilot:</strong> $40K–$85K<br><br>All are in Canadian dollars. Which career would you like to dig into further?';
+    return 'Salaries vary significantly across Canadian aviation careers. Here are typical ranges (Job Bank Canada / LMI Insights):<br><br><strong>Pilot (regional to airline captain):</strong> $45K–$200K+<br><strong>AME (entry to certifying authority):</strong> $55K–$110K<br><strong>Gas Turbine Technician:</strong> $58K–$115K<br><strong>Avionics tech:</strong> $50K–$100K<br><strong>ATC (NAV Canada):</strong> $75K–$160K<br><strong>Aerospace Engineer (P.Eng):</strong> $70K–$150K+<br><strong>RPAS pilot:</strong> $40K–$85K<br><br>All are in Canadian dollars. Which career would you like to dig into further?';
   }
 
   // Licensing / TC exams
   if (q.match(/licen|transport canada|tc exam|written exam|flight test|how.*certif/)) {
-    return 'Transport Canada oversees licensing and certification for most Canadian aviation careers. The main licence streams are: <strong>Pilot</strong> (PPL → CPL → ATPL), <strong>AME</strong> (M1, M2, E, S categories), <strong>RPAS Pilot Certificate</strong> (Basic and Advanced), and <strong>ATC</strong> (through NAV Canada/TC). TC written exams are administered at authorized test centres. Flight tests are conducted by TC examiners or designated examiners. Most certifications also require a valid medical or security clearance depending on the role. Which licence are you trying to understand better?';
+    return 'Transport Canada oversees licensing and certification for most Canadian aviation careers. The main licence streams are: <strong>Pilot</strong> (PPL → CPL → ATPL), <strong>AME</strong> (M1, M2, E and S ratings), <strong>RPAS Pilot Certificate</strong> (Basic and Advanced), and <strong>ATC</strong> (through NAV Canada/TC). TC written exams are administered at authorized test centres. Flight tests are conducted by TC examiners or designated examiners. Most certifications also require a valid medical or security clearance depending on the role. Which licence are you trying to understand better?';
   }
 
   // STEM / engineering / science background
@@ -8341,9 +8342,9 @@ const COMPARE_CAREERS = [
     education:'TC ATO diploma: SAIT, NAIT, BCIT, CEGEP Édouard-Montpetit',
     jobDemand:'High — AME shortage projected nationally (TC LMI)',
     jobDemandLevel:5,
-    demand_note:'Critical shortage of AME-M2 technicians; strong hiring at airlines, MROs, and regional operators',
+    demand_note:'Strong hiring at airlines, MROs and regional operators',
     demand_sources:'Transport Canada LMI; Aerospace Industries Association of Canada',
-    licences:['AME Licence M1 (piston)','AME Licence M2 (turbine)','AME-E (avionics)','AME-S (structures)'],
+    licences:['AME Licence M1 (smaller non-jet aircraft)','AME Licence M2 (all other aircraft)','AME-E (avionics)','AME-S (structures)'],
     progression:[
       {stage:'ATO Student',years:'0–2 yrs',cert:'AMT Diploma',detail:'2-yr TC-approved ATO diploma covering airframe, powerplant, systems.',certs:['tc']},
       {stage:'Junior AME Trainee',years:'2–4 yrs',cert:'AMO OJT',detail:'2 yrs practical experience at TC-approved AMO under licensed supervision.',certs:['tc']},
@@ -9020,7 +9021,7 @@ var VR_ACIA_HINTS = {
     'ATO selection matters: SAIT, NAIT, and BCIT have strong AMO partnerships that fast-track OJT placement. Visit open houses before applying.',
     'OJT must be at a TC-approved AMO (Approved Maintenance Organization). Keep a detailed logbook — it is your licence evidence.',
     'Written exams have no limit on attempts but require preparation. CAMC study guides are the standard reference.',
-    'AME licence endorsements (M1 piston, M2 turbine, E avionics, S structures) can be earned separately. Most employers want M2 for commercial aircraft.',
+    'AME licence ratings — M1 (smaller non-jet aircraft), M2 (all other aircraft), E (avionics) and S (structures) — are earned separately; holding both M1 and M2 includes E and S privileges.',
   ],
   avionics: [
     'Avionics (AME E) requires the same ATO training path as AME but focuses on electrical and electronic systems. Some ATOs offer combined programs.',
@@ -11444,7 +11445,7 @@ function fpRouteStops(c) {
     stops.push({ s: '', icon: 'school', when: MC_TYPES[c.prog.type] || 'Program', what: c.prog.name, tag: c.prog.inst, body: (c.prog.notes || []).join(' ') || ('Program at ' + c.prog.inst + '.'), src: c.prog });
   }
   var f = sdCareerFacts(c.cid);
-  stops.push({ s: 'goal', icon: 'star', when: 'Career', what: p && p.licenceType ? p.licenceType : fpShort(c.title), tag: f.label || fpShort(c.title),
+  stops.push({ s: 'goal', icon: 'star', when: 'Career', what: p && p.licenceType && !p.credentialNote ? p.licenceType : fpShort(c.title), tag: f.label || fpShort(c.title),
     body: fpShort(c.title) + (f.label ? ' — typical pay ' + f.label + (p && p.salary && p.salary.note ? ' (' + p.salary.note + ')' : '') + '.' : '.') + (f.demand ? ' ' + f.demand : '') });
   return stops;
 }
