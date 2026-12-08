@@ -913,13 +913,13 @@ function SectorOverviewTab() {
             <div style={{ color: '#fcd34d', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 6 }}>Dedicated Sector Pipeline</div>
             <div style={{ color: C.white, fontWeight: 700, fontSize: 15, fontFamily: 'Fraunces, serif', marginBottom: 8 }}>Aircraft Engine & Gas Turbine MRO</div>
             <p style={{ color: C.grey, fontSize: 13, margin: '0 0 18px', lineHeight: 1.65 }}>
-              A workforce-critical sector distinct from general aircraft maintenance. Engine MRO employers can filter the talent pipeline by the “Engine / Gas Turbine MRO” subsector to surface candidates with mechanical reasoning, diagnostic, and safety competency evidence from ACIA™ Family 17 assessments.
+              A distinct occupation from general aircraft maintenance. Industry validation confirms that transition into engine MRO roles is achievable from adjacent technical backgrounds — when candidates have been assessed and supported with targeted, structured preparation. ACIA™ Family 17 assessments measure the foundational competencies: mechanical aptitude, safe maintenance practices, technical documentation, and diagnostic reasoning.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12, marginBottom: 18 }}>
               {[
-                { label: 'Three Entry Tracks', desc: 'Inspection · Disassembly/Assembly · Testing', color: '#3b82f6' },
-                { label: 'Adjacent Industry Talent', desc: 'Automotive, oil & gas, industrial power professionals with transferable competencies', color: '#f59e0b' },
-                { label: 'Industry Certification', desc: '36-month pathway into gas turbine engine repair and overhaul', color: '#10b981' },
+                { label: 'Three role tracks', desc: 'Inspection · Disassembly/Assembly · Testing — candidates may enter at one track', color: '#3b82f6' },
+                { label: 'Adjacent industry talent', desc: 'Transition feasible with targeted training — gap is candidate-specific; ACIA measures it', color: '#f59e0b' },
+                { label: 'Foundational competencies', desc: 'Mechanical aptitude · Safe practices · Technical documentation · Diagnostic reasoning', color: '#10b981' },
               ].map(item => (
                 <div key={item.label} style={{ background: C.bgDeep, border: `1px solid ${C.border}`, borderTop: `2px solid ${item.color}`, borderRadius: 10, padding: '12px 14px' }}>
                   <div style={{ color: C.white, fontWeight: 700, fontSize: 12, marginBottom: 4 }}>{item.label}</div>

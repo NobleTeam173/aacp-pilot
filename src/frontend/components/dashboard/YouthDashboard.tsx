@@ -1207,18 +1207,18 @@ function EmailVerificationBanner() {
 
 const ENGINE_SEGMENTS = [
   {
-    label: 'Emerging Technical Talent',
-    description: 'Students and early-career individuals building mechanical, diagnostic, and technical foundations. Entry points include inspection, disassembly/assembly, and test roles at MRO shops and power plant departments.',
+    label: 'Emerging technical talent',
+    description: 'Students and early-career individuals developing mechanical aptitude and foundational knowledge of engine systems. Entry-level roles in inspection, disassembly/assembly, and testing are available — you can enter at one track and build scope over time.',
     color: '#3b82f6',
   },
   {
-    label: 'Adjacent Industry Professionals',
-    description: 'Automotive, oil & gas, industrial power generation, and marine technicians with transferable mechanical and safety competencies — a recognized entry pathway into the aviation engine workforce.',
+    label: 'Adjacent industry professionals',
+    description: 'Technicians from automotive, oil & gas, industrial power generation, and related trades may carry relevant skills. Transition into engine maintenance is possible when supported by targeted training that bridges theory and hands-on practice — the gap depends on your specific background, which is what the ACIA assessment is designed to identify.',
     color: '#f59e0b',
   },
   {
-    label: 'Experienced Aviation Professionals',
-    description: 'AME/AMTs and licensed technicians expanding into engine-specific overhaul. The scope covers repair, rebuild, balancing, testing, and inspection of gas turbine engines at airline power plant shops and independent MRO facilities.',
+    label: 'Internationally trained aviation professionals',
+    description: 'Aviation professionals trained outside Canada with engine maintenance experience. Structured preparation that combines technical instruction with practical aviation-specific application supports successful entry into Canadian roles.',
     color: '#10b981',
   },
 ];
@@ -1251,7 +1251,7 @@ function EnginePipelineCard() {
               Aircraft Engine & Gas Turbine Workforce
             </div>
             <p style={{ color: C.grey, fontSize: 13, margin: 0, lineHeight: 1.6 }}>
-              A distinct sector pathway for engine repair, overhaul, and testing — separate from general aircraft maintenance. Three entry streams supported by AACP.
+              Engine repair, overhaul, and testing is a distinct occupation from general aircraft maintenance. Entry is possible from multiple backgrounds — with the right preparation. AACP helps identify and bridge the gap.
             </p>
           </div>
           <span style={{ color: C.greyD, fontSize: 14, flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', marginTop: 2 }}>▾</span>
@@ -1262,7 +1262,7 @@ function EnginePipelineCard() {
             <div style={{ marginBottom: 20 }}>
               <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>What This Pathway Covers</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {['Engine Repair & Overhaul', 'Engine Rebuilding', 'Component Balancing', 'Engine Testing & Troubleshooting', 'Gas Turbine Inspection', 'Technical Documentation'].map(item => (
+                {['Engine repair & overhaul', 'Engine rebuilding', 'Component balancing', 'Engine testing & troubleshooting', 'Gas turbine inspection', 'Technical documentation & quality standards'].map(item => (
                   <span key={item} style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', color: '#fcd34d', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600 }}>{item}</span>
                 ))}
               </div>
@@ -1283,7 +1283,7 @@ function EnginePipelineCard() {
             <div style={{ background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.15)', borderRadius: 10, padding: '12px 16px' }}>
               <div style={{ color: '#fcd34d', fontSize: 11, fontWeight: 700, marginBottom: 4 }}>Where You Can Work</div>
               <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.6 }}>
-                Power plant shops at major airlines · Independent MRO facilities · Engine manufacturer overhaul centres · Some companies divide this work into three specialist tracks: inspection, disassembly/assembly, and testing — meaning you can enter at any track and grow your scope over time.
+                Power plant shops at major airlines · Independent MRO facilities · Engine manufacturer overhaul centres. Many employers divide this work into three tracks — inspection, disassembly/assembly, and testing — so you can enter at one track and expand your scope as you build experience. The ACIA assessment identifies your starting strengths and the areas to develop.
               </div>
             </div>
           </div>
