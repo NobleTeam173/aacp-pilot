@@ -137,8 +137,8 @@ function speak(text: string): Promise<void> {
     if (!window.speechSynthesis) { resolve(); return; }
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(text);
-    utt.rate = 0.88;
-    utt.pitch = 0.95;
+    utt.rate = 0.82;
+    utt.pitch = 1.0;
     utt.onend = () => resolve();
     utt.onerror = () => resolve();
     window.speechSynthesis.speak(utt);

@@ -717,7 +717,7 @@ function WelcomeScreen({ onEnter }: { onEnter: () => void }) {
           <p style={{ color: '#f1f5f9', fontSize: 14, lineHeight: 1.7, margin: 0, fontWeight: 500 }}>Welcome to Mission 7.</p>
           <p style={{ color: '#cbd5e1', fontSize: 14, lineHeight: 1.7, margin: 0 }}>
             Air traffic services keep aircraft moving safely — whether from an aerodrome control
-            tower, an approach control facility, or a flight service station. In this mission you
+            tower, an approach control facility, an area control centre, or a flight service station. In this mission you
             will experience how aviation professionals listen, interpret and communicate across
             different operational situations.
           </p>
