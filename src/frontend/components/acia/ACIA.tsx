@@ -627,10 +627,18 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
           if (!fresh) return m;
           return { ...m, title: fresh.title, subtitle: fresh.subtitle, type: fresh.type, estimatedMinutes: fresh.estimatedMinutes };
         });
-        // Append any new missions added since the session was saved (e.g. m10)
+        // Insert any new missions added since the session was saved, preserving canonical order
         const savedIds = new Set(saved.session.missions.map(m => m.id));
-        for (const fresh of freshMissions) {
-          if (!savedIds.has(fresh.id)) recoveredMissions.push(fresh);
+        for (let fi = 0; fi < freshMissions.length; fi++) {
+          const fresh = freshMissions[fi];
+          if (savedIds.has(fresh.id)) continue;
+          // Insert before the first recovered mission whose canonical index > fi
+          const insertBefore = recoveredMissions.findIndex(m => {
+            const ci = freshMissions.findIndex(f => f.id === m.id);
+            return ci !== -1 && ci > fi;
+          });
+          if (insertBefore === -1) recoveredMissions.push(fresh);
+          else recoveredMissions.splice(insertBefore, 0, fresh);
         }
         const resumedSession: ACIASession = {
           ...saved.session,

@@ -102,18 +102,18 @@ export function ACIAJourneyPanel({ missions, currentIndex, sessionRecords, adapt
                       padding: '8px 10px', borderRadius: 10,
                       background: isCurrent ? '#2d0f1a' : 'transparent',
                       border: `1px solid ${isCurrent ? C.crimson : 'transparent'}`,
-                      opacity: isFuture ? 0.5 : 1,
+                      opacity: 1,
                     }}>
                       <div style={{
                         width: 22, height: 22, borderRadius: '50%',
                         background: isCompleted ? '#16a34a' : isCurrent ? C.crimson : '#2d1020',
                         border: `2px solid ${isCompleted ? '#16a34a' : isCurrent ? C.crimson : C.border}`,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        flexShrink: 0, fontSize: 10, color: 'white', fontWeight: 700,
+                        flexShrink: 0, fontSize: 10, color: isFuture ? '#475569' : 'white', fontWeight: 700,
                       }}>
                         {isCompleted ? '✓' : i + 1}
                       </div>
-                      <div style={{ color: isCurrent ? C.white : C.grey, fontSize: 12, fontWeight: isCurrent ? 600 : 400 }}>
+                      <div style={{ color: isCurrent ? C.white : isCompleted ? C.grey : '#64748b', fontSize: 12, fontWeight: isCurrent ? 600 : 400 }}>
                         {m.title}
                       </div>
                     </div>
