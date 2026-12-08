@@ -1248,10 +1248,10 @@ function EnginePipelineCard() {
               Workforce Pipeline
             </div>
             <div style={{ color: C.white, fontWeight: 700, fontSize: 15, fontFamily: 'Fraunces, serif', marginBottom: 4 }}>
-              Aircraft Engine & Gas Turbine Workforce
+              Aircraft Engine & Gas Turbine Workforce Pipeline
             </div>
             <p style={{ color: C.grey, fontSize: 13, margin: 0, lineHeight: 1.6 }}>
-              Engine repair, overhaul, and testing is a distinct occupation from general aircraft maintenance. Entry is possible from multiple backgrounds — with the right preparation. AACP helps identify and bridge the gap.
+              Explore how your existing technical capabilities, experience and interests could translate into career opportunities in aircraft engine and gas turbine industries. AACP helps you identify transferable competencies, development needs and relevant workforce pathways.
             </p>
           </div>
           <span style={{ color: C.greyD, fontSize: 14, flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', marginTop: 2 }}>▾</span>
