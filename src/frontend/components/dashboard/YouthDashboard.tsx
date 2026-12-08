@@ -1260,7 +1260,7 @@ function EnginePipelineCard() {
           }}
         >
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ color: '#fcd34d', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 5 }}>
+            <div style={{ color: '#b45309', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 5 }}>
               Workforce Pipeline
             </div>
             <div style={{ color: C.white, fontWeight: 700, fontSize: 15, fontFamily: 'Fraunces, serif', marginBottom: 4 }}>
@@ -1279,7 +1279,7 @@ function EnginePipelineCard() {
               <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>What This Pathway Covers</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {['Engine repair & overhaul', 'Engine rebuilding', 'Component balancing', 'Engine testing & troubleshooting', 'Gas turbine inspection', 'Technical documentation & quality standards'].map(item => (
-                  <span key={item} style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', color: '#fcd34d', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600 }}>{item}</span>
+                  <span key={item} style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid #f59e0b', color: '#78350f', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600 }}>{item}</span>
                 ))}
               </div>
             </div>
@@ -1304,10 +1304,38 @@ function EnginePipelineCard() {
               </div>
             </div>
 
-            <div style={{ background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.15)', borderRadius: 10, padding: '12px 16px' }}>
-              <div style={{ color: '#fcd34d', fontSize: 11, fontWeight: 700, marginBottom: 4 }}>Where You Can Work</div>
+            <div style={{ background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
+              <div style={{ color: '#78350f', fontSize: 11, fontWeight: 700, marginBottom: 4 }}>Where You Can Work</div>
               <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.6 }}>
                 Power plant shops at major airlines · Independent MRO facilities · Engine manufacturer overhaul centres. Many employers divide this work into three tracks — inspection, disassembly/assembly, and testing — so you can enter at one track and expand your scope as you build experience. The ACIA assessment identifies your starting strengths and the areas to develop.
+              </div>
+            </div>
+
+            {/* Platform integration — connect to existing AACP functionality */}
+            <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, padding: '14px 16px' }}>
+              <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>Next steps</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b', flexShrink: 0, marginTop: 5 }} />
+                  <div>
+                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Complete the ACIA™ assessment</div>
+                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>The Engine & Gas Turbine Systems Intelligence mission (Family 17) identifies your foundational competencies — mechanical aptitude, safe practices, technical documentation, and diagnostic reasoning. Begin or continue your assessment from the dashboard.</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', flexShrink: 0, marginTop: 5 }} />
+                  <div>
+                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Update your technical experience</div>
+                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>Add your technical background and occupational interests to your participant profile. This connects your experience to relevant career pathways and makes your competency record visible to matched employers through the Talent Pipeline.</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', flexShrink: 0, marginTop: 5 }} />
+                  <div>
+                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Connect to employer opportunities</div>
+                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>Once your assessment is complete, you can opt in to employer visibility through the Talent Pipeline. Employers in the Engine / Gas Turbine MRO sector can view your competency profile — not your personal information — when you choose to share it.</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
