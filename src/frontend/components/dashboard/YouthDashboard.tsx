@@ -1213,7 +1213,7 @@ const ENGINE_SEGMENTS = [
   },
   {
     label: 'Adjacent Industry Professionals',
-    description: 'Automotive, oil & gas, industrial power generation, and marine technicians with transferable mechanical and safety competencies. CCAA certification pathway requires 36 months — up to 12 months credit from an accredited course.',
+    description: 'Automotive, oil & gas, industrial power generation, and marine technicians with transferable mechanical and safety competencies — a recognized entry pathway into the aviation engine workforce.',
     color: '#f59e0b',
   },
   {
@@ -1251,7 +1251,7 @@ function EnginePipelineCard() {
               Aircraft Engine & Gas Turbine Workforce
             </div>
             <p style={{ color: C.grey, fontSize: 13, margin: 0, lineHeight: 1.6 }}>
-              A distinct sector pathway for engine repair, overhaul, and testing — separate from general aircraft maintenance. Three entry streams with CCAA certification support.
+              A distinct sector pathway for engine repair, overhaul, and testing — separate from general aircraft maintenance. Three entry streams supported by AACP.
             </p>
           </div>
           <span style={{ color: C.greyD, fontSize: 14, flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', marginTop: 2 }}>▾</span>

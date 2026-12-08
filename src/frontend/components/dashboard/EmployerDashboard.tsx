@@ -919,7 +919,7 @@ function SectorOverviewTab() {
               {[
                 { label: 'Three Entry Tracks', desc: 'Inspection · Disassembly/Assembly · Testing', color: '#3b82f6' },
                 { label: 'Adjacent Industry Talent', desc: 'Automotive, oil & gas, industrial power professionals with transferable competencies', color: '#f59e0b' },
-                { label: 'CCAA Certification', desc: '36-month pathway; up to 12 months credit from accredited course', color: '#10b981' },
+                { label: 'Industry Certification', desc: '36-month pathway into gas turbine engine repair and overhaul', color: '#10b981' },
               ].map(item => (
                 <div key={item.label} style={{ background: C.bgDeep, border: `1px solid ${C.border}`, borderTop: `2px solid ${item.color}`, borderRadius: 10, padding: '12px 14px' }}>
                   <div style={{ color: C.white, fontWeight: 700, fontSize: 12, marginBottom: 4 }}>{item.label}</div>
