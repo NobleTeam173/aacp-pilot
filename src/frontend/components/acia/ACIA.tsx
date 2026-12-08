@@ -627,6 +627,11 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
           if (!fresh) return m;
           return { ...m, title: fresh.title, subtitle: fresh.subtitle, type: fresh.type, estimatedMinutes: fresh.estimatedMinutes };
         });
+        // Append any new missions added since the session was saved (e.g. m10)
+        const savedIds = new Set(saved.session.missions.map(m => m.id));
+        for (const fresh of freshMissions) {
+          if (!savedIds.has(fresh.id)) recoveredMissions.push(fresh);
+        }
         const resumedSession: ACIASession = {
           ...saved.session,
           missions: recoveredMissions,
