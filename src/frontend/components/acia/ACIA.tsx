@@ -173,7 +173,7 @@ Be thoughtful, draw out genuine reflection, and acknowledge the real growth repr
 
 export type AssessmentStage = 'baseline' | 'completion' | 'followup' | 'rpas_intake';
 
-type ViewState = 'welcome' | 'preamble' | 'mission' | 'adaptive' | 'transition' | 'saving' | 'profile';
+type ViewState = 'welcome' | 'picker' | 'preamble' | 'mission' | 'adaptive' | 'transition' | 'saving' | 'profile';
 
 const SAVE_KEY = 'aacp_acia_session';
 
@@ -656,7 +656,9 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
         };
         setSession(resumedSession);
         saveSessionToStorage(resumedSession, stage);
-        setView('preamble');
+        // If M1 is already done, return to picker so they choose their next mission
+        const m1Done = resumedSession.missions.find(m => m.id === 'm1')?.completed;
+        setView(m1Done ? 'picker' : 'preamble');
         return;
       }
     }
@@ -755,23 +757,22 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
 
     setSession(prev => {
       if (!prev) return prev;
-      const nextIdx = prev.currentMissionIndex + 1;
-      const isLast = nextIdx >= prev.missions.length;
+      const completedMission = prev.missions[prev.currentMissionIndex];
+      const isDebrief = completedMission?.id === 'm9';
 
-      if (isLast) {
+      if (isDebrief) {
         // Route to 'saving' view — profile only appears after server confirms persistence
         setTimeout(() => setView('saving'), 100);
         return prev;
       }
 
-      // Decide whether to present an adaptive question between missions
-      // Present after missions 2, 3, 5, 6, 7 (indices 1, 2, 4, 5, 6)
-      const adaptiveAfterIdx = [1, 2, 4, 5, 6];
-      const currentIdx = prev.currentMissionIndex;
+      // After M1 or any core mission: show picker.
+      // Fire adaptive question after the 2nd and 5th completed core mission.
+      const coreDoneCount = prev.missions.filter(m => m.completed && m.id !== 'm1' && m.id !== 'm9').length;
+      const triggerAdaptive = coreDoneCount === 2 || coreDoneCount === 5;
 
-      if (adaptiveAfterIdx.includes(currentIdx)) {
+      if (triggerAdaptive) {
         const careerStage = localStorage.getItem('aacp_career_stage') ?? undefined;
-        // Inject m1Context interests into the session for adaptive selection
         const sessionWithInterests = prev.m1Context?.interests?.length
           ? { ...prev, discoveredInterests: prev.m1Context.interests }
           : prev;
@@ -782,16 +783,13 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
             ...prev,
             askedQuestionIds: [...prev.askedQuestionIds, selected.question.questionId],
           };
-          setTransitionMsg('');
           setTimeout(() => setView('adaptive'), 300);
           return newSession;
         }
       }
 
-      const nextMission = prev.missions[nextIdx];
-      setTransitionMsg(`Next: ${nextMission?.title}`);
-      setView('transition');
-      setTimeout(() => setView('preamble'), 2200);
+      setTransitionMsg('');
+      setTimeout(() => setView('picker'), 300);
       return prev;
     });
   }, [stage]);
@@ -831,14 +829,22 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
 
     setSession(prev => {
       if (!prev) return prev;
-      const nextIdx = prev.currentMissionIndex;
-      const nextMission = prev.missions[nextIdx];
       adaptiveQuestionRef.current = null;
-      setTransitionMsg(nextMission ? `Next: ${nextMission.title}` : '');
-      setView('transition');
-      setTimeout(() => setView('preamble'), 1800);
+      setTransitionMsg('');
+      setView('picker');
       return prev;
     });
+  }, [stage]);
+
+  // Jump to a participant-chosen mission from the picker
+  const selectMission = useCallback((missionIndex: number) => {
+    setSession(prev => {
+      if (!prev) return prev;
+      const updated = { ...prev, currentMissionIndex: missionIndex };
+      saveSessionToStorage(updated, stage);
+      return updated;
+    });
+    setView('preamble');
   }, [stage]);
 
   // useMemo must be called unconditionally before any early returns (React hooks rule)
@@ -858,6 +864,89 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
 
   if (view === 'welcome') {
     return <WelcomeScreen stage={stage} pathwayType={pathwayType} onStart={startAssessment} savedSessionData={savedSessionData} />;
+  }
+
+  if (view === 'picker' && session) {
+    const debriefId = 'm9';
+    const allCoreComplete = session.missions.every(m => m.id === debriefId || m.completed);
+    const availableMissions = session.missions
+      .map((m, i) => ({ m, i }))
+      .filter(({ m }) => !m.completed && m.id !== debriefId);
+    const debrief = session.missions.find(m => m.id === debriefId);
+    const debriefIdx = session.missions.findIndex(m => m.id === debriefId);
+    const completedCount = session.missions.filter(m => m.completed).length;
+    const totalCount = session.missions.length;
+    return (
+      <div className="acia-layout">
+        <ACIAJourneyPanel
+          missions={session.missions}
+          currentIndex={session.currentMissionIndex}
+          sessionRecords={session.sessionRecords}
+          adaptiveCount={session.responses.length}
+        />
+        <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}`, background: '#12080d' }}>
+            <div style={{ color: C.crimson, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
+              {completedCount === 0 ? 'Choose Your First Mission' : completedCount < totalCount - 1 ? 'Choose Your Next Mission' : 'Final Step'}
+            </div>
+            <h3 style={{ color: C.white, margin: '0 0 4px', fontSize: '1.1rem', fontFamily: 'Fraunces, serif', fontWeight: 700 }}>
+              {completedCount === 0 ? 'Where would you like to begin?' : allCoreComplete ? 'Complete your assessment' : 'What would you like to explore next?'}
+            </h3>
+            <div style={{ color: C.grey, fontSize: 13 }}>
+              {completedCount} of {totalCount} missions complete
+            </div>
+          </div>
+          <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
+            {availableMissions.length > 0 && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12, marginBottom: allCoreComplete ? 0 : 16 }}>
+                {availableMissions.map(({ m, i }) => (
+                  <button
+                    key={m.id}
+                    onClick={() => selectMission(i)}
+                    style={{
+                      background: '#1a0d10', border: `1px solid ${C.border}`, borderRadius: 12,
+                      padding: '16px 18px', cursor: 'pointer', textAlign: 'left',
+                      transition: 'border-color 0.15s, background 0.15s',
+                    }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = C.crimson; (e.currentTarget as HTMLButtonElement).style.background = '#2d0f1a'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = C.border; (e.currentTarget as HTMLButtonElement).style.background = '#1a0d10'; }}
+                  >
+                    <div style={{ color: C.crimson, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>
+                      Mission {i + 1} · ~{m.estimatedMinutes} min
+                    </div>
+                    <div style={{ color: C.white, fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{m.title}</div>
+                    <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.4 }}>{m.subtitle}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+            {allCoreComplete && debrief && debriefIdx >= 0 && (
+              <button
+                onClick={() => selectMission(debriefIdx)}
+                style={{
+                  width: '100%', background: `linear-gradient(135deg, ${C.crimson}, ${C.crimsonD})`,
+                  border: 'none', borderRadius: 12, padding: '18px 24px', cursor: 'pointer', textAlign: 'left',
+                }}
+              >
+                <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>
+                  Final Mission · ~{debrief.estimatedMinutes} min
+                </div>
+                <div style={{ color: '#fff', fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{debrief.title}</div>
+                <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 12, lineHeight: 1.4 }}>{debrief.subtitle}</div>
+              </button>
+            )}
+            {!allCoreComplete && debrief && (
+              <div style={{ background: '#12080d', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 18px', opacity: 0.5 }}>
+                <div style={{ color: C.grey, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
+                  Unlocks after all missions · ~{debrief.estimatedMinutes} min
+                </div>
+                <div style={{ color: C.grey, fontSize: 14, fontWeight: 600 }}>{debrief.title}</div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (view === 'preamble' && session) {
@@ -890,7 +979,9 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
             saveSessionToStorage(updated, stage);
             return updated;
           });
-          setView('welcome');
+          // M1 goes back to welcome; core missions return to the picker
+          const currentId = session.missions[session.currentMissionIndex]?.id;
+          setView(currentId === 'm1' ? 'welcome' : 'picker');
         } : undefined}
       />
     );
