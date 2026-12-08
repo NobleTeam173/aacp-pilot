@@ -1203,6 +1203,96 @@ function EmailVerificationBanner() {
 
 // â"€â"€ Dashboard root â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
+// ── Aircraft Engine & Gas Turbine Workforce Pipeline Card ────────────────────
+
+const ENGINE_SEGMENTS = [
+  {
+    label: 'Emerging Technical Talent',
+    description: 'Students and early-career individuals building mechanical, diagnostic, and technical foundations. Entry points include inspection, disassembly/assembly, and test roles at MRO shops and power plant departments.',
+    color: '#3b82f6',
+  },
+  {
+    label: 'Adjacent Industry Professionals',
+    description: 'Automotive, oil & gas, industrial power generation, and marine technicians with transferable mechanical and safety competencies. CCAA certification pathway requires 36 months — up to 12 months credit from an accredited course.',
+    color: '#f59e0b',
+  },
+  {
+    label: 'Experienced Aviation Professionals',
+    description: 'AME/AMTs and licensed technicians expanding into engine-specific overhaul. The scope covers repair, rebuild, balancing, testing, and inspection of gas turbine engines at airline power plant shops and independent MRO facilities.',
+    color: '#10b981',
+  },
+];
+
+function EnginePipelineCard() {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <section style={{ marginBottom: 24 }}>
+      <div style={{
+        background: C.bgCard,
+        border: `1px solid ${C.border}`,
+        borderLeft: '4px solid #f59e0b',
+        borderRadius: 14,
+        overflow: 'hidden',
+        boxShadow: '0 1px 4px rgba(15,23,42,0.06)',
+      }}>
+        <button
+          onClick={() => setExpanded(e => !e)}
+          style={{
+            width: '100%', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
+            padding: '20px 24px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', gap: 16,
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ color: '#fcd34d', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 5 }}>
+              Workforce Pipeline
+            </div>
+            <div style={{ color: C.white, fontWeight: 700, fontSize: 15, fontFamily: 'Fraunces, serif', marginBottom: 4 }}>
+              Aircraft Engine & Gas Turbine Workforce
+            </div>
+            <p style={{ color: C.grey, fontSize: 13, margin: 0, lineHeight: 1.6 }}>
+              A distinct sector pathway for engine repair, overhaul, and testing — separate from general aircraft maintenance. Three entry streams with CCAA certification support.
+            </p>
+          </div>
+          <span style={{ color: C.greyD, fontSize: 14, flexShrink: 0, transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', marginTop: 2 }}>▾</span>
+        </button>
+
+        {expanded && (
+          <div style={{ borderTop: `1px solid ${C.border}`, padding: '18px 24px', background: C.bgDeep }}>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>What This Pathway Covers</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {['Engine Repair & Overhaul', 'Engine Rebuilding', 'Component Balancing', 'Engine Testing & Troubleshooting', 'Gas Turbine Inspection', 'Technical Documentation'].map(item => (
+                  <span key={item} style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', color: '#fcd34d', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600 }}>{item}</span>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>Entry Streams</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {ENGINE_SEGMENTS.map(seg => (
+                  <div key={seg.label} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderLeft: `3px solid ${seg.color}`, borderRadius: 10, padding: '12px 16px' }}>
+                    <div style={{ color: C.white, fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{seg.label}</div>
+                    <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.6 }}>{seg.description}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.15)', borderRadius: 10, padding: '12px 16px' }}>
+              <div style={{ color: '#fcd34d', fontSize: 11, fontWeight: 700, marginBottom: 4 }}>Where You Can Work</div>
+              <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.6 }}>
+                Power plant shops at major airlines · Independent MRO facilities · Engine manufacturer overhaul centres · Some companies divide this work into three specialist tracks: inspection, disassembly/assembly, and testing — meaning you can enter at any track and grow your scope over time.
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ── Professional Profile Section ──────────────────────────────────────────────
 
 const SUBSECTORS = ['Commercial Aviation', 'General Aviation', 'AME / Aircraft Maintenance', 'Air Traffic Control', 'Aerospace Engineering', 'Airport Operations', 'Aviation Safety', 'Flight Training', 'Unmanned Aviation / Drones', 'Other'];
@@ -1875,6 +1965,9 @@ export function YouthDashboard() {
           />
         </section>
       )}
+
+      {/* Aircraft Engine & Gas Turbine Workforce Pipeline — always visible */}
+      <EnginePipelineCard />
 
       {/* Handoff section — additive, does not appear until directions or handoffs exist */}
       <ParticipantHandoffSection />

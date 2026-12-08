@@ -907,6 +907,30 @@ function SectorOverviewTab() {
               </tbody>
             </table>
           </div>
+
+          {/* Engine & Gas Turbine sector panel */}
+          <div style={{ marginTop: 28, background: C.bgCard, border: `1px solid ${C.border}`, borderLeft: '4px solid #f59e0b', borderRadius: 14, padding: '20px 24px' }}>
+            <div style={{ color: '#fcd34d', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 6 }}>Dedicated Sector Pipeline</div>
+            <div style={{ color: C.white, fontWeight: 700, fontSize: 15, fontFamily: 'Fraunces, serif', marginBottom: 8 }}>Aircraft Engine & Gas Turbine MRO</div>
+            <p style={{ color: C.grey, fontSize: 13, margin: '0 0 18px', lineHeight: 1.65 }}>
+              A workforce-critical sector distinct from general aircraft maintenance. Engine MRO employers can filter the talent pipeline by the “Engine / Gas Turbine MRO” subsector to surface candidates with mechanical reasoning, diagnostic, and safety competency evidence from ACIA™ Family 17 assessments.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12, marginBottom: 18 }}>
+              {[
+                { label: 'Three Entry Tracks', desc: 'Inspection · Disassembly/Assembly · Testing', color: '#3b82f6' },
+                { label: 'Adjacent Industry Talent', desc: 'Automotive, oil & gas, industrial power professionals with transferable competencies', color: '#f59e0b' },
+                { label: 'CCAA Certification', desc: '36-month pathway; up to 12 months credit from accredited course', color: '#10b981' },
+              ].map(item => (
+                <div key={item.label} style={{ background: C.bgDeep, border: `1px solid ${C.border}`, borderTop: `2px solid ${item.color}`, borderRadius: 10, padding: '12px 14px' }}>
+                  <div style={{ color: C.white, fontWeight: 700, fontSize: 12, marginBottom: 4 }}>{item.label}</div>
+                  <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.55 }}>{item.desc}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ color: C.greyD, fontSize: 11, lineHeight: 1.6, borderTop: `1px solid ${C.border}`, paddingTop: 12 }}>
+              Talent Pipeline filter: select <strong style={{ color: C.greyD }}>”Engine / Gas Turbine MRO”</strong> under Subsector in the Talent Pipeline tab. ACIA competency evidence for this sector prioritises MR (Mechanical Reasoning), AP (Attention &amp; Precision), SO (Safety Orientation), PS (Problem Solving), and MT (Multitasking).
+            </div>
+          </div>
         </>
       )}
     </div>
@@ -1146,7 +1170,7 @@ function TalentPipelineTab() {
           <div><label style={lbl}>Subsector</label>
             <select style={inp} value={filters.subsector} onChange={e => setFilters(f => ({ ...f, subsector: e.target.value }))}>
               <option value="">All Subsectors</option>
-              {['Commercial Aviation', 'General Aviation', 'AME / Aircraft Maintenance', 'Air Traffic Control', 'Aerospace Engineering', 'Airport Operations', 'Aviation Safety', 'Flight Training', 'Unmanned Aviation / Drones'].map(s => <option key={s} value={s}>{s}</option>)}
+              {['Commercial Aviation', 'General Aviation', 'AME / Aircraft Maintenance', 'Engine / Gas Turbine MRO', 'Air Traffic Control', 'Aerospace Engineering', 'Airport Operations', 'Aviation Safety', 'Flight Training', 'Unmanned Aviation / Drones'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           <div><label style={lbl}>Opportunity Status</label>
