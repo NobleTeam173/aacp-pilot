@@ -25,6 +25,7 @@ const FAMILY_TARGETS: Record<string, number> = {
   '14': 2,  // Adaptive Learning
   '15': 1,  // Career Navigation
   '16': 2,  // ATC / FSS Pathway Intelligence
+  '17': 2,  // Engine & Gas Turbine Systems Intelligence
 };
 
 // Career stages that have prior aviation/technical knowledge — eligible for AK questions
@@ -45,6 +46,11 @@ const INTEREST_FAMILY_MAP: Record<string, string[]> = {
   first_officer: ['12'],
   ame: ['13'],
   amt: ['13'],
+  engine_tech: ['17'],
+  gas_turbine: ['17'],
+  power_plant: ['17'],
+  power_plant_tech: ['17'],
+  propulsion_engineer: ['17'],
 };
 
 export interface SelectionContext {
