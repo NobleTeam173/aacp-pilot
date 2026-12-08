@@ -869,8 +869,8 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
   if (view === 'picker' && session) {
     const debriefId = 'm9';
     const MISSION_ICONS: Record<string, string> = {
-      ai_chat: '✈', inspection: '🔍', diagnosis: '⚡', puzzle: '🧩',
-      graph: '📊', flight_ops: '🛫', atc: '📡', engine: '⚙', workload: '⚖', reflection: '🏆',
+      ai_chat: '◈', inspection: '◎', diagnosis: '◇', puzzle: '▦',
+      graph: '▱', flight_ops: '△', atc: '◉', engine: '⬡', workload: '◫', reflection: '◐',
     };
     const allCoreComplete = session.missions.every(m => m.id === debriefId || m.completed);
     const indexed = session.missions.map((m, i) => ({ m, i }));
@@ -988,7 +988,7 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
                   boxShadow: '0 4px 20px rgba(143,9,9,0.25)',
                 }}
               >
-                <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>🏆</div>
+                <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, color: 'rgba(255,255,255,0.8)', fontWeight: 700, flexShrink: 0 }}>◐</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 }}>
                     Final Mission · ~{debrief.estimatedMinutes} min
@@ -1000,7 +1000,7 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
               </button>
             ) : !allCoreComplete && debrief ? (
               <div style={{ background: '#0e0810', border: `1px dashed #2d1020`, borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#160b10', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0, opacity: 0.4 }}>🔒</div>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#160b10', border: `1px solid #2d1020`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: '#3d1020', fontWeight: 700, flexShrink: 0 }}>—</div>
                 <div>
                   <div style={{ color: '#3d1020', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
                     Unlocks when all missions are complete
