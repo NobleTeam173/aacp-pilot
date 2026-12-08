@@ -868,16 +868,34 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
 
   if (view === 'picker' && session) {
     const debriefId = 'm9';
+    const MISSION_ICONS: Record<string, string> = {
+      ai_chat: '✈', inspection: '🔍', diagnosis: '⚡', puzzle: '🧩',
+      graph: '📊', flight_ops: '🛫', atc: '📡', engine: '⚙', workload: '⚖', reflection: '🏆',
+    };
     const allCoreComplete = session.missions.every(m => m.id === debriefId || m.completed);
-    const availableMissions = session.missions
-      .map((m, i) => ({ m, i }))
-      .filter(({ m }) => !m.completed && m.id !== debriefId);
+    const indexed = session.missions.map((m, i) => ({ m, i }));
+    const availableMissions = indexed.filter(({ m }) => !m.completed && m.id !== debriefId);
+    const completedCore = indexed.filter(({ m }) => m.completed && m.id !== debriefId && m.id !== 'm1');
     const debrief = session.missions.find(m => m.id === debriefId);
     const debriefIdx = session.missions.findIndex(m => m.id === debriefId);
     const completedCount = session.missions.filter(m => m.completed).length;
     const totalCount = session.missions.length;
+    const pct = Math.round((completedCount / totalCount) * 100);
+    // SVG arc for progress ring
+    const R = 28, CIRC = 2 * Math.PI * R;
+    const dash = (pct / 100) * CIRC;
     return (
       <div className="acia-layout">
+        <style>{`
+          @keyframes hubFadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+          @keyframes hubPulse { 0%,100%{box-shadow:0 0 0 0 rgba(143,9,9,0)} 50%{box-shadow:0 0 0 8px rgba(143,9,9,0.15)} }
+          .hub-card { transition: border-color 0.18s, background 0.18s, transform 0.18s, box-shadow 0.18s; }
+          .hub-card:hover { border-color: #8F0909 !important; background: #2a0e18 !important; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(143,9,9,0.18); }
+          .hub-card:hover .hub-arrow { opacity: 1; transform: translateX(0); }
+          .hub-arrow { opacity: 0; transform: translateX(-6px); transition: opacity 0.18s, transform 0.18s; }
+          .hub-debrief { transition: transform 0.2s, box-shadow 0.2s; animation: hubPulse 2.5s ease infinite; }
+          .hub-debrief:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(143,9,9,0.35) !important; }
+        `}</style>
         <ACIAJourneyPanel
           missions={session.missions}
           currentIndex={session.currentMissionIndex}
@@ -885,62 +903,129 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
           adaptiveCount={session.responses.length}
         />
         <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}`, background: '#12080d' }}>
-            <div style={{ color: C.crimson, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
-              {completedCount === 0 ? 'Choose Your First Mission' : completedCount < totalCount - 1 ? 'Choose Your Next Mission' : 'Final Step'}
-            </div>
-            <h3 style={{ color: C.white, margin: '0 0 4px', fontSize: '1.1rem', fontFamily: 'Fraunces, serif', fontWeight: 700 }}>
-              {completedCount === 0 ? 'Where would you like to begin?' : allCoreComplete ? 'Complete your assessment' : 'What would you like to explore next?'}
-            </h3>
-            <div style={{ color: C.grey, fontSize: 13 }}>
-              {completedCount} of {totalCount} missions complete
+          {/* Header */}
+          <div style={{ padding: '24px 28px 20px', background: 'linear-gradient(160deg, #100610 0%, #1a0d10 100%)', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 20 }}>
+            {/* Progress ring */}
+            <svg width={72} height={72} style={{ flexShrink: 0 }}>
+              <circle cx={36} cy={36} r={R} fill="none" stroke="#2d1020" strokeWidth={5} />
+              <circle cx={36} cy={36} r={R} fill="none" stroke={C.crimson} strokeWidth={5}
+                strokeDasharray={`${dash} ${CIRC}`} strokeLinecap="round"
+                transform="rotate(-90 36 36)" style={{ transition: 'stroke-dasharray 0.6s ease' }} />
+              <text x={36} y={36} textAnchor="middle" dominantBaseline="central"
+                fill={C.white} fontSize={13} fontWeight={700}>{pct}%</text>
+            </svg>
+            <div style={{ flex: 1 }}>
+              <div style={{ color: C.crimson, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 }}>
+                {allCoreComplete ? 'Final Step' : completedCount <= 1 ? 'Mission Hub' : 'Mission Hub'}
+              </div>
+              <h3 style={{ color: C.white, margin: '0 0 4px', fontSize: '1.15rem', fontFamily: 'Fraunces, serif', fontWeight: 700, lineHeight: 1.3 }}>
+                {completedCount <= 1 ? 'Choose where to begin' : allCoreComplete ? 'All missions complete — finish your debrief' : 'What would you like to explore next?'}
+              </h3>
+              <div style={{ color: C.grey, fontSize: 12 }}>
+                {completedCount} of {totalCount} missions complete
+              </div>
             </div>
           </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+            {/* Available mission cards */}
             {availableMissions.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12, marginBottom: allCoreComplete ? 0 : 16 }}>
-                {availableMissions.map(({ m, i }) => (
-                  <button
-                    key={m.id}
-                    onClick={() => selectMission(i)}
-                    style={{
-                      background: '#1a0d10', border: `1px solid ${C.border}`, borderRadius: 12,
-                      padding: '16px 18px', cursor: 'pointer', textAlign: 'left',
-                      transition: 'border-color 0.15s, background 0.15s',
-                    }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = C.crimson; (e.currentTarget as HTMLButtonElement).style.background = '#2d0f1a'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = C.border; (e.currentTarget as HTMLButtonElement).style.background = '#1a0d10'; }}
-                  >
-                    <div style={{ color: C.crimson, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>
-                      Mission {i + 1} · ~{m.estimatedMinutes} min
-                    </div>
-                    <div style={{ color: C.white, fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{m.title}</div>
-                    <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.4 }}>{m.subtitle}</div>
-                  </button>
-                ))}
-              </div>
+              <>
+                <div style={{ color: C.grey, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
+                  Available Missions
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10, marginBottom: 24 }}>
+                  {availableMissions.map(({ m, i }, cardIdx) => (
+                    <button
+                      key={m.id}
+                      className="hub-card"
+                      onClick={() => selectMission(i)}
+                      style={{
+                        background: '#160b10', border: `1px solid ${C.border}`, borderRadius: 14,
+                        padding: '16px 18px 14px', cursor: 'pointer', textAlign: 'left',
+                        animation: `hubFadeUp 0.3s ${cardIdx * 0.05}s ease both`,
+                        display: 'flex', flexDirection: 'column', gap: 8,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                        <div style={{
+                          width: 36, height: 36, borderRadius: 10, background: '#2d0f1a',
+                          border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center',
+                          justifyContent: 'center', fontSize: 16, flexShrink: 0,
+                        }}>
+                          {MISSION_ICONS[m.type] ?? '◎'}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <div style={{ background: '#2d0f1a', border: `1px solid ${C.border}`, borderRadius: 20, padding: '2px 8px', color: C.grey, fontSize: 10, fontWeight: 600 }}>
+                            ~{m.estimatedMinutes} min
+                          </div>
+                          <span className="hub-arrow" style={{ color: C.crimson, fontSize: 14, fontWeight: 700 }}>→</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div style={{ color: '#64748b', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 3 }}>
+                          Mission {i + 1}
+                        </div>
+                        <div style={{ color: C.white, fontSize: 13, fontWeight: 600, lineHeight: 1.3, marginBottom: 3 }}>{m.title}</div>
+                        <div style={{ color: '#64748b', fontSize: 11, lineHeight: 1.4 }}>{m.subtitle}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
-            {allCoreComplete && debrief && debriefIdx >= 0 && (
+
+            {/* Debrief — locked or unlocked */}
+            {allCoreComplete && debrief && debriefIdx >= 0 ? (
               <button
+                className="hub-debrief"
                 onClick={() => selectMission(debriefIdx)}
                 style={{
-                  width: '100%', background: `linear-gradient(135deg, ${C.crimson}, ${C.crimsonD})`,
-                  border: 'none', borderRadius: 12, padding: '18px 24px', cursor: 'pointer', textAlign: 'left',
+                  width: '100%', background: `linear-gradient(135deg, ${C.crimson} 0%, #6b0808 100%)`,
+                  border: `1px solid rgba(255,255,255,0.1)`, borderRadius: 14,
+                  padding: '20px 24px', cursor: 'pointer', textAlign: 'left',
+                  display: 'flex', alignItems: 'center', gap: 18,
+                  boxShadow: '0 4px 20px rgba(143,9,9,0.25)',
                 }}
               >
-                <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>
-                  Final Mission · ~{debrief.estimatedMinutes} min
+                <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>🏆</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 }}>
+                    Final Mission · ~{debrief.estimatedMinutes} min
+                  </div>
+                  <div style={{ color: '#fff', fontSize: 15, fontWeight: 700, marginBottom: 3 }}>{debrief.title}</div>
+                  <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: 12, lineHeight: 1.4 }}>{debrief.subtitle}</div>
                 </div>
-                <div style={{ color: '#fff', fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{debrief.title}</div>
-                <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 12, lineHeight: 1.4 }}>{debrief.subtitle}</div>
+                <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 20 }}>→</div>
               </button>
-            )}
-            {!allCoreComplete && debrief && (
-              <div style={{ background: '#12080d', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 18px', opacity: 0.5 }}>
-                <div style={{ color: C.grey, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
-                  Unlocks after all missions · ~{debrief.estimatedMinutes} min
+            ) : !allCoreComplete && debrief ? (
+              <div style={{ background: '#0e0810', border: `1px dashed #2d1020`, borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#160b10', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0, opacity: 0.4 }}>🔒</div>
+                <div>
+                  <div style={{ color: '#3d1020', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
+                    Unlocks when all missions are complete
+                  </div>
+                  <div style={{ color: '#475569', fontSize: 13, fontWeight: 600 }}>{debrief.title}</div>
                 </div>
-                <div style={{ color: C.grey, fontSize: 14, fontWeight: 600 }}>{debrief.title}</div>
+              </div>
+            ) : null}
+
+            {/* Completed missions summary */}
+            {completedCore.length > 0 && (
+              <div style={{ marginTop: 24 }}>
+                <div style={{ color: C.grey, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
+                  Completed
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {completedCore.map(({ m, i }) => (
+                    <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#0e0810', borderRadius: 10, border: `1px solid #1a0d10` }}>
+                      <div style={{ width: 20, height: 20, borderRadius: '50%', background: '#14532d', border: '1px solid #16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, color: '#4ade80', fontWeight: 700, flexShrink: 0 }}>✓</div>
+                      <div style={{ color: '#475569', fontSize: 12 }}>
+                        <span style={{ color: '#374151', fontWeight: 600 }}>Mission {i + 1}</span> · {m.title}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
