@@ -1311,32 +1311,53 @@ function EnginePipelineCard() {
               </div>
             </div>
 
-            {/* Platform integration — connect to existing AACP functionality */}
-            <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, padding: '14px 16px' }}>
-              <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const, marginBottom: 10 }}>Next steps</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b', flexShrink: 0, marginTop: 5 }} />
-                  <div>
-                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Complete the ACIA™ assessment</div>
-                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>The Engine & Gas Turbine Systems Intelligence mission (Family 17) identifies your foundational competencies — mechanical aptitude, safe practices, technical documentation, and diagnostic reasoning. Begin or continue your assessment from the dashboard.</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', flexShrink: 0, marginTop: 5 }} />
-                  <div>
-                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Update your technical experience</div>
-                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>Add your technical background and occupational interests to your participant profile. This connects your experience to relevant career pathways and makes your competency record visible to matched employers through the Talent Pipeline.</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', flexShrink: 0, marginTop: 5 }} />
-                  <div>
-                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Connect to employer opportunities</div>
-                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.5 }}>Once your assessment is complete, you can opt in to employer visibility through the Talent Pipeline. Employers in the Engine / Gas Turbine MRO sector can view your competency profile — not your personal information — when you choose to share it.</div>
-                  </div>
-                </div>
+            {/* Platform integration — connected participant journey */}
+            <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden' }}>
+              <div style={{ padding: '12px 16px', borderBottom: `1px solid ${C.border}` }}>
+                <div style={{ color: C.greyD, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' as const }}>Connected participant journey</div>
               </div>
+              {[
+                {
+                  num: '01',
+                  label: 'Express interest',
+                  desc: 'Record your interest in aircraft engine and gas turbine occupations within your existing participant profile.',
+                  color: '#f59e0b',
+                },
+                {
+                  num: '02',
+                  label: 'Explore my competencies',
+                  desc: 'Complete the ACIA™ assessment, including Engine & Gas Turbine Systems Intelligence where applicable, to identify your foundational competencies and development areas.',
+                  color: '#3b82f6',
+                },
+                {
+                  num: '03',
+                  label: 'Explore development pathways',
+                  desc: 'Use your existing career pathway and workforce development functionality to identify preparation steps and training opportunities relevant to your background.',
+                  color: '#8b5cf6',
+                },
+                {
+                  num: '04',
+                  label: 'Update technical experience',
+                  desc: 'Add your technical background using the existing participant profile and professional experience fields to support accurate competency matching.',
+                  color: '#10b981',
+                },
+                {
+                  num: '05',
+                  label: 'Join workforce pipeline',
+                  desc: 'Connect to the existing AACP™ Talent Pipeline, subject to your consent. Employers in the Engine / Gas Turbine MRO sector can view your competency profile — not your personal information.',
+                  color: '#06b6d4',
+                },
+              ].map((step, i, arr) => (
+                <div key={step.num} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 16px', borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : 'none' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: `${step.color}20`, border: `1.5px solid ${step.color}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <span style={{ color: step.color, fontSize: 10, fontWeight: 700 }}>{step.num}</span>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ color: C.white, fontSize: 12, fontWeight: 600, marginBottom: 2 }}>{step.label}</div>
+                    <div style={{ color: C.grey, fontSize: 11, lineHeight: 1.6 }}>{step.desc}</div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
