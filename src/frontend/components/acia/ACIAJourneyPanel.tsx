@@ -16,11 +16,11 @@ interface Props {
   adaptiveCount?: number;
 }
 
-// Groups: Discovery (M1), Core Assessment (M2–M7), Completion (M8–M10)
+// Groups: Discovery (M1), Core Assessment (M2–M7 + M10), Completion (M8 Workload + M9 Debrief)
 const MISSION_GROUPS = [
   { label: 'Discovery', indices: [0] },
-  { label: 'Core Assessment', indices: [1, 2, 3, 4, 5, 6] },
-  { label: 'Completion', indices: [7, 8, 9] },
+  { label: 'Core Assessment', indices: [1, 2, 3, 4, 5, 6, 7] },
+  { label: 'Completion', indices: [8, 9] },
 ];
 
 function computeActiveMinutes(sessionRecords: SessionRecord[]): number {
