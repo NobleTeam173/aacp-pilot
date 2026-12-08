@@ -32,6 +32,13 @@ interface EngScenario {
   indicators: { id: string; label: string; competency: string; positive: boolean }[];
 }
 
+const SCENARIO_IMAGES: Record<string, string> = {
+  s1: '/images/engine-cutaway.webp',
+  s2: '/images/engine-gauges.webp',
+  s3: '/images/engine-borescope.webp',
+  s4: '/images/engine-safety-walk.webp',
+};
+
 const SCENARIOS: EngScenario[] = [
   {
     id: 's1',
@@ -330,10 +337,9 @@ function WelcomeScreen({ onEnter }: { onEnter: () => void }) {
   return (
     <div style={{ position: 'relative', minHeight: 480, overflow: 'hidden' }}>
       <img
-        src="/images/engine-facility.webp"
+        src="/images/engine-cutaway.webp"
         alt=""
         aria-hidden
-        onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
         style={{
           position: 'absolute', inset: 0, width: '100%', height: '100%',
           objectFit: 'cover', objectPosition: 'center',
@@ -485,12 +491,24 @@ export function EngineIntelligence({ onComplete }: EngineIntelligenceProps) {
         </ScenarioBrief>
 
         {phase === 'scenario' && (
-          <TextInput
-            question={currentScenario.question}
-            context={currentScenario.context}
-            placeholder={currentScenario.placeholder}
-            onSubmit={handleScenarioSubmit}
-          />
+          <>
+            {SCENARIO_IMAGES[currentScenario.id] && (
+              <div style={{ borderRadius: 8, overflow: 'hidden', marginBottom: 4 }}>
+                <img
+                  src={SCENARIO_IMAGES[currentScenario.id]}
+                  alt=""
+                  aria-hidden
+                  style={{ width: '100%', height: 160, objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+                />
+              </div>
+            )}
+            <TextInput
+              question={currentScenario.question}
+              context={currentScenario.context}
+              placeholder={currentScenario.placeholder}
+              onSubmit={handleScenarioSubmit}
+            />
+          </>
         )}
 
         {phase === 'feedback' && (
