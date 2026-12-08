@@ -19,6 +19,7 @@ import { ATCCommunication } from './missions/ATCCommunication';
 import { WorkloadPriority } from './missions/WorkloadPriority';
 import { FlightOpsAssessment } from './missions/FlightOpsAssessment';
 import { AdaptiveQuestion } from './missions/AdaptiveQuestion';
+import { EngineIntelligence } from './missions/EngineIntelligence';
 
 const C = {
   crimson: '#8F0909',
@@ -53,6 +54,7 @@ function makeInitialSession(isRpas = false): ACIASession {
     { id: 'm7', title: 'ATC Communication', subtitle: 'Communication, coordination and operational response', type: 'atc', estimatedMinutes: 4, completed: false },
     { id: 'm8', title: 'Workload Management', subtitle: 'Priority ranking under pressure', type: 'workload', estimatedMinutes: 3, completed: false, oneSitting: true },
     { id: 'm9', title: 'Debrief', subtitle: 'Reflect on your assessment journey', type: 'reflection', estimatedMinutes: 4, completed: false },
+    { id: 'm10', title: 'Engine & Gas Turbine Systems Intelligence', subtitle: 'Reasoning and inspection scenarios', type: 'engine', estimatedMinutes: 8, completed: false },
   ];
   return {
     sessionId: newSessionId,
@@ -118,7 +120,7 @@ Tone: Professional but human. Think: experienced aviator sitting across from som
 
 This conversation sets the emotional foundation for everything that follows. Make it count.`;
 
-const MISSION_9_SYSTEM = `You are ACIA — Aviation & Aerospace Career Intelligence Advisor, completing a debrief session with a participant who has just finished the AACP Aviation Career Intelligence Assessment. They worked through nine missions covering aircraft inspection, fault diagnosis, systems classification, instrument reading, operational decision-making, radio communication, and workload management.
+const MISSION_9_SYSTEM = `You are ACIA — Aviation & Aerospace Career Intelligence Advisor, completing a debrief session with a participant who has just finished the AACP Aviation Career Intelligence Assessment. They worked through ten missions covering aircraft inspection, fault diagnosis, systems classification, instrument reading, operational decision-making, radio communication, workload management, and engine & gas turbine systems intelligence.
 ${MENTOR_IDENTITY}${GUARDRAILS}
 Help them reflect on:
 - Which missions felt surprisingly natural — and what that might tell them about where they fit in aviation
@@ -289,6 +291,13 @@ const MISSION_PREAMBLES: Record<string, { what: string; interactions: string; ti
     time: '~ 4 minutes',
     note: 'This is a reflective conversation — there are no correct or incorrect answers.',
     taskType: 'reflective',
+  },
+  'm10': {
+    what: 'You will work through four scenario-based exercises drawn from the aircraft engine and gas turbine maintenance environment, followed by a brief reflection.',
+    interactions: '4 scenarios + reflection',
+    time: '~ 8 minutes',
+    note: 'No specialized engine knowledge required. Focus on reasoning through each situation.',
+    taskType: 'scenario',
   },
 };
 
@@ -1126,6 +1135,8 @@ function MissionRenderer({ mission, stage, chatEndpoint, isRpas, sessionId, m9Sy
       return <FlightOpsAssessment isRpas={isRpas} onComplete={evidence => onComplete(evidence)} />;
     case 'atc':
       return <ATCCommunication isRpas={isRpas} onComplete={evidence => onComplete(evidence)} />;
+    case 'engine':
+      return <EngineIntelligence isRpas={isRpas} onComplete={evidence => onComplete(evidence)} />;
     case 'workload':
       return <WorkloadPriority isRpas={isRpas} onComplete={evidence => onComplete(evidence)} />;
     case 'reflection':
@@ -1135,7 +1146,7 @@ function MissionRenderer({ mission, stage, chatEndpoint, isRpas, sessionId, m9Sy
           systemPrompt={isFollowup ? MISSION_9_FOLLOWUP_SYSTEM : (m9SystemPrompt ?? MISSION_9_SYSTEM)}
           welcomeMessage={isFollowup
             ? "You've completed the 90-Day Follow-Up assessment — this is a significant milestone. You started with the Baseline ACIA, completed the 8-week program, gained real workplace experience, and now you've reassessed. I'd like to close this out with some genuine reflection. Looking back across this whole journey — where do you feel you've grown the most? And what are you still working on?"
-            : "You've completed the full assessment — nine missions across inspection, fault diagnosis, systems, instruments, decisions, communication, and workload. That takes real commitment. Before we bring up your Career Intelligence Profile, I want to have one more genuine conversation. Here's my first question: was there a mission that felt surprisingly natural — where you found yourself thinking 'I get this' or even 'I could see myself doing this kind of work'?"
+            : "You've completed the full assessment — ten missions across inspection, fault diagnosis, systems, instruments, decisions, communication, workload, and engine systems. That takes real commitment. Before we bring up your Career Intelligence Profile, I want to have one more genuine conversation. Here's my first question: was there a mission that felt surprisingly natural — where you found yourself thinking 'I get this' or even 'I could see myself doing this kind of work'?"
           }
           minMessages={3}
           chatEndpoint={chatEndpoint}
