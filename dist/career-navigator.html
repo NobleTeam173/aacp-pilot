@@ -858,6 +858,39 @@ video.photo-img{background:#000}
 .sch-next strong{font-size:20px}
 .sch-link{margin-top:auto;align-self:flex-start;border:1px solid var(--crimson);color:var(--crimson);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;text-decoration:none}
 .sch-link:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
+/* Career profile extras (picture, interests, role tracks, work, skills) */
+.pd-area{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--crimson);margin:2px 0 4px}
+.pd-profile{display:flex;flex-direction:column;gap:16px;margin:16px 0 20px}
+.pd-hero{margin:0;border-radius:var(--radius-lg);overflow:hidden;position:relative;background:var(--surface2)}
+.pd-hero img{display:block;width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover}
+.pd-hero figcaption{position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:999px}
+.pd-block{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);padding:18px 20px}
+.pd-h{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:600;margin:0 0 12px;color:var(--fg)}
+.pd-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pd-chips li{font-size:13.5px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--crimson) 8%,var(--surface));color:var(--fg)}
+.pd-tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.pd-track{background:var(--surface2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--fg2)}
+.pd-track strong{color:var(--fg);font-size:14.5px}
+.pd-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--fg2)}
+.pd-steps strong{color:var(--fg)}
+.pd-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--fg2)}
+.pd-comp li{background:var(--surface2)}
+.pd-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.pd-subject{background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--fg2)}
+.pd-subject strong{color:var(--fg);font-size:14px}
+.pd-ps,.pd-init{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:4px}
+.pd-ps-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.pd-ps strong,.pd-init strong{font-size:15px;color:var(--fg)}
+.pd-init p{margin:2px 0 0;font-size:14px;color:var(--fg2)}
+.pd-init .pd-init-when{font-weight:600;color:var(--crimson)}
+.pd-ps-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pd-ps-links a,.pd-link-btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--crimson);color:var(--crimson);background:var(--surface);border-radius:999px;padding:5px 12px;text-decoration:none;cursor:pointer}
+.pd-prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.pd-prog li{position:relative;text-align:center;font-weight:600;font-size:14px;color:var(--fg);background:var(--surface2);border-radius:12px;padding:10px 12px;margin-bottom:22px}
+.pd-prog li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-18px;width:2px;height:14px;background:var(--crimson);transform:translateX(-50%)}
+.pd-prog li:last-child{margin-bottom:0}
+.pd-prog li:first-child{background:color-mix(in srgb,var(--crimson) 12%,var(--surface))}
+.pd-note{margin:8px 0 0;font-size:12.5px;color:var(--fg3)}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -4645,9 +4678,39 @@ const PATHWAYS = [
   },
   {
     id: 'gas_turbine', sector: 'maintenance',
-    title: 'Gas Turbine / Aircraft Engine Maintenance',
-    tagline: 'Specialize in turbine engine overhaul and repair at Canadian MROs',
-    whatTheyDo: 'Gas turbine technicians perform detailed inspection, disassembly, overhaul, and reassembly of turbofan and turboprop engines at Transport Canada approved maintenance organizations (AMOs), including major MRO facilities and airline heavy maintenance bases.',
+    title: 'Gas Turbine Technician',
+    sectorLabel: 'Aviation, Aerospace & Energy',
+    tagline: 'Inspect, maintain, overhaul and test gas turbine engines',
+    image: '/media/careers/gas-turbine-technician.webp',
+    imageAlt: 'A turbofan engine with its cowlings open on a maintenance stand in a hangar',
+    interests: ['Understanding how mechanical systems work', 'Hands-on technical work', 'Solving complex problems', 'Working with technology and computers', 'Paying attention to detail', 'Working in structured, safety-focused environments'],
+    roleTracks: [
+      { name: 'Inspection', text: 'Inspect engines when they arrive and parts after disassembly, record what you find and decide what needs rework.' },
+      { name: 'Disassembly & assembly', text: 'Take engines apart module by module, clean parts, then rebuild sub-assemblies and modules with full build records.' },
+      { name: 'Testing', text: 'Prepare engines for the test cell, run them and inspect them afterwards before they return to service.' }
+    ],
+    roleTracksNote: 'Some employers split the job into these tracks, and you can start in any one of them.',
+    workBlocks: ['Safety — safe working practices', 'Incoming inspection — visual inspection, documentation and preparing for disassembly', 'Disassembly — engine externals and modules, then cleaning', 'Parts and module inspection — inspections, rework procedures and final inspection', 'Assembly — sub-assemblies, modules and build documentation', 'Testing — pre-test checks, the test run and post-test inspection', 'Dispatch — preparing the engine for shipping'],
+    foundations: ['Mechanical aptitude and an understanding of engine systems and components', 'Safe maintenance practices, quality standards and regulatory requirements', 'Reading technical manuals, work instructions and engineering documents'],
+    occupationSource: 'Industry-validated occupation analysis for aircraft gas turbine engine technicians, December 2026.',
+    competencies: ['Mechanical reasoning', 'Problem-solving', 'Attention to detail', 'Safety orientation', 'Digital literacy', 'Technical aptitude', 'Adaptability'],
+    subjects: [
+      { name: 'Mathematics', why: 'Mechanical and technical reasoning' },
+      { name: 'Physics', why: 'Energy, forces and mechanical systems' },
+      { name: 'English', why: 'Technical documentation and communication' },
+      { name: 'Computer Science', why: 'Digital systems and technical information' },
+      { name: 'Career and Technology Studies', why: 'Practical and mechanical career exploration' }
+    ],
+    postSecondary: { programId: 'sait_gas_turbine', name: 'SAIT — Gas Turbine Technician', url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
+    initiative: {
+      name: 'Fuel the Future — Lufthansa Technik Canada and SAIT',
+      text: 'Lufthansa Technik Canada’s Fuel the Future Initiative, in partnership with SAIT, selects 10 students for SAIT’s 30-week Aircraft Gas Turbine Technician Program, with full tuition coverage, professional tools and learning material, and a paid salary throughout the training. On completion, students can step into an Engine Mechanic Trainee role at Lufthansa Technik Canada.',
+      when: 'Application period opens fall 2026 for the spring 2027 Gas Turbine intake.',
+      url: 'https://www.sait.ca/fuel-the-future', source: 'https://www.lufthansa-technik.com/en/canada', checked: '2026-12-08'
+    },
+    progression: ['Gas Turbine Technician', 'Aircraft Engine Mechanic', 'Senior Engine Mechanic', 'Engine Maintenance Team Lead', 'Technical Specialist or Supervisor'],
+    progressionNote: 'Illustrative progression. Actual requirements depend on employers, experience and qualifications.',
+    whatTheyDo: 'Gas turbine technicians inspect, maintain, repair, overhaul and test gas turbine engines used in aviation, industrial operations and power generation. In aviation, they work on turbofan and turboprop engines at Transport Canada approved maintenance organizations (AMOs), including major MRO facilities and airline heavy maintenance bases.',
     licenceSource: 'Transport Canada',
     licenceType: 'AME Licence (M2)',
     journey: [
@@ -6089,6 +6152,43 @@ function renderPathwayList() {
   }).join('');
 }
 
+// Optional career profile sections (picture, interests, role tracks, work, skills),
+// shown only for careers that carry the data. Text comes from PATHWAYS, never user input.
+function pdProfileHtml(p) {
+  var e = escHtml, h = '';
+  if (p.image) h += '<figure class="pd-hero"><img src="' + e(p.image) + '" alt="' + e(p.imageAlt || '') + '" loading="lazy"><figcaption>Illustrative image</figcaption></figure>';
+  if (p.interests && p.interests.length) h += '<section class="pd-block"><h3 class="pd-h">This career may interest you if you enjoy</h3><ul class="pd-chips">' +
+    p.interests.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul></section>';
+  if (p.competencies && p.competencies.length) h += '<section class="pd-block"><h3 class="pd-h">Key competencies</h3><ul class="pd-chips pd-comp">' +
+    p.competencies.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul></section>';
+  if (p.roleTracks && p.roleTracks.length) h +='<section class="pd-block"><h3 class="pd-h">Ways into the work</h3><div class="pd-tracks">' +
+    p.roleTracks.map(function (r) { return '<div class="pd-track"><strong>' + e(r.name) + '</strong><span>' + e(r.text) + '</span></div>'; }).join('') + '</div>' +
+    (p.roleTracksNote ? '<p class="pd-note">' + e(p.roleTracksNote) + '</p>' : '') + '</section>';
+  if (p.workBlocks && p.workBlocks.length) h += '<section class="pd-block"><h3 class="pd-h">What the work involves</h3><ol class="pd-steps">' +
+    p.workBlocks.map(function (b) { var i = b.indexOf(' — '); return '<li>' + (i > 0 ? '<strong>' + e(b.slice(0, i)) + '</strong> — ' + e(b.slice(i + 3)) : e(b)) + '</li>'; }).join('') + '</ol></section>';
+  if (p.foundations && p.foundations.length) h += '<section class="pd-block"><h3 class="pd-h">Skills to build</h3><ul class="pd-list">' +
+    p.foundations.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul></section>';
+  if (p.subjects || p.postSecondary || p.initiative) {
+    h += '<section class="pd-block"><h3 class="pd-h">Educational pathway</h3>';
+    if (p.subjects && p.subjects.length) h += '<div class="pd-subjects">' + p.subjects.map(function (s) {
+      return '<div class="pd-subject"><strong>' + e(s.name) + '</strong><span>' + e(s.why) + '</span></div>'; }).join('') + '</div>' +
+      '<p class="pd-note">These are recommended subject areas, not verified admission prerequisites. My Courses shows each program’s verified admission requirements.</p>';
+    if (p.postSecondary) h += '<div class="pd-ps"><span class="pd-ps-lbl">Post-secondary program</span><strong>' + e(p.postSecondary.name) + '</strong>' +
+      '<span class="pd-ps-links"><button type="button" class="pd-link-btn" onclick="showTab(\'courses\');mcGoStage(3,true)">Admission requirements in My Courses</button>' +
+      '<a href="' + e(p.postSecondary.url) + '" target="_blank" rel="noopener noreferrer">Official program page</a></span></div>';
+    if (p.initiative) h += '<div class="pd-init"><span class="pd-ps-lbl">Sponsored training</span><strong>' + e(p.initiative.name) + '</strong><p>' + e(p.initiative.text) + '</p>' +
+      '<p class="pd-init-when">' + e(p.initiative.when) + '</p>' +
+      '<span class="pd-ps-links"><a href="' + e(p.initiative.url) + '" target="_blank" rel="noopener noreferrer">Learn more at SAIT</a>' +
+      '<a href="' + e(p.initiative.source) + '" target="_blank" rel="noopener noreferrer">Lufthansa Technik Canada</a></span>' +
+      '<p class="pd-note">Checked ' + e(p.initiative.checked) + '. Selection is competitive — confirm current details and dates on the official pages.</p></div>';
+    h += '</section>';
+  }
+  if (p.progression && p.progression.length) h += '<section class="pd-block"><h3 class="pd-h">Potential career progression</h3><ol class="pd-prog">' +
+    p.progression.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ol>' +
+    (p.progressionNote ? '<p class="pd-note">' + e(p.progressionNote) + '</p>' : '') + '</section>';
+  if (p.occupationSource && (p.roleTracks || p.workBlocks)) h += '<p class="pd-note">Source: ' + e(p.occupationSource) + '</p>';
+  return h ? '<div class="pd-profile">' + h + '</div>' : '';
+}
 function openPathway(id) {
   activePathway = id;
   const p = PATHWAYS.find(x => x.id === id);
@@ -6166,6 +6266,7 @@ function openPathway(id) {
           <div>
             <span class="pathway-detail-code">${sector.code} — ${sector.name}</span>
             <div class="pathway-detail-title">${p.title}</div>
+            ${p.sectorLabel ? `<div class="pd-area">${p.sectorLabel}</div>` : ''}
             <div class="pathway-detail-sector">${p.licenceSource} · ${p.licenceType}</div>
           </div>
           <button id="savePathwayBtn-${id}" class="save-pathway-btn${isSaved ? ' saved' : ''}" onclick="toggleSavePathway('${id}','${p.title}','${sector.name}')" style="margin-top:4px">
@@ -6173,6 +6274,7 @@ function openPathway(id) {
           </button>
         </div>
       </div>
+      ${pdProfileHtml(p)}
       <div class="journey-map">
         <div class="journey-label">Career Pathway Map · Regulated by ${p.licenceSource}</div>
         <div class="journey-steps">${journeyHtml}</div>
