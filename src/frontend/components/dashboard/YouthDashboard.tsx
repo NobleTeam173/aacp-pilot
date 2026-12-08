@@ -1213,13 +1213,29 @@ const ENGINE_SEGMENTS = [
   },
   {
     label: 'Adjacent industry professionals',
-    description: 'Technicians from automotive, oil & gas, industrial power generation, and related trades may carry relevant skills. Transition into engine maintenance is possible when supported by targeted training that bridges theory and hands-on practice — the gap depends on your specific background, which is what the ACIA assessment is designed to identify.',
+    description: 'Professionals from related technical trades may carry relevant capabilities that support entry into engine maintenance roles. Each individual is evaluated based on their specific background and experience. Potential talent sources include:',
+    bullets: [
+      'Heavy-duty equipment mechanics',
+      'Locomotive mechanics',
+      'Marine engine mechanics',
+      'Industrial gas turbine technicians',
+      'Millwrights',
+      'Automotive technicians',
+      'Mechanical engineering technologists',
+      'Oil and gas and power generation professionals',
+    ],
+    bulletNote: 'Transition is possible when supported by targeted training that bridges theory and hands-on practice. The gap depends on your specific background — the ACIA assessment is designed to identify it.',
     color: '#f59e0b',
   },
   {
     label: 'Internationally trained aviation professionals',
     description: 'Aviation professionals trained outside Canada with engine maintenance experience. Structured preparation that combines technical instruction with practical aviation-specific application supports successful entry into Canadian roles.',
     color: '#10b981',
+  },
+  {
+    label: 'Experienced aviation professionals',
+    description: 'Individuals with existing aviation maintenance, engine manufacturing or component maintenance experience seeking specialized career development or workforce mobility opportunities.',
+    color: '#8b5cf6',
   },
 ];
 
@@ -1275,6 +1291,14 @@ function EnginePipelineCard() {
                   <div key={seg.label} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderLeft: `3px solid ${seg.color}`, borderRadius: 10, padding: '12px 16px' }}>
                     <div style={{ color: C.white, fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{seg.label}</div>
                     <div style={{ color: C.grey, fontSize: 12, lineHeight: 1.6 }}>{seg.description}</div>
+                    {seg.bullets && (
+                      <>
+                        <ul style={{ color: C.grey, fontSize: 12, lineHeight: 1.7, margin: '6px 0 6px 16px', padding: 0 }}>
+                          {seg.bullets.map(b => <li key={b}>{b}</li>)}
+                        </ul>
+                        <div style={{ color: C.greyD, fontSize: 12, lineHeight: 1.6, fontStyle: 'italic' }}>{seg.bulletNote}</div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>
