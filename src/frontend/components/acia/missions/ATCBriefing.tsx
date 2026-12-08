@@ -39,7 +39,7 @@ const BRIEFING_ITEMS = [
   { id: 'b3', text: 'Approach frequency: one-two-four decimal five.' },
   { id: 'b4', text: 'Traffic advisory: a Cessna one-seven-two is in the circuit, currently on downwind.' },
   { id: 'b5', text: 'Correction — runway in use is now two-six-left. Runway two-eight-right is closed. I say again: runway two-six-left.', isCorrection: true },
-  { id: 'b6', text: 'Departure frequency: one-two-one decimal nine. Atis information...', isIncomplete: true },
+  { id: 'b6', text: 'Departure frequency: one-two-one decimal nine. ATIS information Golf — I say again, Golf.', isIncomplete: true },
   { id: 'b7', text: 'Weather: visibility one-zero kilometres, few cloud at three thousand feet, temperature one-four.' },
 ];
 
@@ -132,8 +132,24 @@ interface Props {
   onComplete: (wmEvidence: WMEvidence) => void;
 }
 
-function speak(text: string): Promise<void> {
+// Try to play a pre-recorded audio file; fall back to TTS if unavailable.
+// Drop MP3 files at /audio/atis-b1.mp3 … /audio/atis-b7.mp3 to replace TTS with
+// human-recorded transmissions. Files that don't exist are silently skipped.
+function playAudioFile(src: string): Promise<boolean> {
   return new Promise((resolve) => {
+    const audio = new Audio(src);
+    audio.onended = () => resolve(true);
+    audio.onerror = () => resolve(false);
+    audio.play().catch(() => resolve(false));
+  });
+}
+
+function speak(text: string, audioSrc?: string): Promise<void> {
+  return new Promise(async (resolve) => {
+    if (audioSrc) {
+      const played = await playAudioFile(audioSrc);
+      if (played) { resolve(); return; }
+    }
     if (!window.speechSynthesis) { resolve(); return; }
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(text);
@@ -199,9 +215,9 @@ export function ATCBriefing({ sessionId, onComplete }: Props) {
       return;
     }
     const item = BRIEFING_ITEMS[briefingItemIndex];
-    if (audioEnabled && presentationMode === 'audio+text' && window.speechSynthesis) {
+    if (audioEnabled && presentationMode === 'audio+text') {
       setIsSpeaking(true);
-      speak(item.text).then(() => {
+      speak(item.text, `/audio/atis-${item.id}.mp3`).then(() => {
         setIsSpeaking(false);
         setTimeout(() => setBriefingItemIndex(i => i + 1), 1500);
       });

@@ -1167,7 +1167,8 @@ function Scenario3({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
 // Scoring rewards defensible priority reasoning, not procedural correctness.
 function Scenario4({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[]) => void }) {
   type FlowAction = 'direct' | 'hold' | 'alternate' | '';
-  const [step, setStep] = useState<'intro' | 'wx' | 'assign' | 'coordinate'>('intro');
+  const [step, setStep] = useState<'intro' | 'wx' | 'emergency' | 'assign' | 'coordinate'>('intro');
+  const [emergencyChoice, setEmergencyChoice] = useState<'query' | 'proceed' | undefined>(undefined);
   const [assignments, setAssignments] = useState<Record<string, FlowAction>>({});
 
   const FLIGHT_LIST = [
@@ -1247,7 +1248,74 @@ function Scenario4({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
             </div>
           ))}
         </div>
-        <ActionBtn onClick={() => setStep('assign')}>Assign Aircraft</ActionBtn>
+        <ActionBtn onClick={() => setStep('emergency')}>Review Aircraft Status</ActionBtn>
+      </div>
+    </ATCConsole>
+  );
+
+  if (step === 'emergency') return (
+    <ATCConsole aircraft={radarAircraft} aircraftInfoRows={infoRows}
+      scenarioNum={4} scenarioLabel="Weather Deviation">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <SituationCard>
+          <p style={{ color: C.text, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+            Before assigning routes, one aircraft needs your attention.
+          </p>
+        </SituationCard>
+        {/* SPRUCE 22 highlight */}
+        <div style={{ background: 'rgba(127,29,29,0.12)', border: `1px solid rgba(220,38,38,0.3)`, borderRadius: 8, padding: '12px 14px' }}>
+          <div style={{ color: C.red, fontSize: 9, fontFamily: 'monospace', letterSpacing: 1.5, marginBottom: 8 }}>SPRUCE 22 — FUEL STATUS</div>
+          <p style={{ color: C.text, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+            SPRUCE 22 reports <strong style={{ color: '#fca5a5' }}>28 minutes of fuel remaining</strong>. The storm is blocking the normal arrival route. Any holding or alternate routing will burn additional fuel.
+          </p>
+          <p style={{ color: C.dimM, fontSize: 12, lineHeight: 1.5, marginTop: 8, marginBottom: 0 }}>
+            In aviation, a pilot with a serious fuel concern may formally declare an emergency — either a <em>PAN-PAN</em> (urgent situation) or <em>MAYDAY</em> (immediate danger). A declared emergency gives that flight absolute priority and triggers additional support. SPRUCE 22 has not declared one yet.
+          </p>
+        </div>
+        {/* Decision */}
+        <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: '12px 14px' }}>
+          <div style={{ color: C.blueL, fontSize: 10, fontFamily: 'monospace', letterSpacing: 1.2, marginBottom: 10 }}>
+            WHAT DO YOU DO BEFORE ASSIGNING ROUTES?
+          </div>
+          {[
+            {
+              id: 'query' as const,
+              label: 'Ask SPRUCE 22 directly',
+              desc: 'Contact SPRUCE 22 to confirm their fuel state and ask whether they intend to declare an emergency.',
+            },
+            {
+              id: 'proceed' as const,
+              label: 'Proceed to routing',
+              desc: 'Their fuel status is already noted. Move straight to assigning routes and give them priority.',
+            },
+          ].map(opt => (
+            <label key={opt.id} style={{
+              display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer',
+              marginBottom: 10, padding: '8px 10px',
+              background: emergencyChoice === opt.id ? 'rgba(37,99,235,0.1)' : 'transparent',
+              border: `1px solid ${emergencyChoice === opt.id ? 'rgba(37,99,235,0.4)' : C.border}`,
+              borderRadius: 8,
+            }}>
+              <input
+                type="radio"
+                name="emergency_choice"
+                value={opt.id}
+                checked={emergencyChoice === opt.id}
+                onChange={() => setEmergencyChoice(opt.id)}
+                style={{ marginTop: 2, accentColor: C.blueL, flexShrink: 0 }}
+              />
+              <div>
+                <div style={{ color: C.text, fontSize: 13, fontWeight: 600, marginBottom: 2 }}>{opt.label}</div>
+                <div style={{ color: C.dimM, fontSize: 12, lineHeight: 1.5 }}>{opt.desc}</div>
+              </div>
+            </label>
+          ))}
+        </div>
+        {emergencyChoice && (
+          <ActionBtn onClick={() => setStep('assign')}>
+            Continue — Assign Aircraft Routes
+          </ActionBtn>
+        )}
       </div>
     </ATCConsole>
   );
@@ -1352,6 +1420,7 @@ function Scenario4({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
             if (holdCount <= 2) mtScore += 0.20;       // respected capacity constraint
             if (cdr7Action !== 'hold') mtScore += 0.15; // medical not held (defensible: direct or alternate)
             if (spr22Action !== 'alternate') mtScore += 0.10; // low-fuel not sent on longer route
+            if (emergencyChoice === 'query') mtScore += 0.10; // proactively queried fuel emergency status
             mtScore = Math.min(0.80, mtScore);
 
             // ── Communication quality score ────────────────────────────────────
