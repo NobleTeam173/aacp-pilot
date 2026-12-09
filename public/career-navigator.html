@@ -2838,7 +2838,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <div class="resource-name">CFI Flight Academy</div>
         <span class="resource-badge gov">Flight school</span>
       </div>
-      <p class="resource-desc">Flight school at Claresholm Airport (CEJ4), south of Calgary. Its two-year Full Program takes you from first flight to Commercial Pilot — private licence, night rating, VFR over-the-top, single-engine IFR, multi-engine, multi-IFR and commercial licence — with a Weekender option. Also runs the high school Flight Academy with Willow Creek Composite High School. A private career college that accepts international students.</p>
+      <p class="resource-desc">Flight school at Claresholm Airport (CEJ4), south of Calgary. Its two-year Full Program takes you from first flight to Commercial Pilot — private licence, night rating, VFR over-the-top, single-engine IFR, multi-engine, multi-IFR and commercial licence — with a Weekender option. A private career college that accepts international students.</p>
       <div class="resource-meta">
         <span class="resource-tag">Claresholm, AB</span>
         <span class="resource-tag">Pilot · Multi-engine · IFR</span>
@@ -4079,7 +4079,7 @@ function aciaPersonalisedTips(tab, profile) {
   if (tab === 'education') {
     if (topTitles.length) {
       var eduMap = {
-        pilot: 'In Alberta, Mount Royal University offers an aviation diploma and CFI Flight Academy in Claresholm offers a two-year program to Commercial Pilot; Livingstone Range high school students can start with the WCCHS Flight Academy.',
+        pilot: 'In Alberta, Mount Royal University offers an aviation diploma, and CFI Flight Academy in Claresholm offers a two-year program to Commercial Pilot.',
         ame: 'Transport Canada Approved Training Organizations (ATOs) for AME include SAIT, NAIT, and BCIT — 2-year diploma programs.',
         avionics: 'Avionics specialization programs at SAIT, BCIT, and CEGEP Édouard-Montpetit lead directly to the TC AME-E licence.',
         atc: 'The only pathway to a TC ATC licence in Canada is through the NAV Canada Training Institute in Cornwall, ON.',
@@ -4483,8 +4483,7 @@ const PATHWAYS = [
     ],
     trainingOptions: [
       { label: 'College diploma', name: 'Mount Royal University — Aviation Diploma', text: 'Integrated college program in Calgary. My Courses shows its verified high school admission requirements.', url: 'https://mtroyal.ca/ProgramsCourses/FacultiesSchoolsCentres/Business/Programs/AviationDiploma/AdmissionRequirementsCosts/index.htm', courses: true },
-      { label: 'Flight school', name: 'CFI Flight Academy — Claresholm, AB', text: 'Two-year Full Program from first flight to Commercial Pilot (private licence, night rating, VFR over-the-top, single-engine IFR, multi-engine, multi-IFR, commercial licence), plus a Weekender option. Published rates (CAD, subject to change): single-engine aircraft $220, multi-engine $450, simulator $95, instructor $70.', url: 'https://www.cfiflightacademy.com/programs' },
-      { label: 'In high school', name: 'WCCHS Flight Academy — Willow Creek Composite High School', text: 'Open to all Livingstone Range School Division high school students. Grade 10: Flight 15, Transport Canada ground school ($1,000, limited to 12 students). Grades 11–12: Flight 25 and Flight 35, flight hours with CFI instructors, pay-as-you-go. Earn up to 10 high school credits a year.', url: 'https://www.willowcreekhighschool.ca/programs/flight-academy' }
+      { label: 'Flight school', name: 'CFI Flight Academy — Claresholm, AB', text: 'Two-year Full Program from first flight to Commercial Pilot (private licence, night rating, VFR over-the-top, single-engine IFR, multi-engine, multi-IFR, commercial licence), plus a Weekender option. Published rates (CAD, subject to change): single-engine aircraft $220, multi-engine $450, simulator $95, instructor $70.', url: 'https://www.cfiflightacademy.com/programs' }
     ],
     trainingChecked: '2026-12-09',
     salary: { low: '$45,000', high: '$200,000+', note: 'Entry (regional) to senior captain. Source: Job Bank Canada / LMI Insights' },
@@ -10706,14 +10705,11 @@ function mcPlanSummaryHtml() {
       '<div class="mc-connect-sub">' + mcEsc(n.sub) + '</div>' +
       '<div class="mc-connect-for">For ' + mcEsc(mcJoinWords(n.careers.map(function (id) { return L.title[id]; }))) + '</div>' + actions + '</div></li>';
   }).join('');
-  var flightNote = mcPlan.careers.indexOf('pilot') >= 0 && (!mcPlan.grade || mcPlan.grade <= 11) ?
-    '<div class="mc-flight"><strong>Start flying in high school</strong><p>If you attend a Livingstone Range School Division high school, the WCCHS Flight Academy at Willow Creek Composite High School offers Flight 15 in Grade 10 (Transport Canada ground school, $1,000, limited to 12 students), then Flight 25 and 35 with CFI Flight Academy in Grades 11–12 (pay-as-you-go). You can earn up to 10 credits a year.</p>' +
-    '<a href="https://www.willowcreekhighschool.ca/programs/flight-academy" target="_blank" rel="noopener noreferrer">WCCHS Flight Academy</a></div>' : '';
   var openNote = openCareers.length ? '<p class="mc-hint" style="margin:10px 0 0">' + mcEsc(mcJoinWords(openCareers.map(function (c) { return c.title; }))) + (openCareers.length > 1 ? ' have' : ' has') + ' no specific subject prerequisites — they ask for a high school diploma and other conditions, such as age.</p>' : '';
   return '<section class="mc-step mc-connect"><div class="mc-connect-head"><div><h3 class="mc-step-title" style="margin:0">Courses your careers ask for</h3>' +
     '<p class="mc-hint" style="margin:4px 0 0">' + counts.ok + ' in place · ' + counts.plan + ' planned · ' + counts.gap + ' to plan, for your ' + mcPlan.careers.length + ' career' + (mcPlan.careers.length > 1 ? 's' : '') + '.</p></div>' +
     '<div class="mc-meter" role="img" aria-label="' + counts.ok + ' in place, ' + counts.plan + ' planned, ' + counts.gap + ' to plan"><span class="ok" style="width:' + pctOk + '%"></span><span class="plan" style="width:' + pctPlan + '%"></span></div></div>' +
-    '<ul class="mc-connect-list">' + list + '</ul>' + flightNote + openNote +
+    '<ul class="mc-connect-list">' + list + '</ul>' + openNote +
     '<p class="mc-note" style="margin-top:10px">From each program’s official admission page (checked ' + mcEsc(MC_CHECKED) + '). Course alignment does not guarantee admission — confirm with each institution and your counsellor.</p></section>';
 }
 // Tags on each course row: which careers it's for, what it leads to, and the diploma.
