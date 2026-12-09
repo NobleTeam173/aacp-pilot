@@ -155,9 +155,16 @@ function speak(text: string, audioSrc?: string): Promise<void> {
     const utt = new SpeechSynthesisUtterance(text);
     utt.rate = 0.82;
     utt.pitch = 1.0;
-    utt.onend = () => resolve();
-    utt.onerror = () => resolve();
+    let resolved = false;
+    const done = () => { if (!resolved) { resolved = true; resolve(); } };
+    utt.onend = done;
+    utt.onerror = done;
+    // Chrome bug: onend sometimes never fires — force-advance after a generous timeout
+    const ttsTimeout = setTimeout(done, Math.max(8000, text.length * 80));
     window.speechSynthesis.speak(utt);
+    // Clean up timeout when promise resolves naturally
+    utt.onend = () => { clearTimeout(ttsTimeout); done(); };
+    utt.onerror = () => { clearTimeout(ttsTimeout); done(); };
   });
 }
 
@@ -171,7 +178,7 @@ export function ATCBriefing({ sessionId, onComplete }: Props) {
       const raw = localStorage.getItem(stateKey);
       if (!raw) return null;
       const s: SavedState = JSON.parse(raw);
-      if (Date.now() - s.savedAt > 4 * 60 * 60 * 1000) return null;
+      if (Date.now() - s.savedAt > 24 * 60 * 60 * 1000) return null;
       return s;
     } catch { return null; }
   };
@@ -397,8 +404,18 @@ export function ATCBriefing({ sessionId, onComplete }: Props) {
             </div>
           )}
         </div>
-        <div style={{ color: C.grey, fontSize: 12, textAlign: 'center' }}>
-          Item {Math.min(briefingItemIndex + 1, BRIEFING_ITEMS.length)} of {BRIEFING_ITEMS.length}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ color: C.grey, fontSize: 12 }}>
+            Item {Math.min(briefingItemIndex + 1, BRIEFING_ITEMS.length)} of {BRIEFING_ITEMS.length}
+          </div>
+          {!allDone && (
+            <button
+              onClick={() => { window.speechSynthesis?.cancel(); setBriefingItemIndex(BRIEFING_ITEMS.length); }}
+              style={{ background: 'transparent', border: `1px solid ${C.border}`, borderRadius: 6, padding: '5px 10px', color: C.grey, fontSize: 11, cursor: 'pointer' }}
+            >
+              Skip audio ▶▶
+            </button>
+          )}
         </div>
       </div>
     );
