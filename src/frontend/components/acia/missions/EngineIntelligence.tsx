@@ -467,7 +467,7 @@ export function EngineIntelligence({ onComplete }: EngineIntelligenceProps) {
         <ScenarioHeader num={SCENARIOS.length + 1} total={SCENARIOS.length + 1} label="Reflection" />
         <div style={{ padding: 16 }}>
           <MissionReasoningResponse
-            missionId="m10"
+            storageKey="acia_m10_reasoning"
             questions={REFLECTION_QUESTIONS}
             onComplete={handleReflectionComplete}
           />

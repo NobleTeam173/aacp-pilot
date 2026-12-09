@@ -1264,6 +1264,7 @@ export function ACIA({ stage = 'baseline', pathwayType = 'standard', onComplete 
         </div>
         <div style={{ flex: 1, overflowY: 'auto' }}>
           <MissionRenderer
+            key={currentMission.id}
             mission={currentMission}
             chatHistory={session.chatHistory}
             stage={stage}
