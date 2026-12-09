@@ -68,6 +68,9 @@ const ALIASES = {
   cargo: ['cargo', 'freight', 'logistics'], customer_ops: ['flight attendant', 'cabin crew', 'customer service', 'check-in', 'airline customer'],
   aerospace_mfg: ['aerospace manufacturing', 'manufacturing'], aerospace_eng: ['aerospace engineer', 'aeronautical engineer', 'aerospace engineering'],
   aviation_tech: ['aviation technology', 'aviation technician'], gas_turbine: ['gas turbine', 'jet engine', 'turbine'],
+  engine_mechanic: ['aircraft engine mechanic', 'engine mechanic', 'jet engine mechanic', 'engine overhaul'],
+  engine_component_tech: ['engine component technician', 'engine component', 'component technician', 'component repair'],
+  engine_assembly_tech: ['engine assembly technician', 'engine assembly', 'engine assembler', 'engine build'],
   dispatcher: ['dispatcher', 'flight dispatch', 'dispatch'], defence_systems: ['defence', 'defense', 'military'], space_systems: ['space', 'satellite', 'astronaut', 'rocket'],
   eng_professional: ['engineer', 'engineering', 'mechanical engineer', 'civil engineer', 'electrical engineer'],
   eng_technologist: ['technologist', 'engineering technologist'], registered_nurse: ['nurse', 'nursing', 'registered nurse', 'rn'],
@@ -189,7 +192,7 @@ function kbAnswer(intent, careerId, ageBand) {
       return null;
     }
     case 'steps': {
-      if (av?.journey?.length) return out(`**How to become a ${title}**\n` + av.journey.slice(0, 6).map((j, i) => `${i + 1}. **${j.title}** — ${j.body}`).join('\n'));
+      if (av?.journey?.length) return out(`**How to become ${/^[AEIOU]/i.test(title) ? 'an' : 'a'} ${title}**\n` + av.journey.slice(0, 6).map((j, i) => `${i + 1}. **${j.title}** — ${j.body}`).join('\n'));
       if (cmp?.entryRoutes?.length) return out(`**Ways into ${title}**\n` + cmp.entryRoutes.map(r => `• ${r.route} — ${r.duration}${r.cost ? ', ' + r.cost : ''}${r.note ? '. ' + r.note : ''}`).join('\n'));
       return null;
     }

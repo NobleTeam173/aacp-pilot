@@ -1984,7 +1984,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <button class="dash-card" onclick="showTab('explore')">
           <div class="dash-card-label">Browse</div>
           <div class="dash-card-title">Explore All Careers</div>
-          <div class="dash-card-sub">Browse all 15 aviation and aerospace career pathways.</div>
+          <div class="dash-card-sub">Browse all 18 aviation and aerospace career pathways.</div>
           
         </button>
         <button class="dash-card" onclick="showTab('compare')">
@@ -2312,7 +2312,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <div style="margin-bottom:8px"></div>
         <div style="font-weight:700;font-size:17px;margin-bottom:8px;color:var(--fg)">Story 2: The Aircraft That Couldn't Depart</div>
         <div style="color:var(--fg2);font-size:14px;margin-bottom:16px;max-width:360px;margin-left:auto;margin-right:auto">Follow the AME and avionics team as they race to clear an aircraft for departure. This story unlocks careers in aircraft maintenance, avionics, and structures.</div>
-        <div style="font-size:12px;color:var(--fg3);margin-bottom:20px">Premium subscribers get access to all stories and all 15 career profiles.</div>
+        <div style="font-size:12px;color:var(--fg3);margin-bottom:20px">Premium subscribers get access to all stories and all 18 career profiles.</div>
         <button class="btn-primary" style="justify-content:center" onclick="showTab('subscribe')">Unlock Premium — $49.99/school year or $7.99/month</button>
       </div>
       <div id="s2StoryContent">
@@ -2539,7 +2539,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <div class="disc-suggested-paths" id="guidedSuggestedPaths"></div>
 
       <div style="padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:20px">
-        <p style="font-size:12px;color:var(--fg3);line-height:1.6">These suggestions are based on the interests and curiosity you expressed — not a competency assessment, employment eligibility decision, or career match guarantee. All 15 pathways are open to anyone willing to pursue them.</p>
+        <p style="font-size:12px;color:var(--fg3);line-height:1.6">These suggestions are based on the interests and curiosity you expressed — not a competency assessment, employment eligibility decision, or career match guarantee. All 18 pathways are open to anyone willing to pursue them.</p>
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2604,7 +2604,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <p style="font-size:13px;color:var(--fg2);margin-bottom:20px;line-height:1.6" id="resultsSub"></p>
         <div class="result-cards" id="resultCards"></div>
         <div style="margin-top:8px;padding:16px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)">
-          <p style="font-size:12px;color:var(--fg3);line-height:1.6">These suggestions are based on the strengths and preferences you self-reported — not a formal competency assessment, employment eligibility decision, or outcome guarantee. All 15 pathways are open to anyone willing to pursue them.</p>
+          <p style="font-size:12px;color:var(--fg3);line-height:1.6">These suggestions are based on the strengths and preferences you self-reported — not a formal competency assessment, employment eligibility decision, or outcome guarantee. All 18 pathways are open to anyone willing to pursue them.</p>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-secondary" onclick="resetDiscovery()">Start Over</button>
@@ -2644,7 +2644,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div class="sector-card active" data-sector="all" onclick="filterSector('all',this)">
       <span class="sector-code">ALL</span>
       <div class="sector-name">All Sectors</div>
-      <div class="sector-count">15 pathways</div>
+      <div class="sector-count">18 pathways</div>
     </div>
     <div class="sector-card" data-sector="flight_ops" onclick="filterSector('flight_ops',this)">
       <span class="sector-code">FO</span>
@@ -2671,10 +2671,15 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <div class="sector-name">Aerospace &amp; Technology</div>
       <div class="sector-count">3 pathways</div>
     </div>
+    <div class="sector-card" data-sector="engine" onclick="filterSector('engine',this)">
+      <span class="sector-code">EG</span>
+      <div class="sector-name">Aircraft Engine &amp; Gas Turbine</div>
+      <div class="sector-count">4 pathways</div>
+    </div>
   </div>
 
   <!-- Pathway list -->
-  <p class="section-label" id="pathwayListLabel">All 15 Pathways</p>
+  <p class="section-label" id="pathwayListLabel">All 18 Pathways</p>
   <div class="pathway-list" id="pathwayList"></div>
 
   <!-- Pathway detail -->
@@ -3858,7 +3863,7 @@ var ACIA_TIPS = {
       { text: '<strong>ACIA™ Insight:</strong> Careers in aviation and aerospace have among the highest credential-to-wage ratios in Canadian trades and technical fields. Flight training data sourced from TC. <span class="dsrc dsrc-verified">✓ TC / NAV Canada</span>' }
     ],
     advisor: [
-      { text: '<strong>Use Counsellor Session mode</strong> to run a structured discovery session with your student. The session scores 15 career pathways against the student\'s strengths, interests, and education preferences, and returns a ranked shortlist.' },
+      { text: '<strong>Use Counsellor Session mode</strong> to run a structured discovery session with your student. The session scores 18 career pathways against the student\'s strengths, interests, and education preferences, and returns a ranked shortlist.' },
       { text: '<strong>Pathway data is saved per account.</strong> When a student completes discovery and saves a career, it appears in their My Career Pathway tab — and in your Advisor Dashboard once student collaboration is enabled.' },
       { text: '<strong>ACIA™ Insight:</strong> Career exploration in Grades 9–11 is the strongest predictor of post-secondary retention in aviation training programs according to TC workforce studies. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' }
     ],
@@ -4064,6 +4069,9 @@ function aciaPersonalisedTips(tab, profile) {
         aerospace_mfg: 'Aerospace manufacturing technology programs at BCIT, Seneca, and Cégep de l\'Outaouais combine machining and composites.',
         aviation_tech: 'Aviation systems technology programs at BCIT and NAIT offer a bridge between maintenance and engineering.',
         gas_turbine: 'Gas turbine (aircraft engine) work is its own career, separate from AME — SAIT’s Gas Turbine Technician certificate is the entry program.',
+        engine_mechanic: 'SAIT’s Gas Turbine Technician certificate is the entry program for aircraft engine mechanics; Fuel the Future sponsors selected students.',
+        engine_component_tech: 'SAIT’s Gas Turbine Technician certificate is the entry program for engine component work.',
+        engine_assembly_tech: 'SAIT’s Gas Turbine Technician certificate is the entry program for engine assembly work.',
       };
       var eduTip = eduMap[top[0]] || ('Programs aligned with ' + topTitles[0] + ' are listed below. Contact institutions directly for intake dates and fees.');
       tips.push({ text: '<strong>ACIA™ Recommendation for ' + topTitles[0] + ':</strong> ' + eduTip + ' <span class="dsrc dsrc-acia">ACIA™ Insight</span>' });
@@ -4434,6 +4442,7 @@ const SECTORS = {
   atc_nav:     { name: 'Air Traffic & Navigation',  code: 'AN' },
   airport_ops: { name: 'Airport & Ground Ops',      code: 'AO' },
   engineering: { name: 'Aerospace & Technology',    code: 'AE' },
+  engine:      { name: 'Aircraft Engine & Gas Turbine', code: 'EG' },
 };
 
 const PATHWAYS = [
@@ -4677,7 +4686,7 @@ const PATHWAYS = [
     free: false,
   },
   {
-    id: 'gas_turbine', sector: 'maintenance',
+    id: 'gas_turbine', sector: 'engine',
     title: 'Gas Turbine Technician',
     sectorLabel: 'Aviation, Aerospace & Energy',
     tagline: 'Inspect, maintain, overhaul and test gas turbine engines',
@@ -4721,9 +4730,157 @@ const PATHWAYS = [
       { title: 'Aircraft Engine Mechanic', body: 'Inspect, take apart, rebuild and test engines in one or more of the shop’s role tracks: inspection, disassembly and assembly, and testing — always following technical manuals, work instructions and safety procedures.', tags: ['Inspection', 'Assembly', 'Testing'] },
       { title: 'Senior Roles', body: 'With experience, move into senior engine mechanic, maintenance team lead, technical specialist or supervisor roles. Requirements depend on the employer, your experience and your qualifications.', tags: ['Experience-based', 'Illustrative'] }
     ],
-    salary: { low: '$58,000', high: '$115,000', note: 'Engine tech to MRO shop lead. Source: Job Bank Canada / LMI Insights' },
+    salary: { low: '$52,000', high: '$117,000', note: 'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404): $25.00–$56.41/hr in Canada (median $39.00; Alberta median $44.50), × 2,080 hours. Wages updated November 18, 2026.' },
     education: 'SAIT Gas Turbine Technician certificate — see My Courses for its verified admission requirements',
     free: false,
+  },
+  {
+    id: 'engine_mechanic', sector: 'engine',
+    title: 'Aircraft Engine Mechanic',
+    sectorLabel: 'Aircraft Engine & Gas Turbine',
+    tagline: 'Repair, overhaul and rebuild aircraft engines in an engine shop',
+    whatTheyDo: 'Aircraft engine mechanics repair, overhaul and rebuild aircraft engines. They take engines apart, inspect and replace worn parts, rebuild modules and help test engines before they return to service, following technical manuals, work instructions and quality standards.',
+    interests: ['Taking things apart and putting them back together', 'Hands-on technical work', 'Solving mechanical problems', 'Paying attention to detail', 'Working in a team in a safety-focused shop'],
+    competencies: ['Mechanical reasoning', 'Problem-solving', 'Attention to detail', 'Safety orientation', 'Technical documentation', 'Teamwork'],
+    workBlocks: ['Safety — safe working practices', 'Incoming inspection — visual inspection, documentation and preparing for disassembly', 'Disassembly — engine externals and modules, then cleaning', 'Parts and module inspection — inspections, rework procedures and final inspection', 'Assembly — sub-assemblies, modules and build documentation', 'Testing — pre-test checks, the test run and post-test inspection', 'Dispatch — preparing the engine for shipping'],
+    progression: ['Engine Mechanic Trainee', 'Aircraft Engine Mechanic', 'Senior Engine Mechanic', 'Engine Maintenance Team Lead', 'Technical Specialist or Supervisor'],
+    journey: [
+      { title: 'Gas Turbine Technician Certificate', body: 'Learn gas turbine engine systems and hands-on shop practice in SAIT’s Gas Turbine Technician certificate. Through the Fuel the Future Initiative, Lufthansa Technik Canada sponsors selected students with tuition, tools and a paid salary during training.', tags: ['SAIT certificate', 'Fuel the Future'] },
+      { title: 'Engine Mechanic Trainee', body: 'Start at an engine maintenance, repair and overhaul (MRO) shop — for example Lufthansa Technik Canada in Calgary, or StandardAero, which services commercial engines in Winnipeg and Calgary.', tags: ['Engine MRO', 'On-the-job training'] },
+      { title: 'Aircraft Engine Mechanic', body: 'Repair, overhaul and rebuild engines across the shop’s inspection, disassembly and assembly, and testing work.', tags: ['Overhaul', 'Rebuild', 'Testing'] },
+      { title: 'Senior Roles', body: 'With experience, move into senior engine mechanic, team lead, technical specialist or supervisor roles. Requirements depend on the employer, your experience and your qualifications.', tags: ['Experience-based', 'Illustrative'] }
+    ],
+    licenceSource: 'Transport Canada',
+    licenceType: 'Engine work in an approved maintenance organization (AMO)',
+    credentialNote: 'Engine shops are Transport Canada approved maintenance organizations (AMOs). The entry credential is SAIT’s Gas Turbine Technician certificate. Aircraft Maintenance Engineer (AME) is a separate career with its own Transport Canada licence.',
+    journeyLabel: 'Career Pathway Map · Engine maintenance, repair and overhaul',
+    image: '/media/careers/gas-turbine-technician.webp',
+    imageAlt: 'A turbofan engine with its cowlings open on a maintenance stand in a hangar',
+    roleTracks: [
+      { name: 'Inspection', text: 'Inspect engines when they arrive and parts after disassembly, record what you find and decide what needs rework.' },
+      { name: 'Disassembly & assembly', text: 'Take engines apart module by module, clean parts, then rebuild sub-assemblies and modules with full build records.' },
+      { name: 'Testing', text: 'Prepare engines for the test cell, run them and inspect them afterwards before they return to service.' }
+    ],
+    roleTracksNote: 'Some employers split the job into these tracks, and you can start in any one of them.',
+    subjects: [
+      { name: 'Mathematics', why: 'Mechanical and technical reasoning' },
+      { name: 'Physics', why: 'Energy, forces and mechanical systems' },
+      { name: 'English', why: 'Technical documentation and communication' },
+      { name: 'Computer Science', why: 'Digital systems and technical information' },
+      { name: 'Career and Technology Studies', why: 'Practical and mechanical career exploration' }
+    ],
+    postSecondary: { programId: 'sait_gas_turbine', name: 'SAIT — Gas Turbine Technician', url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
+    initiative: {
+      name: 'Fuel the Future — Lufthansa Technik Canada and SAIT',
+      text: 'Lufthansa Technik Canada’s Fuel the Future Initiative, in partnership with SAIT, selects 10 students for SAIT’s 30-week Aircraft Gas Turbine Technician Program, with full tuition coverage, professional tools and learning material, and a paid salary throughout the training. On completion, students can step into an Engine Mechanic Trainee role at Lufthansa Technik Canada.',
+      when: 'Application period opens fall 2026 for the spring 2027 Gas Turbine intake.',
+      url: 'https://www.sait.ca/fuel-the-future', source: 'https://www.lufthansa-technik.com/en/canada', checked: '2026-12-08'
+    },
+    foundations: ['Mechanical aptitude and an understanding of engine systems and components', 'Safe maintenance practices, quality standards and regulatory requirements', 'Reading technical manuals, work instructions and engineering documents'],
+    occupationSource: 'Industry-validated occupation analysis for aircraft gas turbine engine technicians, December 2026.',
+    progressionNote: 'Illustrative progression. Actual requirements depend on employers, experience and qualifications.',
+    education: 'SAIT Gas Turbine Technician certificate — see My Courses for its verified admission requirements',
+    salary: { low: '$52,000', high: '$117,000', note: 'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404): $25.00–$56.41/hr in Canada (median $39.00; Alberta median $44.50), × 2,080 hours. Wages updated November 18, 2026.' },
+    free: false,
+  },
+  {
+    id: 'engine_component_tech', sector: 'engine',
+    title: 'Engine Component Technician',
+    sectorLabel: 'Aircraft Engine & Gas Turbine',
+    tagline: 'Inspect, repair and balance engine parts and modules',
+    whatTheyDo: 'Engine component technicians inspect, repair and rework engine parts and modules after an engine is taken apart. They check parts against specifications, carry out approved repair procedures, balance rotating components and record their results so parts can return to service.',
+    interests: ['Precise, careful work', 'Measuring and checking things against a standard', 'Solving technical problems', 'Working with tools and equipment', 'Keeping accurate records'],
+    competencies: ['Attention to detail', 'Precision measurement', 'Technical documentation', 'Quality standards', 'Problem-solving', 'Safety orientation'],
+    workBlocks: ['Parts inspection — visual inspection and checks against specifications', 'Rework — approved repair procedures for parts and modules', 'Balancing — balancing rotating engine components', 'Final inspection — confirming parts meet standards before reassembly', 'Documentation — recording findings, repairs and results'],
+    progression: ['Engine Component Technician', 'Senior Component Technician', 'Component Inspector', 'Quality or Technical Specialist', 'Shop Supervisor'],
+    journey: [
+      { title: 'Gas Turbine Technician Certificate', body: 'Learn gas turbine engine systems and hands-on shop practice in SAIT’s Gas Turbine Technician certificate. Through the Fuel the Future Initiative, Lufthansa Technik Canada sponsors selected students with tuition, tools and a paid salary during training.', tags: ['SAIT certificate', 'Fuel the Future'] },
+      { title: 'Component Technician Trainee', body: 'Start in the parts and component area of an engine maintenance, repair and overhaul (MRO) shop — for example Lufthansa Technik Canada in Calgary, or StandardAero, which services commercial engines in Winnipeg and Calgary.', tags: ['Engine MRO', 'On-the-job training'] },
+      { title: 'Engine Component Technician', body: 'Inspect, rework and balance engine parts and modules, and keep the records that show each part is ready to return to service.', tags: ['Inspection', 'Rework', 'Balancing'] },
+      { title: 'Senior Roles', body: 'With experience, move into senior component technician, inspector, quality or technical specialist, or supervisor roles. Requirements depend on the employer, your experience and your qualifications.', tags: ['Experience-based', 'Illustrative'] }
+    ],
+    licenceSource: 'Transport Canada',
+    licenceType: 'Engine work in an approved maintenance organization (AMO)',
+    credentialNote: 'Engine shops are Transport Canada approved maintenance organizations (AMOs). The entry credential is SAIT’s Gas Turbine Technician certificate. Aircraft Maintenance Engineer (AME) is a separate career with its own Transport Canada licence.',
+    journeyLabel: 'Career Pathway Map · Engine maintenance, repair and overhaul',
+    image: '/media/careers/gas-turbine-technician.webp',
+    imageAlt: 'A turbofan engine with its cowlings open on a maintenance stand in a hangar',
+    roleTracks: [
+      { name: 'Inspection', text: 'Inspect engines when they arrive and parts after disassembly, record what you find and decide what needs rework.' },
+      { name: 'Disassembly & assembly', text: 'Take engines apart module by module, clean parts, then rebuild sub-assemblies and modules with full build records.' },
+      { name: 'Testing', text: 'Prepare engines for the test cell, run them and inspect them afterwards before they return to service.' }
+    ],
+    roleTracksNote: 'Some employers split the job into these tracks, and you can start in any one of them.',
+    subjects: [
+      { name: 'Mathematics', why: 'Mechanical and technical reasoning' },
+      { name: 'Physics', why: 'Energy, forces and mechanical systems' },
+      { name: 'English', why: 'Technical documentation and communication' },
+      { name: 'Computer Science', why: 'Digital systems and technical information' },
+      { name: 'Career and Technology Studies', why: 'Practical and mechanical career exploration' }
+    ],
+    postSecondary: { programId: 'sait_gas_turbine', name: 'SAIT — Gas Turbine Technician', url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
+    initiative: {
+      name: 'Fuel the Future — Lufthansa Technik Canada and SAIT',
+      text: 'Lufthansa Technik Canada’s Fuel the Future Initiative, in partnership with SAIT, selects 10 students for SAIT’s 30-week Aircraft Gas Turbine Technician Program, with full tuition coverage, professional tools and learning material, and a paid salary throughout the training. On completion, students can step into an Engine Mechanic Trainee role at Lufthansa Technik Canada.',
+      when: 'Application period opens fall 2026 for the spring 2027 Gas Turbine intake.',
+      url: 'https://www.sait.ca/fuel-the-future', source: 'https://www.lufthansa-technik.com/en/canada', checked: '2026-12-08'
+    },
+    foundations: ['Mechanical aptitude and an understanding of engine systems and components', 'Safe maintenance practices, quality standards and regulatory requirements', 'Reading technical manuals, work instructions and engineering documents'],
+    occupationSource: 'Industry-validated occupation analysis for aircraft gas turbine engine technicians, December 2026.',
+    progressionNote: 'Illustrative progression. Actual requirements depend on employers, experience and qualifications.',
+    education: 'SAIT Gas Turbine Technician certificate — see My Courses for its verified admission requirements',
+    salary: { low: '$52,000', high: '$117,000', note: 'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404): $25.00–$56.41/hr in Canada (median $39.00; Alberta median $44.50), × 2,080 hours. Wages updated November 18, 2026.' },
+    free: false,
+  },
+  {
+    id: 'engine_assembly_tech', sector: 'engine',
+    title: 'Engine Assembly Technician',
+    sectorLabel: 'Aircraft Engine & Gas Turbine',
+    tagline: 'Build engine modules and complete engines to exact specifications',
+    whatTheyDo: 'Engine assembly technicians build sub-assemblies, modules and complete engines in engine overhaul shops and engine manufacturing. They follow build instructions and tolerances, complete build documentation and prepare engines for testing.',
+    interests: ['Building things to an exact specification', 'Hands-on technical work', 'Following detailed instructions', 'Paying attention to detail', 'Working in a team'],
+    competencies: ['Mechanical reasoning', 'Precision', 'Attention to detail', 'Following technical instructions', 'Safety orientation', 'Teamwork'],
+    workBlocks: ['Build instructions — reading work instructions and engineering documents', 'Sub-assemblies — building sub-assemblies to specification', 'Modules — assembling engine modules and complete engines', 'Build documentation — recording each step and measurement', 'Pre-test — preparing the engine for the test cell'],
+    progression: ['Engine Assembly Technician', 'Senior Assembly Technician', 'Engine Build Lead', 'Test or Quality Specialist', 'Supervisor'],
+    journey: [
+      { title: 'Gas Turbine Technician Certificate', body: 'Learn gas turbine engine systems and hands-on shop practice in SAIT’s Gas Turbine Technician certificate. Through the Fuel the Future Initiative, Lufthansa Technik Canada sponsors selected students with tuition, tools and a paid salary during training.', tags: ['SAIT certificate', 'Fuel the Future'] },
+      { title: 'Assembly Technician Trainee', body: 'Start on the build floor of an engine overhaul shop or engine manufacturer — for example Lufthansa Technik Canada in Calgary, or StandardAero, which services commercial engines in Winnipeg and Calgary.', tags: ['Engine MRO', 'On-the-job training'] },
+      { title: 'Engine Assembly Technician', body: 'Build sub-assemblies, modules and complete engines to specification, and complete the build records before each engine goes to test.', tags: ['Sub-assemblies', 'Modules', 'Build records'] },
+      { title: 'Senior Roles', body: 'With experience, move into senior assembly technician, build lead, test or quality specialist, or supervisor roles. Requirements depend on the employer, your experience and your qualifications.', tags: ['Experience-based', 'Illustrative'] }
+    ],
+    licenceSource: 'Transport Canada',
+    licenceType: 'Engine work in an approved maintenance organization (AMO)',
+    credentialNote: 'Engine shops are Transport Canada approved maintenance organizations (AMOs). The entry credential is SAIT’s Gas Turbine Technician certificate. Aircraft Maintenance Engineer (AME) is a separate career with its own Transport Canada licence.',
+    journeyLabel: 'Career Pathway Map · Engine maintenance, repair and overhaul',
+    image: '/media/careers/gas-turbine-technician.webp',
+    imageAlt: 'A turbofan engine with its cowlings open on a maintenance stand in a hangar',
+    roleTracks: [
+      { name: 'Inspection', text: 'Inspect engines when they arrive and parts after disassembly, record what you find and decide what needs rework.' },
+      { name: 'Disassembly & assembly', text: 'Take engines apart module by module, clean parts, then rebuild sub-assemblies and modules with full build records.' },
+      { name: 'Testing', text: 'Prepare engines for the test cell, run them and inspect them afterwards before they return to service.' }
+    ],
+    roleTracksNote: 'Some employers split the job into these tracks, and you can start in any one of them.',
+    subjects: [
+      { name: 'Mathematics', why: 'Mechanical and technical reasoning' },
+      { name: 'Physics', why: 'Energy, forces and mechanical systems' },
+      { name: 'English', why: 'Technical documentation and communication' },
+      { name: 'Computer Science', why: 'Digital systems and technical information' },
+      { name: 'Career and Technology Studies', why: 'Practical and mechanical career exploration' }
+    ],
+    postSecondary: { programId: 'sait_gas_turbine', name: 'SAIT — Gas Turbine Technician', url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
+    initiative: {
+      name: 'Fuel the Future — Lufthansa Technik Canada and SAIT',
+      text: 'Lufthansa Technik Canada’s Fuel the Future Initiative, in partnership with SAIT, selects 10 students for SAIT’s 30-week Aircraft Gas Turbine Technician Program, with full tuition coverage, professional tools and learning material, and a paid salary throughout the training. On completion, students can step into an Engine Mechanic Trainee role at Lufthansa Technik Canada.',
+      when: 'Application period opens fall 2026 for the spring 2027 Gas Turbine intake.',
+      url: 'https://www.sait.ca/fuel-the-future', source: 'https://www.lufthansa-technik.com/en/canada', checked: '2026-12-08'
+    },
+    foundations: ['Mechanical aptitude and an understanding of engine systems and components', 'Safe maintenance practices, quality standards and regulatory requirements', 'Reading technical manuals, work instructions and engineering documents'],
+    occupationSource: 'Industry-validated occupation analysis for aircraft gas turbine engine technicians, December 2026.',
+    progressionNote: 'Illustrative progression. Actual requirements depend on employers, experience and qualifications.',
+    education: 'SAIT Gas Turbine Technician certificate — see My Courses for its verified admission requirements',
+    salary: { low: '$52,000', high: '$117,000', note: 'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404): $25.00–$56.41/hr in Canada (median $39.00; Alberta median $44.50), × 2,080 hours. Wages updated November 18, 2026.' },
+    free: false,
+    salaryNoteExtra: 'In engine manufacturing, assembly jobs can fall under NOC 93200 (aircraft assemblers) — check Job Bank for that group.',
   },
 ];
 
@@ -5919,27 +6076,27 @@ function applyRole(role, animate) {
 // ── Counsellor Session ───────────────────────────────────────────
 var CS_ACTIVITIES = [
   { id:'problem_solving',  label:'Solving problems / puzzles',       pathways:['atc','fss','aerospace_eng','aviation_tech','avionics'] },
-  { id:'working_hands',    label:'Working with hands / tools',       pathways:['ame','avionics','structures','gas_turbine','aerospace_mfg'] },
+  { id:'working_hands',    label:'Working with hands / tools',       pathways:['ame','avionics','structures','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','aerospace_mfg'] },
   { id:'outdoors',         label:'Working outdoors / on the move',   pathways:['pilot','uav','airport_ops','ground_ops'] },
   { id:'technology',       label:'Technology / computers / systems', pathways:['aviation_tech','avionics','uav','aerospace_eng','atc'] },
   { id:'helping_people',   label:'Helping people / customer focus',  pathways:['customer_ops','fss','pilot','airport_ops'] },
-  { id:'precision',        label:'Precision / attention to detail',  pathways:['ame','avionics','structures','gas_turbine','atc'] },
+  { id:'precision',        label:'Precision / attention to detail',  pathways:['ame','avionics','structures','gas_turbine','engine_component_tech','engine_assembly_tech','atc'] },
   { id:'leadership',       label:'Leadership / coordinating teams',  pathways:['pilot','atc','airport_ops','cargo','aerospace_mfg'] },
   { id:'science_math',     label:'Science / math / engineering',     pathways:['aerospace_eng','aerospace_mfg','aviation_tech','gas_turbine'] },
   { id:'communication',    label:'Communication / language',         pathways:['atc','fss','customer_ops','pilot'] },
   { id:'logistics',        label:'Planning / logistics / operations',pathways:['cargo','ground_ops','airport_ops','fss','dispatcher'] },
   { id:'creative',         label:'Creative / design / visual',       pathways:['uav','aerospace_mfg','aerospace_eng'] },
-  { id:'physical',         label:'Physical / active / hands-on',     pathways:['ame','structures','gas_turbine','ground_ops'] },
+  { id:'physical',         label:'Physical / active / hands-on',     pathways:['ame','structures','gas_turbine','engine_mechanic','ground_ops'] },
 ];
 
 var CS_STRENGTHS = [
   { id:'spatial',      label:'Spatial reasoning',               pathways:['pilot','atc','aerospace_eng','structures'] },
   { id:'analytical',   label:'Analytical thinking',             pathways:['atc','aerospace_eng','aviation_tech','fss','avionics'] },
-  { id:'mechanical',   label:'Mechanical aptitude',             pathways:['ame','gas_turbine','structures','avionics'] },
+  { id:'mechanical',   label:'Mechanical aptitude',             pathways:['ame','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','structures','avionics'] },
   { id:'calm',         label:'Calm under pressure',             pathways:['pilot','atc','fss','ame'] },
   { id:'communication',label:'Strong communicator',             pathways:['atc','fss','customer_ops','pilot','dispatcher'] },
   { id:'teamwork',     label:'Works well in teams',             pathways:['ground_ops','cargo','airport_ops','aerospace_mfg'] },
-  { id:'independent',  label:'Works well independently',        pathways:['uav','ame','structures','gas_turbine'] },
+  { id:'independent',  label:'Works well independently',        pathways:['uav','ame','structures','gas_turbine','engine_component_tech'] },
   { id:'tech',         label:'Technical / electronics',         pathways:['avionics','aviation_tech','aerospace_eng','gas_turbine'] },
   { id:'leadership',   label:'Demonstrated leadership',         pathways:['pilot','atc','airport_ops','aerospace_mfg'] },
   { id:'math',         label:'Strong in math / physics',        pathways:['aerospace_eng','pilot','atc','gas_turbine'] },
@@ -5949,7 +6106,7 @@ var CS_STRENGTHS = [
 
 var CS_DIRECTIONS = [
   { id:'flying',       label:'Flying / being in the air',    pathways:['pilot','uav'] },
-  { id:'maintenance',  label:'Keeping aircraft airworthy',   pathways:['ame','avionics','structures','gas_turbine'] },
+  { id:'maintenance',  label:'Keeping aircraft airworthy',   pathways:['ame','avionics','structures','gas_turbine','engine_mechanic','engine_component_tech'] },
   { id:'control',      label:'Air traffic / communications', pathways:['atc','fss'] },
   { id:'ground',       label:'Airport / ground operations',  pathways:['airport_ops','ground_ops','cargo','customer_ops'] },
   { id:'engineering',  label:'Engineering / design / tech',  pathways:['aerospace_eng','aerospace_mfg','aviation_tech'] },
@@ -6134,9 +6291,13 @@ function renderPathwayList() {
   const list = document.getElementById('pathwayList');
   const label = document.getElementById('pathwayListLabel');
   const filtered = activeSector === 'all' ? PATHWAYS : PATHWAYS.filter(p => p.sector === activeSector);
+  document.querySelectorAll('#sectorGrid .sector-card').forEach(function (card) {
+    var k = card.dataset.sector, n = k === 'all' ? PATHWAYS.length : PATHWAYS.filter(function (x) { return x.sector === k; }).length;
+    var el = card.querySelector('.sector-count'); if (el) el.textContent = n + (n === 1 ? ' pathway' : ' pathways');
+  });
   const isFreeUser = navigatorPlan === 'free';
   label.textContent = activeSector === 'all'
-    ? 'All 15 Pathways'
+    ? 'All 18 Pathways'
     : (SECTORS[activeSector]?.name || '') + ' — ' + filtered.length + (filtered.length === 1 ? ' pathway' : ' pathways');
   list.innerHTML = filtered.map(p => {
     const code = SECTORS[p.sector]?.code || '';
@@ -6201,10 +6362,10 @@ function openPathway(id) {
     detail.style.display = 'block';
     detail.innerHTML = `<div class="gate"><div class="gate-card">
       <div class="gate-title">${p.title} — Premium</div>
-      <p class="gate-body">This career profile is available to Premium subscribers. Upgrade to explore all 15 aviation and aerospace careers with full pathway maps, salary data, and education directories.</p>
+      <p class="gate-body">This career profile is available to Premium subscribers. Upgrade to explore all 18 aviation and aerospace careers with full pathway maps, salary data, and education directories.</p>
       <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span></div>
       <div class="gate-features">
-        <div class="gate-feature">All 15 complete career profiles</div>
+        <div class="gate-feature">All 18 complete career profiles</div>
         <div class="gate-feature">Full step-by-step pathway maps</div>
         <div class="gate-feature">LMI-sourced salary data</div>
         <div class="gate-feature">Full ACIA™ career chat</div>
@@ -6235,7 +6396,7 @@ function openPathway(id) {
     <div class="gate">
       <div class="gate-card">
         <div class="gate-title">Full Pathway Map — Premium</div>
-        <p class="gate-body">Unlock the complete interactive career journey, salary data, and education directory for all 15 pathways.</p>
+        <p class="gate-body">Unlock the complete interactive career journey, salary data, and education directory for all 18 pathways.</p>
         <div class="gate-price"><span class="gate-price-amount">$49.99</span><span class="gate-price-period">/school year or $7.99/month CAD · 7-day free trial</span></div>
         <div class="gate-features">
           <div class="gate-feature">Complete step-by-step pathway maps</div>
@@ -6376,6 +6537,9 @@ const COMPETENCY_WEIGHTS = {
   aerospace_eng: { technical:4, analytical:5, spatial:5, communication:3, precision:4, leadership:3, digital:5, physical:1 },
   aviation_tech: { technical:3, analytical:4, spatial:3, communication:3, precision:3, leadership:2, digital:5, physical:1 },
   gas_turbine:   { technical:5, analytical:3, spatial:3, communication:2, precision:5, leadership:3, digital:2, physical:4 },
+  engine_mechanic:       { technical:5, analytical:3, spatial:3, communication:2, precision:5, leadership:2, digital:2, physical:4 },
+  engine_component_tech: { technical:4, analytical:4, spatial:3, communication:2, precision:5, leadership:2, digital:3, physical:3 },
+  engine_assembly_tech:  { technical:5, analytical:2, spatial:4, communication:2, precision:5, leadership:2, digital:2, physical:4 },
 };
 
 /* Preference adjustments: how much each preference setting nudges a pathway score */
@@ -6389,7 +6553,7 @@ const PREF_ADJUSTMENTS = {
     team:    { atc: +0.06, fss: +0.05, airport_ops: +0.06, customer_ops: +0.05 },
   },
   focus: {
-    detail:    { ame: +0.05, avionics: +0.05, structures: +0.04, aerospace_mfg: +0.04, atc: +0.05 },
+    detail:    { ame: +0.05, avionics: +0.05, structures: +0.04, aerospace_mfg: +0.04, atc: +0.05, engine_component_tech: +0.05, engine_assembly_tech: +0.04 },
     bigpicture:{ pilot: +0.05, atc: +0.04, airport_ops: +0.06, aerospace_eng: +0.05 },
   },
   people: {
@@ -6397,7 +6561,7 @@ const PREF_ADJUSTMENTS = {
     highpeople: { customer_ops: +0.1, fss: +0.07, airport_ops: +0.06 },
   },
   education: {
-    college:    { ame: +0.06, avionics: +0.05, structures: +0.05, aerospace_mfg: +0.05, ground_ops: +0.04 },
+    college:    { ame: +0.06, avionics: +0.05, structures: +0.05, aerospace_mfg: +0.05, ground_ops: +0.04, gas_turbine: +0.05, engine_mechanic: +0.05, engine_component_tech: +0.04, engine_assembly_tech: +0.04 },
     university: { aerospace_eng: +0.08, aviation_tech: +0.06, pilot: +0.04, atc: +0.04 },
   },
 };
@@ -7565,7 +7729,7 @@ function aciaIndex(text, storyBaseline) {
     // ── Maintenance & Structures ───────────────────────────────────
     { label:'hands-on maintenance',
       w:['mainten','mechanic','airworth','certif','sign-off','release','fix','repair','inspect','inspection','tools','wrench','aircraft systems'],
-      c:['ame','gas_turbine','structures'] },
+      c:['ame','gas_turbine','engine_mechanic','structures'] },
     { label:'electronics & diagnostics',
       w:['avion','electronics','circuit','sensor','instrument','diagnostic','fault','wiring','avionics','display'],
       c:['avionics','aviation_tech'] },
@@ -7574,7 +7738,7 @@ function aciaIndex(text, storyBaseline) {
       c:['structures','aerospace_mfg'] },
     { label:'engines & power systems',
       w:['turbine','gas turbine','jet engine','engine','power plant','thrust','combustion','overhaul'],
-      c:['gas_turbine','ame','aerospace_eng'] },
+      c:['gas_turbine','engine_mechanic','engine_assembly_tech','ame','aerospace_eng'] },
     // ── Air Traffic & Navigation ───────────────────────────────────
     { label:'air traffic & coordination',
       w:['control','atc','radar','airspace','sequenc','traffic','tower','approach','clearance','coordinate aircraft','direct flights'],
@@ -7618,7 +7782,7 @@ function aciaIndex(text, storyBaseline) {
       c:['pilot','uav','fss','cargo'] },
     { label:'precision & safety',
       w:['precision','detail','careful','exact','safety','safe','critical','accurate'],
-      c:['ame','avionics','atc','structures','gas_turbine'] },
+      c:['ame','avionics','atc','structures','gas_turbine','engine_component_tech'] },
     { label:'creativity & building',
       w:['creat','innovat','make','construct','build something','invent','prototype'],
       c:['aerospace_eng','aerospace_mfg','aviation_tech','structures'] },
@@ -7627,7 +7791,7 @@ function aciaIndex(text, storyBaseline) {
       c:['atc','pilot','airport_ops','ground_ops'] },
     { label:'hands-on & practical work',
       w:['physical','hands','tool','workshop','practical','tangible','tactile'],
-      c:['ame','structures','ground_ops','gas_turbine','aerospace_mfg'] },
+      c:['ame','structures','ground_ops','gas_turbine','engine_mechanic','aerospace_mfg'] },
     { label:'science & technology',
       w:['tech','technology','digital','computer','software','data','system','science','math'],
       c:['avionics','aviation_tech','aerospace_eng','uav'] }
@@ -7959,12 +8123,15 @@ var VIDEO_PATHWAY_MAP = [
                 atc:['regulate','rules','airspace','control'],
                 pilot:['pilot','fly','operate'] } },
   // Video 2: Aerospace Engineering & Manufacturing
-  { default: ['ame','aerospace_eng','avionics','structures','gas_turbine'],
+  { default: ['ame','aerospace_eng','avionics','structures','gas_turbine','engine_mechanic'],
     keywords: { ame:['maintain','repair','fix','mechanic','technician','hands'],
                 aerospace_eng:['design','engineer','build','create','develop'],
                 avionics:['electronics','avionics','systems','wiring','instrument'],
                 structures:['structure','build','assemble','fabricate','material'],
-                gas_turbine:['engine','turbine','power','propulsion','thrust'] } }
+                gas_turbine:['engine','turbine','power','propulsion','thrust'],
+                engine_mechanic:['engine','overhaul','rebuild','repair','mechanic'],
+                engine_component_tech:['parts','inspect','measure','balance','component'],
+                engine_assembly_tech:['assemble','build','module','engine','precision'] } }
 ];
 
 function getPathwaySuggestions(videoIdx, text) {
@@ -8197,7 +8364,10 @@ function computeGuidedResults() {
   if (allText.match(/build|assembl|manufactur/)) { scores['aerospace_mfg'] = (scores['aerospace_mfg']||0) + 10; }
   if (allText.match(/control|tower|atc/)) { scores['atc'] = (scores['atc']||0) + 10; }
   if (allText.match(/engineer|design|aerospace/)) { scores['aerospace_eng'] = (scores['aerospace_eng']||0) + 10; }
-  if (allText.match(/turbine|engine|overhaul|mro|jet engine|propulsion/)) { scores['gas_turbine'] = (scores['gas_turbine']||0) + 10; }
+  if (allText.match(/turbine|engine|overhaul|mro|jet engine|propulsion/)) { scores['gas_turbine'] = (scores['gas_turbine']||0) + 10; scores['engine_mechanic'] = (scores['engine_mechanic']||0) + 8; }
+  if (allText.match(/overhaul|rebuild|take apart|engine mechanic/)) { scores['engine_mechanic'] = (scores['engine_mechanic']||0) + 4; }
+  if (allText.match(/component|balanc|measur|inspect parts|precision/)) { scores['engine_component_tech'] = (scores['engine_component_tech']||0) + 8; }
+  if (allText.match(/assembl|build engines|engine build|put together/)) { scores['engine_assembly_tech'] = (scores['engine_assembly_tech']||0) + 8; }
 
   var ranked = PATHWAYS.map(function(p){ return {pathway:p, score: scores[p.id]||0}; })
     .sort(function(a,b){ return b.score - a.score; })
@@ -8221,6 +8391,9 @@ function computeGuidedResults() {
     aerospace_eng: 'Your interest in design, engineering, and innovation points toward this career.',
     aviation_tech: 'Your interest in digital systems and aviation technology aligns with this pathway.',
     gas_turbine:   'Your interest in hands-on engine work and mechanical precision maps closely to turbine maintenance.',
+    engine_mechanic: 'Your interest in taking engines apart, repairing and rebuilding them points to engine mechanic work.',
+    engine_component_tech: 'Your interest in precise inspection and measurement fits engine component work.',
+    engine_assembly_tech: 'Your interest in building things to exact specifications fits engine assembly work.',
   };
 
   // Build interest summary
@@ -8550,6 +8723,122 @@ const COMPARE_CAREERS = [
     roi:{cost:44000,breakEven:0.7},
     regions:{AB:{entry:74000,y10:142000},BC:{entry:75000,y10:145000},ON:{entry:78000,y10:150000},QC:{entry:70000,y10:135000}},
     salaryNote:'NOC 21320 / 21310 (Aerospace/systems engineers). Job Bank Canada median: $52.00/hr. TS-cleared senior roles: $70–$90/hr. Source: Job Bank Canada NOC 21310/21320; Engineers Canada 2023; CSA/MDA/DND public compensation data.',
+    free:false,
+  },
+  {
+    id:'gas_turbine', title:'Gas Turbine Technician', sector:'Aircraft Engine & Gas Turbine', col:'#e67e22',
+    tagline:'Inspect, maintain, repair, overhaul and test gas turbine engines used in aviation, industrial operations and power generation.',
+    entryRequire:'SAIT admission: English 30-1 or 30-2, Math 30-1 or 30-2 and one Grade 12 science (50% each)',
+    timeToEntry:'SAIT Gas Turbine Technician certificate: two semesters',
+    trainingCost:{low:14755,high:16255,note:'SAIT 2026/27 domestic: $12,990 tuition (30 credits × $433) + $1,764.50 fees; books about $1,000–$1,500. Fuel the Future covers tuition for selected students.'},
+    paidPathway:'Fuel the Future (Lufthansa Technik Canada and SAIT): 10 selected students get tuition, tools and a paid salary, then an Engine Mechanic Trainee role',
+    education:'SAIT Gas Turbine Technician certificate',
+    jobDemand:'Good — Job Bank job prospects in Alberta (NOC 72404)',
+    jobDemandLevel:4,
+    demand_note:'Engine shops include Lufthansa Technik Canada (Calgary) and StandardAero (Winnipeg, Calgary)',
+    demand_sources:'Job Bank Canada, NOC 72404 Alberta outlook (checked 2026-12-08)',
+    licences:['SAIT Gas Turbine Technician certificate','Work within a Transport Canada approved maintenance organization'],
+    progression:[
+      {stage:'Gas Turbine Technician',years:'',cert:'SAIT certificate',detail:'Entry role in an engine shop.',certs:[]},
+      {stage:'Aircraft Engine Mechanic',years:'',cert:'',detail:'Repair, overhaul and rebuild engines.',certs:[]},
+      {stage:'Senior Engine Mechanic',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Engine Maintenance Team Lead',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Technical Specialist or Supervisor',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]}
+    ],
+    entryRoutes:[
+      {route:'SAIT certificate',duration:'2 semesters',cost:'$14.8K–$16.3K',funded:false,note:'Tuition, fees and books, 2026/27 domestic.'},
+      {route:'Fuel the Future (sponsored)',duration:'SAIT program',cost:'Tuition covered + paid salary',funded:true,note:'10 selected students; Engine Mechanic Trainee role at Lufthansa Technik Canada.'},
+    ],
+    salary:{entry:52000,year5:81120,year10:117330,senior:117330},
+    regions:{AB:{entry:69990,y10:133120},BC:{entry:62400,y10:119995},ON:{entry:45760,y10:108576},QC:{entry:57200,y10:118560}},
+    salaryNote:'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404), wages updated November 18, 2026: Canada low / median / high $25.00 / $39.00 / $56.41 per hour. Entry = low wage, 5 years = median, 10 years = high wage, each × 2,080 hours; provinces use their own low and high.',
+    free:false,
+  },
+  {
+    id:'engine_mechanic', title:'Aircraft Engine Mechanic', sector:'Aircraft Engine & Gas Turbine', col:'#d35400',
+    tagline:'Repair, overhaul and rebuild aircraft engines in an engine shop.',
+    entryRequire:'SAIT admission: English 30-1 or 30-2, Math 30-1 or 30-2 and one Grade 12 science (50% each)',
+    timeToEntry:'SAIT Gas Turbine Technician certificate: two semesters',
+    trainingCost:{low:14755,high:16255,note:'SAIT 2026/27 domestic: $12,990 tuition (30 credits × $433) + $1,764.50 fees; books about $1,000–$1,500. Fuel the Future covers tuition for selected students.'},
+    paidPathway:'Fuel the Future (Lufthansa Technik Canada and SAIT): 10 selected students get tuition, tools and a paid salary, then an Engine Mechanic Trainee role',
+    education:'SAIT Gas Turbine Technician certificate',
+    jobDemand:'Good — Job Bank job prospects in Alberta (NOC 72404)',
+    jobDemandLevel:4,
+    demand_note:'Engine shops include Lufthansa Technik Canada (Calgary) and StandardAero (Winnipeg, Calgary)',
+    demand_sources:'Job Bank Canada, NOC 72404 Alberta outlook (checked 2026-12-08)',
+    licences:['SAIT Gas Turbine Technician certificate','Work within a Transport Canada approved maintenance organization'],
+    progression:[
+      {stage:'Engine Mechanic Trainee',years:'',cert:'SAIT certificate',detail:'Start in an engine MRO shop.',certs:[]},
+      {stage:'Aircraft Engine Mechanic',years:'',cert:'',detail:'Repair, overhaul and rebuild engines.',certs:[]},
+      {stage:'Senior Engine Mechanic',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Engine Maintenance Team Lead',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Technical Specialist or Supervisor',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]}
+    ],
+    entryRoutes:[
+      {route:'SAIT certificate',duration:'2 semesters',cost:'$14.8K–$16.3K',funded:false,note:'Tuition, fees and books, 2026/27 domestic.'},
+      {route:'Fuel the Future (sponsored)',duration:'SAIT program',cost:'Tuition covered + paid salary',funded:true,note:'10 selected students; Engine Mechanic Trainee role at Lufthansa Technik Canada.'},
+    ],
+    salary:{entry:52000,year5:81120,year10:117330,senior:117330},
+    regions:{AB:{entry:69990,y10:133120},BC:{entry:62400,y10:119995},ON:{entry:45760,y10:108576},QC:{entry:57200,y10:118560}},
+    salaryNote:'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404), wages updated November 18, 2026: Canada low / median / high $25.00 / $39.00 / $56.41 per hour. Entry = low wage, 5 years = median, 10 years = high wage, each × 2,080 hours; provinces use their own low and high.',
+    free:false,
+  },
+  {
+    id:'engine_component_tech', title:'Engine Component Technician', sector:'Aircraft Engine & Gas Turbine', col:'#f39c12',
+    tagline:'Inspect, repair and balance engine parts and modules.',
+    entryRequire:'SAIT admission: English 30-1 or 30-2, Math 30-1 or 30-2 and one Grade 12 science (50% each)',
+    timeToEntry:'SAIT Gas Turbine Technician certificate: two semesters',
+    trainingCost:{low:14755,high:16255,note:'SAIT 2026/27 domestic: $12,990 tuition (30 credits × $433) + $1,764.50 fees; books about $1,000–$1,500. Fuel the Future covers tuition for selected students.'},
+    paidPathway:'Fuel the Future (Lufthansa Technik Canada and SAIT): 10 selected students get tuition, tools and a paid salary, then an Engine Mechanic Trainee role',
+    education:'SAIT Gas Turbine Technician certificate',
+    jobDemand:'Good — Job Bank job prospects in Alberta (NOC 72404)',
+    jobDemandLevel:4,
+    demand_note:'Engine shops include Lufthansa Technik Canada (Calgary) and StandardAero (Winnipeg, Calgary)',
+    demand_sources:'Job Bank Canada, NOC 72404 Alberta outlook (checked 2026-12-08)',
+    licences:['SAIT Gas Turbine Technician certificate','Work within a Transport Canada approved maintenance organization'],
+    progression:[
+      {stage:'Engine Component Technician',years:'',cert:'SAIT certificate',detail:'Inspect, rework and balance parts.',certs:[]},
+      {stage:'Senior Component Technician',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Component Inspector',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Quality or Technical Specialist',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Shop Supervisor',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]}
+    ],
+    entryRoutes:[
+      {route:'SAIT certificate',duration:'2 semesters',cost:'$14.8K–$16.3K',funded:false,note:'Tuition, fees and books, 2026/27 domestic.'},
+      {route:'Fuel the Future (sponsored)',duration:'SAIT program',cost:'Tuition covered + paid salary',funded:true,note:'10 selected students; Engine Mechanic Trainee role at Lufthansa Technik Canada.'},
+    ],
+    salary:{entry:52000,year5:81120,year10:117330,senior:117330},
+    regions:{AB:{entry:69990,y10:133120},BC:{entry:62400,y10:119995},ON:{entry:45760,y10:108576},QC:{entry:57200,y10:118560}},
+    salaryNote:'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404), wages updated November 18, 2026: Canada low / median / high $25.00 / $39.00 / $56.41 per hour. Entry = low wage, 5 years = median, 10 years = high wage, each × 2,080 hours; provinces use their own low and high.',
+    free:false,
+  },
+  {
+    id:'engine_assembly_tech', title:'Engine Assembly Technician', sector:'Aircraft Engine & Gas Turbine', col:'#ca6f1e',
+    tagline:'Build engine modules and complete engines to exact specifications.',
+    entryRequire:'SAIT admission: English 30-1 or 30-2, Math 30-1 or 30-2 and one Grade 12 science (50% each)',
+    timeToEntry:'SAIT Gas Turbine Technician certificate: two semesters',
+    trainingCost:{low:14755,high:16255,note:'SAIT 2026/27 domestic: $12,990 tuition (30 credits × $433) + $1,764.50 fees; books about $1,000–$1,500. Fuel the Future covers tuition for selected students.'},
+    paidPathway:'Fuel the Future (Lufthansa Technik Canada and SAIT): 10 selected students get tuition, tools and a paid salary, then an Engine Mechanic Trainee role',
+    education:'SAIT Gas Turbine Technician certificate',
+    jobDemand:'Good — Job Bank job prospects in Alberta (NOC 72404)',
+    jobDemandLevel:4,
+    demand_note:'Engine shops include Lufthansa Technik Canada (Calgary) and StandardAero (Winnipeg, Calgary)',
+    demand_sources:'Job Bank Canada, NOC 72404 Alberta outlook (checked 2026-12-08)',
+    licences:['SAIT Gas Turbine Technician certificate','Work within a Transport Canada approved maintenance organization'],
+    progression:[
+      {stage:'Engine Assembly Technician',years:'',cert:'SAIT certificate',detail:'Build sub-assemblies and modules.',certs:[]},
+      {stage:'Senior Assembly Technician',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Engine Build Lead',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Test or Quality Specialist',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]},
+      {stage:'Supervisor',years:'',cert:'',detail:'Illustrative — depends on the employer.',certs:[]}
+    ],
+    entryRoutes:[
+      {route:'SAIT certificate',duration:'2 semesters',cost:'$14.8K–$16.3K',funded:false,note:'Tuition, fees and books, 2026/27 domestic.'},
+      {route:'Fuel the Future (sponsored)',duration:'SAIT program',cost:'Tuition covered + paid salary',funded:true,note:'10 selected students; Engine Mechanic Trainee role at Lufthansa Technik Canada.'},
+    ],
+    salary:{entry:52000,year5:81120,year10:117330,senior:117330},
+    regions:{AB:{entry:69990,y10:133120},BC:{entry:62400,y10:119995},ON:{entry:45760,y10:108576},QC:{entry:57200,y10:118560}},
+    salaryNote:'Job Bank Canada, Aircraft Engine Repair and Overhaul Mechanic (NOC 72404), wages updated November 18, 2026: Canada low / median / high $25.00 / $39.00 / $56.41 per hour. Entry = low wage, 5 years = median, 10 years = high wage, each × 2,080 hours; provinces use their own low and high.',
     free:false,
   },
 ];
@@ -9543,6 +9832,9 @@ var MC_CAREER_TOPICS = {
   aerospace_eng: ['math', 'science', 'flight', 'tech'],
   aviation_tech: ['tech', 'science', 'flight'],
   gas_turbine: ['hands_on', 'science'],
+  engine_mechanic: ['hands_on', 'science'],
+  engine_component_tech: ['hands_on', 'math', 'science'],
+  engine_assembly_tech: ['hands_on', 'math'],
   eng_professional: ['math', 'science', 'tech'],
   eng_technologist: ['math', 'tech', 'hands_on'],
   registered_nurse: ['helping', 'science', 'communication'],
@@ -9615,7 +9907,7 @@ var MC_PROGRAMS = [
     notes: ['Applicants must also demonstrate English language proficiency.'],
     url: 'https://sait.ca/programs-and-courses/certificates/aircraft-structures-technician' },
 
-  { id: 'sait_gas_turbine', type: 'college', name: 'Gas Turbine Technician (certificate)', inst: 'SAIT', careers: ['gas_turbine'],
+  { id: 'sait_gas_turbine', type: 'college', name: 'Gas Turbine Technician (certificate)', inst: 'SAIT', careers: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'],
     routes: [{ reqs: [ { any: ['ela30_1', 'ela30_2'], min: 50 }, { any: ['math30_1', 'math30_2'], min: 50 },
       { any: ['bio30', 'chem30', 'phys30', 'sci30'], min: 50, label: 'One Grade 12 science' } ] }],
     notes: ['SAIT asks for one Grade 12 science course but doesn’t list which; Alberta’s Grade 12 sciences (Biology 30, Chemistry 30, Physics 30, Science 30) are counted here — confirm your course with SAIT.', 'Applicants must also demonstrate English language proficiency.'],
@@ -11859,8 +12151,8 @@ function schStatus(name, today) {
 // Built from the verified listings already on the page (name, badge, description,
 // tags, official link) — nothing is added or changed in the facts themselves.
 var schFilter = 'all';
-var SCH_AREAS = { pilot: /pilot|flight training|glider|fixed-wing|\b[PC]PL\b/i, maint: /AME|aircraft maintenance/i, atc: /\bATC\b|air traffic/i, rpas: /RPAS|drone|unmanned/i, aero: /aerospace|aeronautics/i };
-var SCH_CAREER_AREA = { pilot: 'pilot', uav: 'rpas', aerospace_eng: 'aero', aerospace_mfg: 'aero', ame: 'maint', avionics: 'maint', structures: 'maint', gas_turbine: 'maint', atc: 'atc', fss: 'atc' };
+var SCH_AREAS = { pilot: /pilot|flight training|glider|fixed-wing|\b[PC]PL\b/i, maint: /AME|aircraft maintenance/i, atc: /\bATC\b|air traffic/i, rpas: /RPAS|drone|unmanned/i, aero: /aerospace|aeronautics/i, engine: /gas turbine|aircraft engine|engine repair/i };
+var SCH_CAREER_AREA = { pilot: 'pilot', uav: 'rpas', aerospace_eng: 'aero', aerospace_mfg: 'aero', ame: 'maint', avionics: 'maint', structures: 'maint', gas_turbine: 'engine', engine_mechanic: 'engine', engine_component_tech: 'engine', engine_assembly_tech: 'engine', atc: 'atc', fss: 'atc' };
 function schCards() { return Array.prototype.slice.call(document.querySelectorAll('#tab-scholarships .resource-grid .resource-card')); }
 function schData(card) {
   if (card._sch) return card._sch;
