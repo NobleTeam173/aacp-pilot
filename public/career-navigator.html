@@ -549,6 +549,10 @@ video.photo-img{background:#000}
 .s3-card h4{font-size:13px;font-weight:800;margin:0 0 6px;color:var(--fg)}
 .s3-card p{font-size:13px;color:var(--fg2);line-height:1.55;margin:0 0 8px}
 .s3-area{border-color:color-mix(in srgb,var(--crimson) 40%,var(--border));color:var(--crimson)}
+.s3-ind{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.5}
+.s3-ind:first-of-type{border-top:0}
+.s3-ind strong{color:var(--fg)}
+.s3-ind span{color:var(--fg2)}
 .s3-pref{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--fg);margin:0 6px 6px 0}
 .s-slide .disc-video-note{margin:-2px 2px 8px}
 .photo-overlay-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:#fff;line-height:1.2}
@@ -2459,6 +2463,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         </div>
         <div id="s3Prefs"></div>
         <div id="s3MatchCards" style="display:flex;flex-direction:column;gap:12px;margin:8px 0 16px"></div>
+        <div id="s3Industries"></div>
         <div id="s3Ame"></div>
         <div id="s3Pipeline"></div>
         <button onclick="s3Reset()" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--fg2);font-size:13px;font-weight:600;cursor:pointer;margin-top:8px">Explore Again</button>
@@ -8240,7 +8245,36 @@ function s3Finish() {
       + '<p style="margin:6px 0 0;font-size:12px;color:var(--fg3)">Your interests point towards these competency areas, which engine careers use every day. They are areas to explore and build, not a measure of your skills.</p></div>'
     : '<div class="s3-card"><p style="margin:0">You haven&#8217;t picked any preferences yet — that&#8217;s okay. Here are the engine careers from this story to explore.</p></div>';
   var cards = document.getElementById('s3MatchCards');
-  if (cards) aciaRenderIndex(result, cards);
+  if (cards) {
+    // Career pathways to explore: always the four Aircraft Engine & Gas Turbine careers,
+    // ordered by how many of the student's interests connect to each.
+    cards.innerHTML = '';
+    var hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--fg3);text-transform:uppercase;margin:8px 0 0';
+    hdr.textContent = 'Career pathways to explore';
+    cards.appendChild(hdr);
+    S3_ENGINE.slice().sort(function (a, b) { return (result.index[b] || []).length - (result.index[a] || []).length; }).forEach(function (id) {
+      var tags = result.index[id] || [];
+      var card = aciaIndexCard(id, tags, !tags.length);
+      if (card) cards.appendChild(card);
+    });
+    var others = Object.keys(result.index).filter(function (id) { return S3_ENGINE.indexOf(id) === -1 && (result.index[id] || []).length; });
+    if (others.length) {
+      var o = document.createElement('div');
+      o.style.cssText = 'font-size:12px;color:var(--fg3);line-height:1.6';
+      o.innerHTML = 'Your interests also connect to: ' + others.map(function (id) {
+        var p = PATHWAYS.find(function (x) { return x.id === id; });
+        return p ? '<a href="#" onclick="openPathway(\'' + id + '\');showTab(\'explore\');return false" style="color:var(--crimson);font-weight:600">' + s3Esc(p.title) + '</a>' : '';
+      }).filter(Boolean).join(', ') + '.';
+      cards.appendChild(o);
+    }
+  }
+  var ind = document.getElementById('s3Industries');
+  if (ind) ind.innerHTML = '<div class="s3-card"><h4>Where engine skills can take you</h4>'
+    + '<div class="s3-ind"><strong>Aviation</strong><span>Airline engine shops and maintenance, repair and overhaul (MRO) facilities inspect and overhaul the engines that keep aircraft flying.</span></div>'
+    + '<div class="s3-ind"><strong>Aerospace</strong><span>Engine manufacturers build, assemble and test new engines, modules and parts to exact specifications.</span></div>'
+    + '<div class="s3-ind"><strong>Energy</strong><span>Gas turbines also power industrial operations and generate electricity, so engine skills can carry into the energy sector.</span></div>'
+    + '</div>';
   var ame = document.getElementById('s3Ame');
   if (ame) ame.innerHTML = '<div class="s3-card"><h4>A related, separate pathway</h4><p>Aircraft Maintenance Engineers (AMEs) maintain whole aircraft and certify them as safe to fly. It is a different career from engine shop roles, with its own Transport Canada licence.</p>'
     + '<button onclick="openPathway(\'ame\');showTab(\'explore\')" style="background:transparent;border:1px solid var(--crimson);color:var(--crimson);padding:5px 12px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-weight:600">Explore the AME pathway</button></div>';
