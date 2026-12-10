@@ -18,8 +18,7 @@
   --fg: #f6f1ec;
   --fg2: #c4bcb6;
   --fg3: #8f8680;
-  --gold: #c9a464;
-  --accent: #e8607e;
+  --accent: #e05575;
   --crimson: #80011f;
   --crimson-h: #9a0126;
   --crimson-soft: rgba(128,1,31,0.18);
@@ -539,15 +538,15 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 .btn-gold, .btn-primary, .form-submit, .pricing-cta.filled { background: linear-gradient(180deg, #9a0228, #7a011d); box-shadow: 0 6px 20px rgba(128,1,31,.35), inset 0 1px 0 rgba(255,255,255,.12); transition: transform .15s, box-shadow .15s; }
 .btn-primary:hover, .btn-gold:hover, .form-submit:hover { opacity: 1; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(128,1,31,.45), inset 0 1px 0 rgba(255,255,255,.12); }
 .btn-secondary { border: 1px solid var(--border2); background: rgba(255,255,255,.03); transition: border-color .15s, background .15s; }
-.btn-secondary:hover { border-color: var(--gold); background: rgba(201,164,100,.06); }
+.btn-secondary:hover { border-color: var(--accent); background: rgba(224,85,117,.06); }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; padding-top: 88px; padding-bottom: 96px; background:
   radial-gradient(900px 500px at 85% 20%, rgba(128,1,31,.28), transparent 60%),
-  radial-gradient(700px 400px at 0% 100%, rgba(201,164,100,.08), transparent 60%),
+  radial-gradient(700px 400px at 0% 100%, rgba(224,85,117,.08), transparent 60%),
   var(--bg); }
 .hero-split { max-width: 1180px; text-align: left; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
-.hero-eyebrow { background: none; padding: 0; color: var(--gold); letter-spacing: .14em; font-size: 12px; border-radius: 0; }
+.hero-eyebrow { background: none; padding: 0; color: var(--accent); letter-spacing: .14em; font-size: 12px; border-radius: 0; }
 .hero h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.04; letter-spacing: -.015em; margin-bottom: 24px; }
 .hero h1 em { color: var(--accent); }
 .hero-lead { margin: 0 0 16px; max-width: 560px; color: var(--fg); font-size: clamp(17px, 2vw, 20px); line-height: 1.6; }
@@ -558,7 +557,7 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 .hero-photo { position: absolute; inset: 0 0 60px 40px; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.05) contrast(1.05); }
 .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, transparent 40%, rgba(10,7,9,.65)); }
-.hero-device { position: absolute; left: 0; right: 48px; bottom: 0; background: var(--surface); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(201,164,100,.15); }
+.hero-device { position: absolute; left: 0; right: 48px; bottom: 0; background: var(--surface); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(224,85,117,.15); }
 .hero-device img { display: block; width: 100%; height: auto; background: #f4f1f6; }
 @media (max-width: 900px) {
   .hero { padding-top: 56px; padding-bottom: 64px; }
@@ -569,7 +568,7 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 }
 
 /* Stats */
-.trust-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: none; padding: 0; background: var(--bg2); border-color: rgba(201,164,100,.18); }
+.trust-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: none; padding: 0; background: var(--bg2); border-color: rgba(224,85,117,.18); }
 .trust-item { padding: 34px 20px; border-left: 1px solid var(--border); gap: 6px; }
 .trust-item:first-child { border-left: 0; }
 .trust-item strong { font-family: 'Fraunces', serif; font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; color: var(--fg); line-height: 1; letter-spacing: -.01em; }
@@ -579,7 +578,7 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 /* Sections */
 .section { padding-top: 104px; padding-bottom: 104px; }
 .section-alt { background: linear-gradient(180deg, var(--bg2), #0d090b); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.section-label { color: var(--gold); letter-spacing: .16em; font-size: 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.section-label { color: var(--accent); letter-spacing: .16em; font-size: 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .section-title { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.01em; line-height: 1.12; margin-bottom: 18px; }
 .section-lead { font-size: 17px; color: var(--fg2); max-width: 680px; margin-bottom: 44px; }
 @media (max-width: 700px) { .section { padding-top: 72px; padding-bottom: 72px; } }
@@ -587,12 +586,12 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 /* Foundation */
 .foundation { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: center; }
 .foundation .section-lead { margin-bottom: 18px; }
-.quote-card { position: relative; padding: 36px 34px; border-radius: 20px; background: linear-gradient(160deg, rgba(128,1,31,.30), rgba(22,16,19,.9) 60%); border: 1px solid rgba(201,164,100,.25); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.quote-card { position: relative; padding: 36px 34px; border-radius: 20px; background: linear-gradient(160deg, rgba(128,1,31,.30), rgba(22,16,19,.9) 60%); border: 1px solid rgba(224,85,117,.25); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
 .quote-num { font-family: 'Fraunces', serif; font-size: 76px; font-weight: 900; line-height: 1; color: var(--fg); }
 .quote-text { font-size: 17px; color: var(--fg); margin: 10px 0 18px; line-height: 1.5; }
 .quote-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .quote-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--fg2); padding-top: 10px; border-top: 1px solid var(--border); }
-.quote-list li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.quote-list li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 @media (max-width: 860px) { .foundation { grid-template-columns: 1fr; gap: 36px; } }
 
 /* Photo band */
@@ -608,7 +607,7 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .audience-card, .value-card { padding: 28px 26px; }
-.audience-card:hover, .value-card:hover, .pricing-card:hover { transform: translateY(-3px); border-color: rgba(201,164,100,.35); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.audience-card:hover, .value-card:hover, .pricing-card:hover { transform: translateY(-3px); border-color: rgba(224,85,117,.35); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
 .audience-card h3, .value-card h3 { font-size: 17px; margin-bottom: 8px; }
 .audience-card p, .value-card p { font-size: 15px; color: var(--fg2); line-height: 1.6; }
 .audience-grid, .value-grid { gap: 18px; }
@@ -633,15 +632,15 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 /* Pricing */
 .pricing-grid { align-items: stretch; gap: 20px; }
 .pricing-card { display: flex; flex-direction: column; padding: 34px 30px; }
-.pricing-card.featured { border-color: rgba(201,164,100,.5); background: linear-gradient(180deg, rgba(128,1,31,.22), rgba(22,16,19,.6)); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
-.pricing-tier { color: var(--gold); letter-spacing: .14em; }
+.pricing-card.featured { border-color: rgba(224,85,117,.5); background: linear-gradient(180deg, rgba(128,1,31,.22), rgba(22,16,19,.6)); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.pricing-tier { color: var(--accent); letter-spacing: .14em; }
 .pricing-card h3 { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 10px; }
 .pricing-card .price { font-size: 18px; font-weight: 600; color: var(--fg); margin-bottom: 4px; }
 .pricing-card .price-note { font-size: 14px; margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
 .pricing-features { flex: 1; gap: 10px; }
 .pricing-features li { font-size: 15px; }
 .pricing-cta { padding: 13px; border: 1px solid var(--border2); color: var(--fg); border-radius: 10px; font-size: 15px; transition: border-color .15s, background .15s; }
-.pricing-cta:hover { opacity: 1; border-color: var(--gold); background: rgba(201,164,100,.06); }
+.pricing-cta:hover { opacity: 1; border-color: var(--accent); background: rgba(224,85,117,.06); }
 .pricing-cta.filled { border: 0; color: #fff; }
 
 /* Form */
@@ -649,13 +648,13 @@ header { background: rgba(10,7,9,.82); backdrop-filter: saturate(140%) blur(12px
 .form-card { max-width: none; padding: 40px; }
 .form-label { font-size: 14px; }
 .form-input, .form-select, .form-textarea { font-size: 15px; padding: 12px 14px; border: 1px solid var(--border2); border-radius: 10px; background: rgba(0,0,0,.35); }
-.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,164,100,.15); }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(224,85,117,.15); }
 .form-submit { padding: 15px; border-radius: 10px; font-size: 16px; }
 .next-card { padding: 36px 34px; position: sticky; top: 96px; }
 .next-card h3 { font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 22px; }
 .next-steps { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 22px; margin-bottom: 26px; }
 .next-steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 2px; }
-.next-steps li::before { content: counter(step); grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(201,164,100,.5); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 700; }
+.next-steps li::before { content: counter(step); grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(224,85,117,.5); color: var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 700; }
 .next-steps strong { font-size: 16px; color: var(--fg); }
 .next-steps span { font-size: 14px; color: var(--fg2); line-height: 1.55; }
 .next-contact { font-size: 14px; color: var(--fg3); padding-top: 20px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
@@ -679,7 +678,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 @media (max-width: 900px) { .hero-visual { aspect-ratio: 4 / 3; } .hero-photo { inset: 0 0 12% 10%; } .hero-device { width: 62%; right: auto; } }
 .resp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: 8px; }
 .resp-grid .approach-list { margin-bottom: 0; }
-.resp-photo { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid rgba(201,164,100,.25); box-shadow: 0 30px 70px rgba(0,0,0,.5); max-width: 460px; justify-self: end; }
+.resp-photo { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid rgba(224,85,117,.25); box-shadow: 0 30px 70px rgba(0,0,0,.5); max-width: 460px; justify-self: end; }
 .resp-photo img { display: block; width: 100%; height: auto; }
 @media (max-width: 860px) { .resp-grid { grid-template-columns: 1fr; gap: 32px; } .resp-photo { justify-self: start; } }
 </style>
@@ -822,7 +821,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 
     <div class="feature-row">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Explore Careers</div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:4px">Explore Careers</div>
         <div style="display:flex;flex-direction:column;gap:7px;width:100%">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.25);border-radius:8px;">
             <div><div style="font-size:13px;font-weight:600;color:var(--fg)">Commercial Pilot — CPL</div><div style="font-size:11px;color:var(--fg3);margin-top:2px">Flight Operations · Transport Canada</div></div>
@@ -835,7 +834,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;opacity:.55">
             <div><div style="font-size:13px;font-weight:600;color:var(--fg)">Avionics Technician</div><div style="font-size:11px;color:var(--fg3);margin-top:2px">Avionics · TC AME Licence</div></div>
-            <span style="font-size:12px;padding:2px 7px;background:rgba(201,164,100,.12);color:var(--gold);border-radius:20px;font-weight:600">Premium</span>
+            <span style="font-size:12px;padding:2px 7px;background:rgba(224,85,117,.12);color:var(--accent);border-radius:20px;font-weight:600">Premium</span>
           </div>
         </div>
         <div style="font-size:11px;color:var(--fg3);margin-top:4px">3 of 18 careers available on Free · All 18 unlocked with school access</div>
@@ -854,7 +853,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 
     <div class="feature-row reverse">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Educator Dashboard</div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:4px">Educator Dashboard</div>
         <div style="width:100%;padding:12px 14px;background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:8px;margin-bottom:4px">
           <div style="font-size:12px;font-weight:600;color:var(--fg);margin-bottom:6px">Counsellor Session Mode</div>
           <div style="font-size:11px;color:var(--fg2);line-height:1.6">Guide a student through Career Discovery in real time, with guided career exploration resources.</div>
@@ -888,7 +887,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 
     <div class="feature-row">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Class Insights · Example</div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:4px">Class Insights · Example</div>
         <div style="display:flex;gap:8px;width:100%;margin-bottom:4px">
           <div style="flex:1;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center">
             <div style="font-size:22px;font-weight:700;color:var(--fg);font-family:'Fraunces',serif">24</div>
@@ -899,7 +898,7 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
             <div style="font-size:11px;color:var(--fg3);margin-top:2px">Reviews waiting</div>
           </div>
           <div style="flex:1;padding:10px 12px;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);border-radius:8px;text-align:center">
-            <div style="font-size:22px;font-weight:700;color:var(--gold);font-family:'Fraunces',serif">9</div>
+            <div style="font-size:22px;font-weight:700;color:var(--accent);font-family:'Fraunces',serif">9</div>
             <div style="font-size:11px;color:var(--fg3);margin-top:2px">Courses to consider</div>
           </div>
         </div>
@@ -927,18 +926,18 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 
     <div class="feature-row reverse">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Onboarding & Integration</div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:4px">Onboarding & Integration</div>
         <div style="display:flex;flex-direction:column;gap:7px;width:100%">
           <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
-            <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,164,100,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--gold)">1</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(224,85,117,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--accent)">1</div>
             <div><div style="font-size:12px;font-weight:600;color:var(--fg)">Institution Setup</div><div style="font-size:11px;color:var(--fg3);margin-top:1px">Configure your institution code and student access tier</div></div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
-            <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,164,100,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--gold)">2</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(224,85,117,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--accent)">2</div>
             <div><div style="font-size:12px;font-weight:600;color:var(--fg)">Educator Onboarding</div><div style="font-size:11px;color:var(--fg3);margin-top:1px">Teachers and counsellors receive guided access</div></div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
-            <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,164,100,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--gold)">3</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(224,85,117,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;color:var(--accent)">3</div>
             <div><div style="font-size:12px;font-weight:600;color:var(--fg)">Students Activate</div><div style="font-size:11px;color:var(--fg3);margin-top:1px">Students sign up with your institution code — no billing friction</div></div>
           </div>
         </div>
