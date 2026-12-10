@@ -531,6 +531,23 @@ header{
 .photo-card.has-video .photo-overlay{top:0;bottom:auto;background:linear-gradient(to bottom,rgba(8,2,10,0.8) 0%,transparent 100%);pointer-events:none}
 video.photo-img{background:#000}
 .disc-video-note{font-size:11px;color:var(--fg3);margin:-14px 2px 14px}
+.s3-intro{font-size:13px;color:var(--fg2);line-height:1.6;margin:0 0 16px}
+.s3-scene-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--crimson);margin:2px 2px 4px}
+.s3-scene-title{font-size:17px;font-weight:800;color:var(--fg);margin:0 2px 6px}
+.s3-q{font-size:14px;font-weight:700;color:var(--fg);margin:14px 2px 10px;line-height:1.5}
+.s3-choices{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.s3-chip{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--fg);font-size:13px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s}
+.s3-chip:hover{border-color:var(--crimson)}
+.s3-chip::before{content:"";width:16px;height:16px;border-radius:4px;border:1.5px solid var(--fg3);flex-shrink:0;box-sizing:border-box}
+.s3-chip[aria-pressed="true"]{border-color:var(--crimson);background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
+.s3-chip[aria-pressed="true"]::before{background:var(--crimson);border-color:var(--crimson);box-shadow:inset 0 0 0 3px var(--surface)}
+.s3-media{border-radius:var(--radius);overflow:hidden;margin-bottom:8px;background:#000}
+.s3-media img,.s3-media video{width:100%;height:300px;object-fit:cover;display:block}
+@media (max-width:600px){.s3-media img,.s3-media video{height:210px}}
+.s3-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
+.s3-card h4{font-size:13px;font-weight:800;margin:0 0 6px;color:var(--fg)}
+.s3-card p{font-size:13px;color:var(--fg2);line-height:1.55;margin:0 0 8px}
+.s3-pref{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--fg);margin:0 6px 6px 0}
 .s-slide .disc-video-note{margin:-2px 2px 8px}
 .photo-overlay-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:#fff;line-height:1.2}
 .photo-question-block{
@@ -2238,6 +2255,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div style="display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--border)">
       <button id="storyTab1" onclick="switchStory(1)" style="padding:8px 18px;border:none;border-bottom:3px solid var(--crimson);margin-bottom:-2px;background:transparent;color:var(--crimson);font-weight:700;font-size:13px;cursor:pointer">Story 1: Taking Flight</button>
       <button id="storyTab2" onclick="switchStory(2)" style="padding:8px 18px;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--fg2);font-weight:600;font-size:13px;cursor:pointer">Story 2: The Aircraft That Couldn&#39;t Depart</button>
+      <button id="storyTab3" onclick="switchStory(3)" style="padding:8px 18px;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--fg2);font-weight:600;font-size:13px;cursor:pointer">Story 3: Inside the Engine Workshop</button>
     </div>
 
     <!-- ── STORY 1 ─────────────────────────────────────────────── -->
@@ -2392,6 +2410,59 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </div>
       </div><!-- end s2StoryContent -->
     </div><!-- end s2Wrapper -->
+
+    <!-- ── STORY 3 — Inside the Engine Workshop ───────────────── -->
+    <div id="s3Wrapper" style="display:none">
+      <div id="s3PremiumOverlay" style="display:none;padding:32px 16px;text-align:center;border:1px solid var(--border);border-radius:var(--radius);margin:20px 0">
+        <div style="font-weight:700;font-size:17px;margin-bottom:8px;color:var(--fg)">Story 3: Inside the Engine Workshop</div>
+        <div style="color:var(--fg2);font-size:14px;margin-bottom:16px;max-width:380px;margin-left:auto;margin-right:auto">Step inside an aircraft engine workshop and discover what interests you about engine and gas turbine careers. No aviation experience needed.</div>
+        <div style="font-size:12px;color:var(--fg3);margin-bottom:20px">Premium subscribers get access to all stories and all 18 career profiles.</div>
+        <button class="btn-primary" style="justify-content:center" onclick="showTab('subscribe')">Unlock Premium — $49.99/school year or $7.99/month</button>
+      </div>
+      <div id="s3StoryContent">
+      <p class="s3-intro">Step inside an aircraft engine workshop. For each scene, choose what sounds like you — there are no right or wrong answers, and no aviation experience is needed.</p>
+      <div style="display:flex;align-items:stretch;border-bottom:1px solid var(--border);margin-bottom:20px" id="s3Progress"><div class="st-step active" id="s3Step0" style="flex:1;text-align:center;font-size:11px;font-weight:700;padding:8px 2px;cursor:pointer;border-bottom:3px solid var(--crimson);color:var(--crimson)">Scenes</div><div class="st-step" id="s3Step1" style="flex:1;text-align:center;font-size:11px;font-weight:700;padding:8px 2px;cursor:pointer;border-bottom:3px solid transparent;color:var(--fg2)">Reflect</div><div class="st-step" id="s3Step2" style="flex:1;text-align:center;font-size:11px;font-weight:700;padding:8px 2px;cursor:pointer;border-bottom:3px solid transparent;color:var(--fg2)">Discover</div></div>
+      <div class="st-stage" id="s3Stage0">
+        <div id="s3Slides"></div>
+        <div style="display:flex;justify-content:center;gap:7px;margin:4px 0 14px"><div class="s3-dot" id="s3Dot0" style="width:8px;height:8px;border-radius:50%;background:var(--crimson);transition:background .2s;flex-shrink:0"></div><div class="s3-dot" id="s3Dot1" style="width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s;flex-shrink:0"></div><div class="s3-dot" id="s3Dot2" style="width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s;flex-shrink:0"></div><div class="s3-dot" id="s3Dot3" style="width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s;flex-shrink:0"></div><div class="s3-dot" id="s3Dot4" style="width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s;flex-shrink:0"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+          <button id="s3PrevBtn" onclick="s3SlideNav(-1)" style="padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--fg2);font-size:13px;font-weight:600;cursor:pointer;display:none">Prev</button>
+          <span id="s3SlideCount" style="font-size:12px;color:var(--fg2);flex:1;text-align:center">Scene 1 of 5</span>
+          <button id="s3NextBtn" onclick="s3SlideNav(1)" class="scene-next-btn" style="padding:8px 18px">Next scene</button>
+        </div>
+        <button id="s3ToReflect" onclick="s3GoTo(1)" class="scene-next-btn" style="margin-top:12px;display:none;width:100%">Continue</button>
+      </div>
+      <div class="st-stage" id="s3Stage1" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--surface2);border-radius:var(--radius);margin-bottom:18px">
+          <div style="width:38px;height:38px;background:var(--crimson);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0">AC</div>
+          <div>
+            <div style="font-weight:800;font-size:14px;color:var(--fg)">ACIA&#8482;</div>
+            <div style="font-size:12px;color:var(--fg2)">Aviation Career Intelligence Assistant</div>
+          </div>
+        </div>
+        <div style="margin-bottom:20px">
+          <label for="s3Refl0" style="font-size:14px;font-weight:600;color:var(--fg);display:block;margin-bottom:8px;line-height:1.5">Anything else you noticed in the workshop? <span style="font-weight:400;color:var(--fg3)">(optional)</span></label>
+          <textarea id="s3Refl0" class="scene-resp" placeholder="For example: I liked the camera that sees inside the engine..." rows="3"></textarea>
+          <div style="font-size:12px;color:var(--fg3);margin-top:6px">ACIA&#8482; uses this only to map careers on the next screen. It isn&#8217;t saved.</div>
+        </div>
+        <button class="scene-next-btn" onclick="s3Finish()" style="background:var(--crimson)">Map My Interests</button>
+      </div>
+      <div class="st-stage" id="s3Stage2" style="display:none">
+        <div style="text-align:center;padding:16px 0 12px">
+          <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div style="width:32px;height:32px;background:var(--crimson);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px">AC</div>
+            <span style="font-size:15px;font-weight:800;color:var(--fg)">ACIA&#8482; Career Map</span>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--fg2)">Engine careers connected to what you shared — explore the ones that interest you</p>
+        </div>
+        <div id="s3Prefs"></div>
+        <div id="s3MatchCards" style="display:flex;flex-direction:column;gap:12px;margin:8px 0 16px"></div>
+        <div id="s3Ame"></div>
+        <div id="s3Pipeline"></div>
+        <button onclick="s3Reset()" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--fg2);font-size:13px;font-weight:600;cursor:pointer;margin-top:8px">Explore Again</button>
+      </div>
+      </div><!-- end s3StoryContent -->
+    </div><!-- end s3Wrapper -->
 
   </div><!-- end discScenes -->
 
@@ -3982,7 +4053,7 @@ function aciaProfile() {
       (d.story2Responses && d.story2Responses[0]) || ''
     ].filter(Boolean),
     // Careers ACIA matched from discovery stories
-    storyMatches: [].concat(d.story1Matches || [], d.story2Matches || []),
+    storyMatches: [].concat(d.story1Matches || [], d.story2Matches || [], d.story3Matches || []),
     // Careers the student explicitly saved
     saved: (d.saved || []).map(function(s){ return s.id; }),
     savedTitles: (d.saved || []).map(function(s){ return s.title; }),
@@ -3992,10 +4063,11 @@ function aciaProfile() {
     // Careers the student has viewed (tracked below)
     viewed: aciaGetViewed(),
     // Combined interest signals across all text
-    allText: ((d.story1Responses||[''])[0] + ' ' + (d.story2Responses||[''])[0]).toLowerCase().trim(),
+    allText: ((d.story1Responses||[''])[0] + ' ' + (d.story2Responses||[''])[0] + ' ' + (d.story3Prefs||[]).join(' ')).toLowerCase().trim(),
     // Whether discovery is complete
     discoveredStory1: !!(d.story1Matches && d.story1Matches.length),
     discoveredStory2: !!(d.story2Matches && d.story2Matches.length),
+    discoveredStory3: !!(d.story3Matches && d.story3Matches.length),
   };
   // Derive top interests: saved > matched > viewed, deduplicated
   var seen = {};
@@ -4063,7 +4135,7 @@ function aciaPersonalisedTips(tab, profile) {
   var goalStr = profile.primaryGoalTitle || (topTitles[0] || 'your chosen pathway');
 
   if (tab === 'discovery') {
-    if (profile.discoveredStory1 || profile.discoveredStory2) {
+    if (profile.discoveredStory1 || profile.discoveredStory2 || profile.discoveredStory3) {
       tips.push({ text: '<strong>ACIA™ knows your interests.</strong> Based on your reflections, you seem drawn to <em>' + interestStr + '</em>. Explore Story 2 for more careers, or head to Compare Careers to see them side by side. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' });
     } else {
       tips.push({ text: '<strong>Start exploring below.</strong> ACIA™ will personalise your experience as you go — the more you reflect and save, the smarter your guidance gets. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' });
@@ -4172,7 +4244,7 @@ function aciaUpdateDashboard(profile) {
       : 'ACIA™ is building your profile as you explore.';
 
   var nextAction = '';
-  if (!profile.discoveredStory1 && !profile.discoveredStory2) {
+  if (!profile.discoveredStory1 && !profile.discoveredStory2 && !profile.discoveredStory3) {
     nextAction = '<button onclick="showTab(\'discovery\')" style="font-size:12px;font-weight:700;padding:6px 14px;background:var(--crimson);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;margin-top:10px">Start Career Discovery</button>';
   } else if (!profile.saved.length) {
     nextAction = '<button onclick="showTab(\'explore\')" style="font-size:12px;font-weight:700;padding:6px 14px;background:var(--crimson);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;margin-top:10px">Save a Career</button>';
@@ -7666,34 +7738,21 @@ var activeStory = 1;
 
 function switchStory(n) {
   if (typeof discPauseVideos === "function") discPauseVideos();
-  if (n === 2 && navigatorPlan === 'free') {
-    var ov = document.getElementById('s2PremiumOverlay');
-    if (ov) {
-      activeStory = 2;
-      var s1 = document.getElementById('s1Wrapper');
-      var s2 = document.getElementById('s2Wrapper');
-      var t1 = document.getElementById('storyTab1');
-      var t2 = document.getElementById('storyTab2');
-      if (s1) s1.style.display = 'none';
-      if (s2) s2.style.display = '';
-      ov.style.display = '';
-      var sc = document.getElementById('s2StoryContent');
-      if (sc) sc.style.display = 'none';
-      if (t1) { t1.style.borderBottomColor='transparent'; t1.style.color='var(--fg2)'; t1.style.fontWeight='600'; }
-      if (t2) { t2.style.borderBottomColor='var(--crimson)'; t2.style.color='var(--crimson)'; t2.style.fontWeight='700'; }
-    }
-    return;
-  }
   activeStory = n;
-  var s1 = document.getElementById('s1Wrapper');
-  var s2 = document.getElementById('s2Wrapper');
-  var t1 = document.getElementById('storyTab1');
-  var t2 = document.getElementById('storyTab2');
-  if (s1) s1.style.display = (n === 1) ? '' : 'none';
-  if (s2) s2.style.display = (n === 2) ? '' : 'none';
-  if (n === 2) { var sc = document.getElementById('s2StoryContent'); if (sc) sc.style.display = ''; var ov = document.getElementById('s2PremiumOverlay'); if (ov) ov.style.display = 'none'; }
-  if (t1) { t1.style.borderBottomColor = (n===1)?'var(--crimson)':'transparent'; t1.style.color=(n===1)?'var(--crimson)':'var(--fg2)'; t1.style.fontWeight=(n===1)?'700':'600'; }
-  if (t2) { t2.style.borderBottomColor = (n===2)?'var(--crimson)':'transparent'; t2.style.color=(n===2)?'var(--crimson)':'var(--fg2)'; t2.style.fontWeight=(n===2)?'700':'600'; }
+  var locked = n > 1 && navigatorPlan === 'free';
+  [1, 2, 3].forEach(function (k) {
+    var w = document.getElementById('s' + k + 'Wrapper');
+    var t = document.getElementById('storyTab' + k);
+    if (w) w.style.display = (k === n) ? '' : 'none';
+    if (t) { t.style.borderBottomColor = (k === n) ? 'var(--crimson)' : 'transparent'; t.style.color = (k === n) ? 'var(--crimson)' : 'var(--fg2)'; t.style.fontWeight = (k === n) ? '700' : '600'; }
+    if (k > 1) {
+      var ov = document.getElementById('s' + k + 'PremiumOverlay');
+      var sc = document.getElementById('s' + k + 'StoryContent');
+      if (ov) ov.style.display = (k === n && locked) ? '' : 'none';
+      if (sc) sc.style.display = (k === n && locked) ? 'none' : '';
+    }
+  });
+  if (n === 3 && !locked) s3Render();
 }
 
 // ---- Story 1 ----
@@ -8025,6 +8084,183 @@ function s2Reset() {
   var refl = document.getElementById('s2ToReflect'); if(refl) refl.style.display='none';
   var r0 = document.getElementById('s2Refl0'); if(r0) r0.value='';
   s2GoTo(0);
+}
+
+// ---- Story 3 — Inside the Engine Workshop (career discovery, not assessment) ----
+// Choices capture interests and work preferences only. They are never stored as
+// competency evidence and do not feed any assessment score.
+var S3_ENGINE = ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'];
+var S3_SCENES = [
+  { title: 'Understanding the Engine',
+    media: { video: '/media/discovery/engine-workshop.mp4', poster: '/media/discovery/engine-workshop.jpg', label: 'Video: inside an aircraft engine workshop, with technicians inspecting engines' },
+    text: 'An aircraft engine is made of thousands of parts that work together. In an engine workshop, people take engines apart, check each part and put them back together.',
+    q: 'What interests you most about how an engine works?',
+    choices: [
+      { t: 'How all the parts fit and move together', tag: 'mechanical curiosity', c: ['engine_assembly_tech', 'engine_mechanic', 'gas_turbine'] },
+      { t: 'Taking things apart to see how they work', tag: 'hands-on work', c: ['engine_mechanic', 'gas_turbine'] },
+      { t: 'The science of how engines make power', tag: 'science & technology', c: ['gas_turbine', 'aerospace_eng'] }
+    ] },
+  { title: 'The Inspection Workshop',
+    media: { video: '/media/discovery/engine-maintenance-team.mp4', poster: '/media/discovery/engine-maintenance-team.jpg', label: 'Video: an engine maintenance team inspecting a large aircraft engine' },
+    text: 'Before an engine flies again, technicians look closely at every part and record what they find.',
+    q: 'Would you enjoy work that needs careful observation and attention to small details?',
+    choices: [
+      { t: 'Yes — I like spotting small details others might miss', tag: 'attention to detail', c: ['engine_component_tech', 'gas_turbine'] },
+      { t: 'I like checking work carefully and getting it right', tag: 'precision & quality', c: ['engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I prefer fixing things once I know what is wrong', tag: 'repair & problem-solving', c: ['engine_mechanic', 'gas_turbine'] }
+    ] },
+  { title: 'Technology and Technical Information',
+    media: { img: '/media/discovery/engine-borescope-inspection.webp', alt: 'A technician uses a borescope camera to see inside an aircraft engine' },
+    text: 'Technicians use digital tools, like a borescope camera that sees inside an engine, and follow detailed manuals and diagrams.',
+    q: 'Which kind of technical work sounds interesting to you?',
+    choices: [
+      { t: 'Using cameras and digital tools to see inside machines', tag: 'digital tools', c: ['gas_turbine', 'engine_component_tech', 'aviation_tech'] },
+      { t: 'Reading diagrams and following step-by-step instructions', tag: 'technical information', c: ['engine_assembly_tech', 'engine_mechanic'] },
+      { t: 'Looking for patterns in test results and data', tag: 'analytical thinking', c: ['gas_turbine', 'aerospace_eng'] }
+    ] },
+  { title: 'A Culture of Safety and Quality',
+    media: { img: '/media/discovery/engine-workshop-floor.webp', alt: 'A clean, organized engine workshop with marked walkways and engines on stands' },
+    text: 'Engine workshops are organized and safe. Everyone follows procedures, wears protective equipment and speaks up when something is not right.',
+    q: 'How would you feel about working where safety and quality guide every task?',
+    choices: [
+      { t: 'I like clear procedures and doing things the right way', tag: 'safety & procedures', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I would feel proud knowing my work keeps people safe', tag: 'responsibility', c: ['gas_turbine', 'engine_mechanic'] },
+      { t: 'I would want to spot problems before they happen', tag: 'quality mindset', c: ['engine_component_tech', 'gas_turbine'] }
+    ] },
+  { title: 'Finding Your Place in the Team',
+    media: { img: '/media/discovery/engine-team.webp', alt: 'An engine maintenance team of experienced technicians and apprentices in front of an aircraft engine' },
+    text: 'Engine workshops bring together apprentices, technicians and experienced specialists. New team members learn on the job from people who have done it for years.',
+    q: 'Where could you see yourself in a team like this?',
+    choices: [
+      { t: 'Working hands-on at the engine', tag: 'hands-on teamwork', c: ['engine_mechanic', 'engine_assembly_tech'] },
+      { t: 'Checking parts closely so they are ready to use', tag: 'component inspection', c: ['engine_component_tech'] },
+      { t: 'Testing engines to make sure they perform', tag: 'engine testing', c: ['gas_turbine'] },
+      { t: 'Learning from experienced people as a new team member', tag: 'learning on the job', c: ['gas_turbine', 'engine_mechanic'] }
+    ] }
+];
+var s3CurSlide = 0;
+var s3Picks = {};   // sceneIndex -> [choiceIndex]
+var s3Built = false;
+
+function s3Esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function s3Render() {
+  if (s3Built) return;
+  var box = document.getElementById('s3Slides');
+  if (!box) return;
+  box.innerHTML = S3_SCENES.map(function (sc, i) {
+    var m = sc.media.video
+      ? '<video class="disc-video" src="' + sc.media.video + '" poster="' + sc.media.poster + '" controls playsinline preload="none" aria-label="' + s3Esc(sc.media.label) + '"></video>'
+      : '<img src="' + sc.media.img + '" alt="' + s3Esc(sc.media.alt) + '" loading="lazy" decoding="async">';
+    var note = sc.media.video ? '<p class="disc-video-note">Illustrative video created with AI. Turn on sound for the soundtrack.</p>' : '';
+    var ch = sc.choices.concat([{ t: 'I am not sure yet — I would like to find out more', tag: '', c: [] }]).map(function (c, k) {
+      return '<button type="button" class="s3-chip" aria-pressed="false" onclick="s3Pick(' + i + ',' + k + ',this)">' + s3Esc(c.t) + '</button>';
+    }).join('');
+    return '<div class="s-slide" id="s3Slide' + i + '"' + (i ? ' style="display:none"' : '') + '>'
+      + '<div class="s3-scene-label">Scene ' + (i + 1) + ' of ' + S3_SCENES.length + '</div>'
+      + '<div class="s3-scene-title">' + s3Esc(sc.title) + '</div>'
+      + '<div class="s3-media">' + m + '</div>' + note
+      + '<p style="font-size:13px;color:var(--fg2);line-height:1.6;margin:0 2px 4px">' + s3Esc(sc.text) + '</p>'
+      + '<div class="s3-q" id="s3Q' + i + '">' + s3Esc(sc.q) + ' <span style="font-weight:400;color:var(--fg3)">Choose any that fit.</span></div>'
+      + '<div class="s3-choices" role="group" aria-labelledby="s3Q' + i + '">' + ch + '</div>'
+      + '</div>';
+  }).join('');
+  s3Built = true;
+}
+function s3Pick(scene, k, btn) {
+  var list = s3Picks[scene] || [];
+  var unsure = S3_SCENES[scene].choices.length;  // index of "not sure"
+  var on = btn.getAttribute('aria-pressed') !== 'true';
+  var chips = document.querySelectorAll('#s3Slide' + scene + ' .s3-chip');
+  if (on && k === unsure) { list = []; chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); }); }
+  if (on && k !== unsure) { list = list.filter(function (x) { return x !== unsure; }); if (chips[unsure]) chips[unsure].setAttribute('aria-pressed', 'false'); }
+  list = list.filter(function (x) { return x !== k; });
+  if (on) list.push(k);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  s3Picks[scene] = list;
+}
+function s3SlideNav(dir) {
+  discPauseVideos();
+  var total = S3_SCENES.length;
+  var slides = document.querySelectorAll('#s3Stage0 .s-slide');
+  var dots = document.querySelectorAll('#s3Stage0 .s3-dot');
+  if (slides[s3CurSlide]) slides[s3CurSlide].style.display = 'none';
+  if (dots[s3CurSlide]) dots[s3CurSlide].style.background = 'var(--border)';
+  s3CurSlide = Math.max(0, Math.min(total - 1, s3CurSlide + dir));
+  if (slides[s3CurSlide]) slides[s3CurSlide].style.display = '';
+  if (dots[s3CurSlide]) dots[s3CurSlide].style.background = 'var(--crimson)';
+  var cnt = document.getElementById('s3SlideCount'); if (cnt) cnt.textContent = 'Scene ' + (s3CurSlide + 1) + ' of ' + total;
+  var prev = document.getElementById('s3PrevBtn'), next = document.getElementById('s3NextBtn'), refl = document.getElementById('s3ToReflect');
+  if (prev) prev.style.display = s3CurSlide > 0 ? '' : 'none';
+  if (next) next.style.display = s3CurSlide === total - 1 ? 'none' : '';
+  if (refl) refl.style.display = s3CurSlide === total - 1 ? '' : 'none';
+  var w = document.getElementById('s3Wrapper'); if (w && w.scrollIntoView && dir) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function s3GoTo(stage) {
+  discPauseVideos();
+  for (var i = 0; i < 3; i++) {
+    var el = document.getElementById('s3Stage' + i);
+    if (el) el.style.display = (i === stage) ? '' : 'none';
+    var step = document.getElementById('s3Step' + i);
+    if (step) {
+      step.style.borderBottomColor = (i === stage) ? 'var(--crimson)' : (i < stage ? '#2a9c5c' : 'var(--border)');
+      step.style.color = (i === stage) ? 'var(--crimson)' : (i < stage ? '#1e7a47' : 'var(--fg3)');
+    }
+  }
+}
+function s3Finish() {
+  var text = (document.getElementById('s3Refl0') || {}).value || '';
+  var result = aciaIndex(text, S3_ENGINE.slice());
+  var prefs = [];
+  Object.keys(s3Picks).forEach(function (si) {
+    (s3Picks[si] || []).forEach(function (k) {
+      var c = S3_SCENES[si].choices[k];
+      if (!c) return;
+      if (c.tag && prefs.indexOf(c.tag) === -1) prefs.push(c.tag);
+      c.c.forEach(function (id) {
+        if (!result.index[id]) result.index[id] = [];
+        if (c.tag && result.index[id].indexOf(c.tag) === -1) result.index[id].push(c.tag);
+      });
+    });
+  });
+  // AME is a separate pathway: it is listed on its own below, not in this story's map.
+  delete result.index.ame;
+  s3GoTo(2);
+  var pb = document.getElementById('s3Prefs');
+  if (pb) pb.innerHTML = prefs.length
+    ? '<div class="s3-card"><h4>What you shared</h4><div>' + prefs.map(function (t) { return '<span class="s3-pref">' + s3Esc(t) + '</span>'; }).join('') + '</div>'
+      + '<p style="margin:6px 0 0;font-size:12px;color:var(--fg3)">These are your interests and work preferences. They help you explore careers — they are not a skills or competency assessment.</p></div>'
+    : '<div class="s3-card"><p style="margin:0">You haven&#8217;t picked any preferences yet — that&#8217;s okay. Here are the engine careers from this story to explore.</p></div>';
+  var cards = document.getElementById('s3MatchCards');
+  if (cards) aciaRenderIndex(result, cards);
+  var ame = document.getElementById('s3Ame');
+  if (ame) ame.innerHTML = '<div class="s3-card"><h4>A related, separate pathway</h4><p>Aircraft Maintenance Engineers (AMEs) maintain whole aircraft and certify them as safe to fly. It is a different career from engine shop roles, with its own Transport Canada licence.</p>'
+    + '<button onclick="openPathway(\'ame\');showTab(\'explore\')" style="background:transparent;border:1px solid var(--crimson);color:var(--crimson);padding:5px 12px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-weight:600">Explore the AME pathway</button></div>';
+  var engineHits = S3_ENGINE.filter(function (id) { return (result.index[id] || []).length >= 2; });
+  var pipe = document.getElementById('s3Pipeline');
+  if (pipe) pipe.innerHTML = engineHits.length
+    ? '<div class="s3-card"><h4>Ways into engine careers</h4>'
+      + '<p><strong>SAIT Gas Turbine Technician certificate</strong> — the entry program for engine shop careers in Alberta.</p>'
+      + '<p><strong>Fuel the Future (Lufthansa Technik Canada and SAIT)</strong> — selects 10 students for SAIT&#8217;s program, with tuition, tools and a paid salary, then an Engine Mechanic Trainee role. Applications open fall 2026 for the spring 2027 intake. Check eligibility and dates with SAIT.</p>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="openPathway(\'gas_turbine\');showTab(\'explore\')" style="background:var(--crimson);color:#fff;border:none;padding:5px 12px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-weight:600">See the Gas Turbine Technician pathway</button>'
+      + '<a href="https://www.sait.ca/fuel-the-future" target="_blank" rel="noopener" style="border:1px solid var(--border);color:var(--fg2);padding:5px 12px;border-radius:var(--radius);font-size:12px;font-weight:600;text-decoration:none">Fuel the Future at SAIT</a></div></div>'
+    : '';
+  var top = Object.keys(result.index).sort(function (a, b) { return result.index[b].length - result.index[a].length; }).slice(0, 5);
+  if (!top.length) top = S3_ENGINE.slice(0, 3);
+  // Save interest signals only (labels and career ids) — no free text, no competency evidence.
+  try { var d = loadPathway(); d.story3Prefs = prefs; d.story3Matches = top; savePathway(d); } catch (e) {}
+}
+function s3Reset() {
+  s3CurSlide = 0; s3Picks = {};
+  document.querySelectorAll('#s3Stage0 .s3-chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+  var slides = document.querySelectorAll('#s3Stage0 .s-slide'), dots = document.querySelectorAll('#s3Stage0 .s3-dot');
+  slides.forEach(function (x, i) { x.style.display = i === 0 ? '' : 'none'; });
+  dots.forEach(function (x, i) { x.style.background = i === 0 ? 'var(--crimson)' : 'var(--border)'; });
+  var cnt = document.getElementById('s3SlideCount'); if (cnt) cnt.textContent = 'Scene 1 of ' + S3_SCENES.length;
+  var prev = document.getElementById('s3PrevBtn'); if (prev) prev.style.display = 'none';
+  var next = document.getElementById('s3NextBtn'); if (next) next.style.display = '';
+  var refl = document.getElementById('s3ToReflect'); if (refl) refl.style.display = 'none';
+  var r0 = document.getElementById('s3Refl0'); if (r0) r0.value = '';
+  s3GoTo(0);
 }
 function startAssessment() {
   document.getElementById('discEntry').style.display = 'none';
