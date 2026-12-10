@@ -674,6 +674,11 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .privacy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pricing-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .privacy-grid { grid-template-columns: 1fr; } }
+.hero-visual { min-height: 0; aspect-ratio: 5 / 4; }
+.hero-photo { inset: 0 0 14% 12%; }
+.hero-photo::after { background: linear-gradient(200deg, transparent 55%, rgba(10,7,9,.55)); }
+.hero-device { left: 0; right: auto; bottom: 0; width: 58%; border-radius: 12px; }
+@media (max-width: 900px) { .hero-visual { aspect-ratio: 4 / 3; } .hero-photo { inset: 0 0 12% 10%; } .hero-device { width: 62%; right: auto; } }
 </style>
 </head>
 <body>
