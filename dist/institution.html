@@ -516,6 +516,18 @@ footer nav a:hover { color: var(--fg); }
 .cap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .cap strong { font-size: 14px; color: var(--fg); }
 .cap span { font-size: 13px; color: var(--fg2); line-height: 1.55; }
+.foundation .section-lead { max-width: 760px; }
+.value-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; margin: 8px 0 32px; }
+.value-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.value-card h3 { font-size: 15px; font-weight: 700; margin: 8px 0 6px; }
+.value-card p { font-size: 13px; color: var(--fg2); line-height: 1.55; margin: 0; }
+.value-ic { color: #e05575; display: inline-flex; }
+.privacy-grid { margin-bottom: 16px; }
+.privacy-grid .value-card h3 { margin-top: 0; }
+.privacy-link { font-size: 13px; color: var(--fg3); margin: 0; }
+.privacy-link a { color: #e05575; }
+.hero-lead + .hero-lead { margin-top: -20px; }
+@media (max-width: 360px) { .logo { min-width: 0; } .logo-text { font-size: 13px; white-space: normal; line-height: 1.15; } .btn-gold { padding: 7px 10px; font-size: 12px; } .pricing-card { min-width: 0; } }
 </style>
 </head>
 <body>
@@ -540,12 +552,13 @@ footer nav a:hover { color: var(--fg); }
 <!-- Hero -->
 <section class="hero">
   <div class="hero-inner">
-    <div class="hero-eyebrow">Institutional Licensing</div>
-    <h1>Aviation Career Guidance<br>at <em>Institutional Scale</em></h1>
-    <p class="hero-lead">Equip your students, educators, and counsellors with AACP™ Career Navigator — the aviation and aerospace career intelligence platform built for schools, colleges, and workforce development programs.</p>
+    <div class="hero-eyebrow">AACP™ | For Educational Institutions</div>
+    <h1>Connecting Students to the Future of <em>Aviation &amp; Aerospace</em></h1>
+    <p class="hero-lead">Empower students to explore career opportunities, navigate educational pathways and make informed decisions about their future.</p>
+    <p class="hero-lead">A Canadian career intelligence platform designed for schools, school boards, post-secondary institutions and workforce development organizations.</p>
     <div class="hero-actions">
       <a href="#request-demo" class="btn-primary">Request a Demo</a>
-      <a href="#pricing" class="btn-secondary">View Licensing Options</a>
+      <a href="#pricing" class="btn-secondary">Explore Institutional Access</a>
     </div>
   </div>
 </section>
@@ -553,13 +566,22 @@ footer nav a:hover { color: var(--fg); }
 <!-- Trust bar -->
 <div class="trust-bar">
   <div class="trust-item"><strong>18</strong><span>Career Pathways</span></div>
-  <div class="trust-item"><strong>TC</strong><span>Licence Pathways</span></div>
-  <div class="trust-item"><strong>ACIA™</strong><span>AI Career Mentor</span></div>
+  <div class="trust-item"><strong>2,000</strong><span>Student Reach Goal</span></div>
+  <div class="trust-item"><strong>ACIA™</strong><span>Career Intelligence</span></div>
   <div class="trust-item"><strong>Canada</strong><span>Student Data Stored in Canada</span></div>
-  <div class="trust-item"><strong>CA</strong><span>Canadian Aviation Focus</span></div>
+  <div class="trust-item"><strong>CA</strong><span>Canadian Industry Focus</span></div>
 </div>
 
 <!-- Product screenshots -->
+<section class="section" aria-labelledby="foundationTitle">
+  <div class="section-inner foundation">
+    <div class="section-label">Why AACP™</div>
+    <h2 class="section-title" id="foundationTitle">Developed in Response to Industry Needs</h2>
+    <p class="section-lead">The Aviation &amp; Aerospace Competency Program (AACP™) emerged from an industry roundtable involving over 45 aviation and aerospace leaders, where early career awareness, educational accessibility and workforce development were identified as key priorities.</p>
+    <p class="section-lead">Our goal is to reach 2,000 students, helping them connect their interests and strengths to aviation and aerospace career opportunities.</p>
+  </div>
+</section>
+
 <section class="section section-alt" aria-labelledby="shotsTitle">
   <div class="section-inner">
     <div class="section-label">Inside the Platform</div>
@@ -604,11 +626,11 @@ footer nav a:hover { color: var(--fg); }
       </div>
       <div class="audience-card">
         <h3>Flight Training Units (FTUs)</h3>
-        <p>Help student pilots understand the full scope of aviation careers beyond the flight deck, with step-by-step routes and verified requirements to set realistic goals.</p>
+        <p>Help student pilots understand the full scope of aviation careers beyond the flight deck, with step-by-step routes and verified requirements that support informed educational decisions.</p>
       </div>
       <div class="audience-card">
         <h3>Workforce Development Programs</h3>
-        <p>Use AACP™ for labour market intelligence, skills gap analysis, and guided reskilling pathways into aviation and aerospace roles.</p>
+        <p>Use AACP™ for labour market intelligence, career exploration and workforce readiness, and guided reskilling pathways into aviation and aerospace roles.</p>
       </div>
     </div>
   </div>
@@ -618,7 +640,13 @@ footer nav a:hover { color: var(--fg); }
 <section class="section section-alt">
   <div class="section-inner">
     <div class="section-label">Platform Features</div>
-    <h2 class="section-title">Everything Your Institution Needs</h2>
+    <h2 class="section-title">Supporting Your Career Education Objectives</h2>
+    <div class="value-grid">
+      <div class="value-card"><span class="value-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Expand Career Awareness</h3><p>Introduce students to opportunities beyond traditional aviation occupations.</p></div>
+      <div class="value-card"><span class="value-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.1 2.2 2.5 5 2.5s5-1.4 5-2.5v-4.5"/></svg></span><h3>Support Educational Planning</h3><p>Connect career interests with educational requirements and pathways.</p></div>
+      <div class="value-card"><span class="value-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c2.8-.6 6 1 6 4.5"/></svg></span><h3>Empower Educators</h3><p>Provide counsellors and teachers with dedicated career education resources.</p></div>
+      <div class="value-card"><span class="value-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><h3>Improve Accessibility</h3><p>Support broader student participation through institutional and sponsored access.</p></div>
+    </div>
 
     <div class="feature-row">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
@@ -641,12 +669,12 @@ footer nav a:hover { color: var(--fg); }
         <div style="font-size:11px;color:var(--fg3);margin-top:4px">3 of 18 careers available on Free · All 18 unlocked with school access</div>
       </div>
       <div class="feature-text">
-        <h3>Bulk Student Access</h3>
+        <h3>Institutional Student Access</h3>
         <p>Provision full Premium Student access for your entire cohort under a single institutional agreement. No per-student billing friction — students sign up with your institution code.</p>
         <ul class="feature-list">
           <li>Cohort-based access provisioning</li>
           <li>Simple student onboarding with institution code</li>
-          <li>Full ACIA™ career chat for all enrolled students</li>
+          <li>AI-supported career guidance for all enrolled students</li>
           <li>Full pathway maps, education directory &amp; scholarship finder</li>
         </ul>
       </div>
@@ -657,7 +685,7 @@ footer nav a:hover { color: var(--fg); }
         <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#c0392b;margin-bottom:4px">Educator Dashboard</div>
         <div style="width:100%;padding:12px 14px;background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.2);border-radius:8px;margin-bottom:4px">
           <div style="font-size:12px;font-weight:600;color:var(--fg);margin-bottom:6px">Counsellor Session Mode</div>
-          <div style="font-size:11px;color:var(--fg2);line-height:1.6">Guide a student through Career Discovery in real time. ACIA™ surfaces pathway matches as the session progresses.</div>
+          <div style="font-size:11px;color:var(--fg2);line-height:1.6">Guide a student through Career Discovery in real time, with guided career exploration resources.</div>
         </div>
         <div style="display:flex;gap:8px;width:100%">
           <div style="flex:1;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
@@ -758,10 +786,27 @@ footer nav a:hover { color: var(--fg); }
 </section>
 
 <!-- Pricing -->
+<section class="section section-alt" aria-labelledby="privacyTitle">
+  <div class="section-inner">
+    <div class="section-label">Responsible Technology</div>
+    <h2 class="section-title" id="privacyTitle">Student Privacy by Design</h2>
+    <p class="section-lead">Career Navigator is built for young people, so privacy and responsible AI are part of the design, not an add-on.</p>
+    <div class="value-grid privacy-grid">
+      <div class="value-card"><h3>Data stored in Canada</h3><p>Student accounts, plans and consent records are stored in Canada.</p></div>
+      <div class="value-card"><h3>No names required</h3><p>Students sign up with an email and password only and receive a random AACP™ Student ID.</p></div>
+      <div class="value-card"><h3>Students control sharing</h3><p>Students choose which teachers or counsellors see their plan. Access is view-only and ends the moment they stop sharing.</p></div>
+      <div class="value-card"><h3>Parent consent for under-13s</h3><p>Students under 13 need a parent or guardian’s approval before using the platform.</p></div>
+      <div class="value-card"><h3>Responsible AI</h3><p>ACIA™ answers from a verified knowledge base first. It keeps the careers and topics students ask about, not their messages, and sends only general, non-identifying questions to AI services.</p></div>
+      <div class="value-card"><h3>Delete at any time</h3><p>Students can delete their account themselves, and their personal data is erased.</p></div>
+    </div>
+    <p class="privacy-link">Read the <a href="career-navigator-privacy.html">Career Navigator Privacy Policy</a>.</p>
+  </div>
+</section>
+
 <section class="section" id="pricing">
   <div class="section-inner">
     <div class="section-label">Licensing Options</div>
-    <h2 class="section-title">Transparent Institutional Pricing</h2>
+    <h2 class="section-title">Flexible Institutional Access</h2>
     <p class="section-lead">Priced by cohort size, not per-student billing. Contact us for a custom quote — all plans include onboarding support and a 30-day pilot period.</p>
     <div class="pricing-grid">
       <div class="pricing-card">
@@ -778,7 +823,7 @@ footer nav a:hover { color: var(--fg); }
         <button class="pricing-cta" onclick="document.getElementById('request-demo').scrollIntoView({behavior:'smooth'})">Start Pilot</button>
       </div>
       <div class="pricing-card featured">
-        <div class="pricing-tier">Most Popular</div>
+        <div class="pricing-tier">Institutional Access</div>
         <h3>School Board / College</h3>
         <div class="price">Custom<span> quote</span></div>
         <div class="price-note">51–500 students · annual agreement</div>
@@ -799,6 +844,7 @@ footer nav a:hover { color: var(--fg); }
         <ul class="pricing-features">
           <li>All College plan features</li>
           <li>LMS integration consultation</li>
+          <li>Enterprise integration opportunities</li>
           <li>Joint partnership &amp; research options</li>
         </ul>
         <button class="pricing-cta" onclick="document.getElementById('request-demo').scrollIntoView({behavior:'smooth'})">Contact Us</button>
