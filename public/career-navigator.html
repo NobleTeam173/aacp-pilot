@@ -543,8 +543,7 @@ video.photo-img{background:#000}
 .s3-chip[aria-pressed="true"]{border-color:var(--crimson);background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
 .s3-chip[aria-pressed="true"]::before{background:var(--crimson);border-color:var(--crimson);box-shadow:inset 0 0 0 3px var(--surface)}
 .s3-media{border-radius:var(--radius);overflow:hidden;margin-bottom:8px;background:#000}
-.s3-media img,.s3-media video{width:100%;height:300px;object-fit:cover;display:block}
-@media (max-width:600px){.s3-media img,.s3-media video{height:210px}}
+.s3-media img,.s3-media video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
 .s3-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
 .s3-card h4{font-size:13px;font-weight:800;margin:0 0 6px;color:var(--fg)}
 .s3-card p{font-size:13px;color:var(--fg2);line-height:1.55;margin:0 0 8px}
@@ -8162,7 +8161,7 @@ function s3Render() {
     var m = sc.media.video
       ? '<video class="disc-video" src="' + sc.media.video + '" poster="' + sc.media.poster + '" controls playsinline preload="none" aria-label="' + s3Esc(sc.media.label) + '"></video>'
       : '<img src="' + sc.media.img + '" alt="' + s3Esc(sc.media.alt) + '" loading="lazy" decoding="async">';
-    var note = sc.media.video ? '<p class="disc-video-note">Illustrative video created with AI. Turn on sound for the soundtrack.</p>' : '';
+    var note = sc.media.video ? '<p class="disc-video-note">Illustrative video created with AI.</p>' : '';
     var ch = sc.choices.concat([{ t: 'I am not sure yet — I would like to find out more', tag: '', c: [] }]).map(function (c, k) {
       return '<button type="button" class="s3-chip" aria-pressed="false" onclick="s3Pick(' + i + ',' + k + ',this)">' + s3Esc(c.t) + '</button>';
     }).join('');
