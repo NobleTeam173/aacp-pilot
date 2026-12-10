@@ -534,6 +534,7 @@ video.photo-img{background:#000}
 .s3-intro{font-size:13px;color:var(--fg2);line-height:1.6;margin:0 0 16px}
 .s3-scene-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--crimson);margin:2px 2px 4px}
 .s3-scene-title{font-size:17px;font-weight:800;color:var(--fg);margin:0 2px 6px}
+.s3-focus{font-size:12px;color:var(--fg3);margin:8px 2px 0}
 .s3-q{font-size:14px;font-weight:700;color:var(--fg);margin:14px 2px 10px;line-height:1.5}
 .s3-choices{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
 .s3-chip{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--fg);font-size:13px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s}
@@ -547,6 +548,7 @@ video.photo-img{background:#000}
 .s3-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
 .s3-card h4{font-size:13px;font-weight:800;margin:0 0 6px;color:var(--fg)}
 .s3-card p{font-size:13px;color:var(--fg2);line-height:1.55;margin:0 0 8px}
+.s3-area{border-color:color-mix(in srgb,var(--crimson) 40%,var(--border));color:var(--crimson)}
 .s3-pref{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--fg);margin:0 6px 6px 0}
 .s-slide .disc-video-note{margin:-2px 2px 8px}
 .photo-overlay-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:#fff;line-height:1.2}
@@ -8091,54 +8093,58 @@ function s2Reset() {
 // competency evidence and do not feed any assessment score.
 var S3_ENGINE = ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'];
 var S3_SCENES = [
-  { title: 'Understanding the Engine',
+  // Each choice: t = what the student reads, tag = the interest it shows,
+  // k = the competency area it links to (from the industry-validated occupation
+  // analysis used on the engine career profiles), c = engine careers whose
+  // profile lists that competency. Linking is for exploration only.
+  { title: 'Understanding the Engine', focus: ['Mechanical reasoning', 'Technical aptitude'],
     media: { video: '/media/discovery/engine-workshop.mp4', poster: '/media/discovery/engine-workshop.jpg', label: 'Video: inside an aircraft engine workshop, with technicians inspecting engines' },
     text: 'An aircraft engine is made of thousands of parts that work together. In an engine workshop, people take engines apart, check each part and put them back together.',
     q: 'What interests you most about how an engine works?',
     choices: [
-      { t: 'How all the parts fit and move together', tag: 'mechanical curiosity', c: ['engine_assembly_tech', 'engine_mechanic', 'gas_turbine'] },
-      { t: 'Taking things apart to see how they work', tag: 'hands-on work', c: ['engine_mechanic', 'gas_turbine'] },
-      { t: 'The science of how engines make power', tag: 'science & technology', c: ['gas_turbine', 'aerospace_eng'] }
+      { t: 'How all the parts fit and move together', tag: 'how machines work', k: 'Mechanical reasoning', c: ['gas_turbine', 'engine_mechanic', 'engine_assembly_tech'] },
+      { t: 'Taking things apart to see how they work', tag: 'hands-on work', k: 'Mechanical reasoning', c: ['engine_mechanic', 'gas_turbine', 'engine_assembly_tech'] },
+      { t: 'The science of how engines make power', tag: 'engine science', k: 'Technical aptitude', c: ['gas_turbine', 'aerospace_eng'] }
     ] },
-  { title: 'The Inspection Workshop',
+  { title: 'The Inspection Workshop', focus: ['Attention to detail', 'Precision measurement', 'Problem-solving'],
     media: { video: '/media/discovery/engine-maintenance-team.mp4', poster: '/media/discovery/engine-maintenance-team.jpg', label: 'Video: an engine maintenance team inspecting a large aircraft engine' },
-    text: 'Before an engine flies again, technicians look closely at every part and record what they find.',
+    text: 'Before an engine flies again, technicians look closely at every part, measure it against the manufacturer’s limits and record what they find.',
     q: 'Would you enjoy work that needs careful observation and attention to small details?',
     choices: [
-      { t: 'Yes — I like spotting small details others might miss', tag: 'attention to detail', c: ['engine_component_tech', 'gas_turbine'] },
-      { t: 'I like checking work carefully and getting it right', tag: 'precision & quality', c: ['engine_component_tech', 'engine_assembly_tech'] },
-      { t: 'I prefer fixing things once I know what is wrong', tag: 'repair & problem-solving', c: ['engine_mechanic', 'gas_turbine'] }
+      { t: 'Yes — I like spotting small details others might miss', tag: 'noticing details', k: 'Attention to detail', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I like measuring things and checking them against a standard', tag: 'measuring & checking', k: 'Precision measurement', c: ['engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I like working out what is wrong and how to fix it', tag: 'fixing problems', k: 'Problem-solving', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech'] }
     ] },
-  { title: 'Technology and Technical Information',
+  { title: 'Technology and Technical Information', focus: ['Digital literacy', 'Technical documentation', 'Following technical instructions'],
     media: { img: '/media/discovery/engine-borescope-inspection.webp', alt: 'A technician uses a borescope camera to see inside an aircraft engine' },
-    text: 'Technicians use digital tools, like a borescope camera that sees inside an engine, and follow detailed manuals and diagrams.',
+    text: 'Technicians use digital tools, like a borescope camera that sees inside an engine, and work from detailed manuals, diagrams and records.',
     q: 'Which kind of technical work sounds interesting to you?',
     choices: [
-      { t: 'Using cameras and digital tools to see inside machines', tag: 'digital tools', c: ['gas_turbine', 'engine_component_tech', 'aviation_tech'] },
-      { t: 'Reading diagrams and following step-by-step instructions', tag: 'technical information', c: ['engine_assembly_tech', 'engine_mechanic'] },
-      { t: 'Looking for patterns in test results and data', tag: 'analytical thinking', c: ['gas_turbine', 'aerospace_eng'] }
+      { t: 'Using cameras and digital tools to see inside machines', tag: 'digital tools', k: 'Digital literacy', c: ['gas_turbine', 'aviation_tech'] },
+      { t: 'Reading manuals and diagrams, and keeping accurate records', tag: 'technical information', k: 'Technical documentation', c: ['engine_mechanic', 'engine_component_tech'] },
+      { t: 'Following step-by-step instructions to build something exactly', tag: 'building to instructions', k: 'Following technical instructions', c: ['engine_assembly_tech'] },
+      { t: 'Looking for patterns in test results', tag: 'test results', k: 'Problem-solving', c: ['gas_turbine', 'aerospace_eng'] }
     ] },
-  { title: 'A Culture of Safety and Quality',
-    media: { img: '/media/discovery/engine-workshop-floor.webp', alt: 'A clean, organized engine workshop with marked walkways and engines on stands' },
-    text: 'Engine workshops are organized and safe. Everyone follows procedures, wears protective equipment and speaks up when something is not right.',
+  { title: 'A Culture of Safety and Quality', focus: ['Safety orientation', 'Quality standards'],
+    media: { video: '/media/discovery/engine-safety-quality.mp4', poster: '/media/discovery/engine-safety-quality.jpg', label: 'Video: technicians in high-visibility vests review documents beside an engine, next to a marked walkway' },
+    text: 'Engine workshops are organized and safe. Everyone follows procedures, wears protective equipment, keeps walkways clear and speaks up when something is not right.',
     q: 'How would you feel about working where safety and quality guide every task?',
     choices: [
-      { t: 'I like clear procedures and doing things the right way', tag: 'safety & procedures', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'] },
-      { t: 'I would feel proud knowing my work keeps people safe', tag: 'responsibility', c: ['gas_turbine', 'engine_mechanic'] },
-      { t: 'I would want to spot problems before they happen', tag: 'quality mindset', c: ['engine_component_tech', 'gas_turbine'] }
+      { t: 'I like clear procedures and doing things the right way', tag: 'following procedures', k: 'Safety orientation', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I would notice hazards and speak up to keep people safe', tag: 'keeping people safe', k: 'Safety orientation', c: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'] },
+      { t: 'I like making sure finished work meets a quality standard', tag: 'quality work', k: 'Quality standards', c: ['engine_component_tech'] }
     ] },
-  { title: 'Finding Your Place in the Team',
-    media: { img: '/media/discovery/engine-team.webp', alt: 'An engine maintenance team of experienced technicians and apprentices in front of an aircraft engine' },
+  { title: 'Finding Your Place in the Team', focus: ['Teamwork', 'Adaptability'],
+    media: { video: '/media/discovery/engine-team-at-work.mp4', poster: '/media/discovery/engine-team-at-work.jpg', label: 'Video: experienced technicians and apprentices together in front of an aircraft engine' },
     text: 'Engine workshops bring together apprentices, technicians and experienced specialists. New team members learn on the job from people who have done it for years.',
     q: 'Where could you see yourself in a team like this?',
     choices: [
-      { t: 'Working hands-on at the engine', tag: 'hands-on teamwork', c: ['engine_mechanic', 'engine_assembly_tech'] },
-      { t: 'Checking parts closely so they are ready to use', tag: 'component inspection', c: ['engine_component_tech'] },
-      { t: 'Testing engines to make sure they perform', tag: 'engine testing', c: ['gas_turbine'] },
-      { t: 'Learning from experienced people as a new team member', tag: 'learning on the job', c: ['gas_turbine', 'engine_mechanic'] }
+      { t: 'Working hands-on at the engine with a team', tag: 'working in a team', k: 'Teamwork', c: ['engine_mechanic', 'engine_assembly_tech'] },
+      { t: 'Checking parts closely so they are ready to use', tag: 'checking parts', k: 'Attention to detail', c: ['engine_component_tech'] },
+      { t: 'Testing engines to make sure they perform', tag: 'engine testing', k: 'Technical aptitude', c: ['gas_turbine'] },
+      { t: 'Learning new skills from experienced people', tag: 'learning new skills', k: 'Adaptability', c: ['gas_turbine'] }
     ] }
-];
-var s3CurSlide = 0;
+];var s3CurSlide = 0;
 var s3Picks = {};   // sceneIndex -> [choiceIndex]
 var s3Built = false;
 
@@ -8160,6 +8166,7 @@ function s3Render() {
       + '<div class="s3-scene-title">' + s3Esc(sc.title) + '</div>'
       + '<div class="s3-media">' + m + '</div>' + note
       + '<p style="font-size:13px;color:var(--fg2);line-height:1.6;margin:0 2px 4px">' + s3Esc(sc.text) + '</p>'
+      + '<div class="s3-focus">Competency areas in this scene: ' + sc.focus.map(s3Esc).join(' · ') + '</div>'
       + '<div class="s3-q" id="s3Q' + i + '">' + s3Esc(sc.q) + ' <span style="font-weight:400;color:var(--fg3)">Choose any that fit.</span></div>'
       + '<div class="s3-choices" role="group" aria-labelledby="s3Q' + i + '">' + ch + '</div>'
       + '</div>';
@@ -8210,15 +8217,16 @@ function s3GoTo(stage) {
 function s3Finish() {
   var text = (document.getElementById('s3Refl0') || {}).value || '';
   var result = aciaIndex(text, S3_ENGINE.slice());
-  var prefs = [];
+  var prefs = [], areas = [];
   Object.keys(s3Picks).forEach(function (si) {
     (s3Picks[si] || []).forEach(function (k) {
       var c = S3_SCENES[si].choices[k];
       if (!c) return;
       if (c.tag && prefs.indexOf(c.tag) === -1) prefs.push(c.tag);
+      if (c.k && areas.indexOf(c.k) === -1) areas.push(c.k);
       c.c.forEach(function (id) {
         if (!result.index[id]) result.index[id] = [];
-        if (c.tag && result.index[id].indexOf(c.tag) === -1) result.index[id].push(c.tag);
+        if (c.k && result.index[id].indexOf(c.k) === -1) result.index[id].unshift(c.k);
       });
     });
   });
@@ -8227,8 +8235,9 @@ function s3Finish() {
   s3GoTo(2);
   var pb = document.getElementById('s3Prefs');
   if (pb) pb.innerHTML = prefs.length
-    ? '<div class="s3-card"><h4>What you shared</h4><div>' + prefs.map(function (t) { return '<span class="s3-pref">' + s3Esc(t) + '</span>'; }).join('') + '</div>'
-      + '<p style="margin:6px 0 0;font-size:12px;color:var(--fg3)">These are your interests and work preferences. They help you explore careers — they are not a skills or competency assessment.</p></div>'
+    ? '<div class="s3-card"><h4>What you enjoy</h4><div>' + prefs.map(function (t) { return '<span class="s3-pref">' + s3Esc(t) + '</span>'; }).join('') + '</div>'
+      + '<h4 style="margin-top:10px">Competency areas to explore</h4><div>' + areas.map(function (t) { return '<span class="s3-pref s3-area">' + s3Esc(t) + '</span>'; }).join('') + '</div>'
+      + '<p style="margin:6px 0 0;font-size:12px;color:var(--fg3)">Your interests point towards these competency areas, which engine careers use every day. They are areas to explore and build, not a measure of your skills.</p></div>'
     : '<div class="s3-card"><p style="margin:0">You haven&#8217;t picked any preferences yet — that&#8217;s okay. Here are the engine careers from this story to explore.</p></div>';
   var cards = document.getElementById('s3MatchCards');
   if (cards) aciaRenderIndex(result, cards);
@@ -8246,8 +8255,9 @@ function s3Finish() {
     : '';
   var top = Object.keys(result.index).sort(function (a, b) { return result.index[b].length - result.index[a].length; }).slice(0, 5);
   if (!top.length) top = S3_ENGINE.slice(0, 3);
-  // Save interest signals only (labels and career ids) — no free text, no competency evidence.
-  try { var d = loadPathway(); d.story3Prefs = prefs; d.story3Matches = top; savePathway(d); } catch (e) {}
+  // Save interest signals only (labels, linked competency areas to explore, career ids).
+  // No free text, and never stored as demonstrated competency evidence.
+  try { var d = loadPathway(); d.story3Prefs = prefs; d.story3InterestAreas = areas; d.story3Matches = top; savePathway(d); } catch (e) {}
 }
 function s3Reset() {
   s3CurSlide = 0; s3Picks = {};
