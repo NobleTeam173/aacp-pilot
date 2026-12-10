@@ -2977,6 +2977,47 @@ async function sendEmail(env, { event, to, subject, text, html, canada = false }
   return messageId;
 }
 
+
+// ── Career Navigator institution page: demo / pilot inquiries ────────────────
+// Public form on careers.../institution.html. Emails the inquiry to the
+// partnerships inbox (SES Canada, Resend fallback). Nothing is stored.
+// Spam guards: hidden honeypot field, length limits, 5 inquiries per IP per hour.
+const INST_INQUIRY_TO = 'partnerships@aviationaerospacecompetency.com';
+const instInquiryHits = new Map();
+async function handleNavigatorInstitutionInquiry(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') ?? request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ?? 'unknown';
+  const now = Date.now();
+  const recent = (instInquiryHits.get(ip) || []).filter(t => now - t < 3600e3);
+  if (recent.length >= 5) return json({ error: 'Too many requests. Please email ' + INST_INQUIRY_TO + ' instead.' }, 429);
+  let b = {};
+  try { b = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+  if (b.website) return json({ ok: true }); // honeypot: bots fill hidden fields
+  const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim().slice(0, n);
+  const f = {
+    name: clip(b.name, 120), title: clip(b.title, 120), org: clip(b.org, 200), type: clip(b.type, 80),
+    count: clip(b.count, 40), email: clip(b.email, 200).toLowerCase(), message: clip(b.message, 3000), pilot: !!b.pilot,
+  };
+  if (!f.name || !f.title || !f.org || !f.type || !f.email) return json({ error: 'Please fill in all required fields.' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return json({ error: 'Please enter a valid work email address.' }, 400);
+  recent.push(now); instInquiryHits.set(ip, recent);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rows = [['Name', f.name], ['Role / title', f.title], ['Institution', f.org], ['Institution type', f.type], ['Students / participants', f.count || 'Not given'],
+    ['Work email', f.email], ['Free 30-day pilot', f.pilot ? 'Yes — interested' : 'Not selected'], ['Message', f.message || '—']];
+  const text = 'New Career Navigator institution inquiry\n\n' + rows.map(([k, v]) => k + ': ' + v).join('\n') + '\n\nReply to the work email above.';
+  const html = emailLayout({
+    preheader: 'Institution inquiry from ' + esc(f.org),
+    body: eH1('New institution inquiry') + rows.map(([k, v]) => eP('<strong>' + esc(k) + ':</strong> ' + esc(v).replace(/\n/g, '<br>'))).join('') +
+      eNote('Sent from the Career Navigator institution page. Reply to the work email above.'),
+  });
+  try {
+    await sendEmail(env, { event: 'navigator_institution_inquiry', to: INST_INQUIRY_TO, subject: 'Institution inquiry: ' + f.org + ' (' + f.type + ')', text, html, canada: true });
+  } catch (e) {
+    console.error('[institution-inquiry] send failed:', e?.message || e);
+    return json({ error: 'We couldn’t send your inquiry. Please email ' + INST_INQUIRY_TO + ' directly.' }, 502);
+  }
+  return json({ ok: true });
+}
+
 // Branded email HTML wrapper — email-client-safe inline styles.
 function emailLayout({ preheader = '', body }) {
   return `<!DOCTYPE html>
@@ -17191,6 +17232,7 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/webhook'          && request.method === 'POST') return handleNavigatorWebhook(request, env);
     if (path === '/navigator/invite/validate'  && request.method === 'POST') return handleNavigatorInviteValidate(request, env);
     if (path === '/navigator/pilot/redeem'     && request.method === 'POST') return handleNavigatorPilotRedeem(request, env);
+    if (path === '/navigator/institution-inquiry' && request.method === 'POST') return handleNavigatorInstitutionInquiry(request, env);
     if (path === '/navigator/account/register'         && request.method === 'POST') return handleNavigatorAccountRegister(request, env, ctx);
     if (path === '/navigator/auth/login'               && request.method === 'POST') return handleNavigatorAuthLogin(request, env);
     if (path === '/navigator/account/verify-email'     && request.method === 'POST') return handleNavigatorVerifyEmail(request, env);

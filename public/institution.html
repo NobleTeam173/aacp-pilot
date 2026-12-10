@@ -125,6 +125,14 @@ header::before {
   display: inline-block;
 }
 .btn-gold:hover { opacity: .9; }
+/* Phones: one-line logo, and Individual Access moves to the footer link */
+@media (max-width: 600px) {
+  .header-inner { gap: 10px; }
+  .logo-sub { display: none; }
+  .logo-text { font-size: 14px; white-space: nowrap; }
+  .header-cta .btn-outline { display: none; }
+  .btn-gold { padding: 8px 14px; white-space: nowrap; }
+}
 
 /* ── Hero ── */
 .hero {
@@ -503,6 +511,11 @@ footer {
 footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
 footer nav a { font-size: 12px; color: var(--fg3); text-decoration: none; }
 footer nav a:hover { color: var(--fg); }
+.hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: 24px; }
+.cap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.cap strong { font-size: 14px; color: var(--fg); }
+.cap span { font-size: 13px; color: var(--fg2); line-height: 1.55; }
 </style>
 </head>
 <body>
@@ -539,10 +552,10 @@ footer nav a:hover { color: var(--fg); }
 
 <!-- Trust bar -->
 <div class="trust-bar">
-  <div class="trust-item"><strong>15+</strong><span>Career Pathways</span></div>
+  <div class="trust-item"><strong>18</strong><span>Career Pathways</span></div>
   <div class="trust-item"><strong>TC</strong><span>Licence Pathways</span></div>
   <div class="trust-item"><strong>ACIA™</strong><span>AI Career Mentor</span></div>
-  <div class="trust-item"><strong>Privacy</strong><span>PIPEDA-Aligned Reporting</span></div>
+  <div class="trust-item"><strong>Canada</strong><span>Student Data Stored in Canada</span></div>
   <div class="trust-item"><strong>CA</strong><span>Canadian Aviation Focus</span></div>
 </div>
 
@@ -555,14 +568,21 @@ footer nav a:hover { color: var(--fg); }
     <div class="shots">
       <figure class="shot">
         <div class="shot-frame" aria-hidden="true"><span></span><span></span><span></span></div>
-        <img src="/images/navigator/preview-explore-careers.webp" width="934" height="568" loading="lazy" decoding="async" alt="Career Navigator Explore Careers screen with sectors including flight operations, maintenance and engineering, air traffic and navigation, airport and ground operations, and aerospace and technology">
-        <figcaption><strong>Explore 15 Verified Pathways</strong><span>Browse careers across every aviation and aerospace sector, from the flight deck to the hangar floor.</span></figcaption>
+        <img src="/images/navigator/preview-explore-careers.webp" width="1080" height="515" loading="lazy" decoding="async" alt="Career Navigator Explore Careers screen showing 18 pathways across seven sectors, including Aircraft Engine and Gas Turbine">
+        <figcaption><strong>Explore 18 Career Pathways</strong><span>Browse careers across seven sectors, from the flight deck to the engine shop.</span></figcaption>
       </figure>
       <figure class="shot">
         <div class="shot-frame" aria-hidden="true"><span></span><span></span><span></span></div>
-        <img src="/images/navigator/preview-compare-careers.webp" width="1060" height="654" loading="lazy" decoding="async" alt="Career Navigator Compare Careers chart showing estimated earnings over five years for Commercial Pilot and Air Traffic Controller">
+        <img src="/images/navigator/preview-compare-careers.webp" width="1090" height="425" loading="lazy" decoding="async" alt="Career Navigator Compare Careers chart showing estimated 10-year earnings for Commercial Pilot, Aircraft Maintenance Engineer, Air Traffic Controller and Aircraft Engine Mechanic">
         <figcaption><strong>Compare Careers Side by Side</strong><span>Estimated earnings, time to paid work and training costs, all in one view.</span></figcaption>
       </figure>
+    </div>
+    <div class="caps" role="list" aria-label="Key capabilities">
+      <div class="cap" role="listitem"><strong>Verified course requirements</strong><span>Every high school course requirement links to the program’s official admission page, with the date it was checked.</span></div>
+      <div class="cap" role="listitem"><strong>A visual career journey</strong><span>Each student sees where they are, how their courses connect to their careers, and the route from classroom to career.</span></div>
+      <div class="cap" role="listitem"><strong>Pathway reviews</strong><span>Students ask a teacher or counsellor to review their plan and get written feedback with next steps.</span></div>
+      <div class="cap" role="listitem"><strong>Scholarships with live dates</strong><span>A verified Canadian funding directory that shows which awards are open, opening soon or closed.</span></div>
+      <div class="cap" role="listitem"><strong>Aircraft Engine &amp; Gas Turbine</strong><span>A dedicated pathway for engine careers, separate from Aircraft Maintenance Engineer.</span></div>
     </div>
   </div>
 </section>
@@ -584,7 +604,7 @@ footer nav a:hover { color: var(--fg); }
       </div>
       <div class="audience-card">
         <h3>Flight Training Units (FTUs)</h3>
-        <p>Help student pilots understand the full scope of aviation careers beyond the flight deck. Reduce dropout by aligning student goals to realistic pathways.</p>
+        <p>Help student pilots understand the full scope of aviation careers beyond the flight deck, with step-by-step routes and verified requirements to set realistic goals.</p>
       </div>
       <div class="audience-card">
         <h3>Workforce Development Programs</h3>
@@ -618,7 +638,7 @@ footer nav a:hover { color: var(--fg); }
             <span style="font-size:12px;padding:2px 7px;background:rgba(192,57,43,.12);color:#c0392b;border-radius:20px;font-weight:600">Premium</span>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--fg3);margin-top:4px">3 of 15 careers available on Free · All 15 unlocked with school access</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:4px">3 of 18 careers available on Free · All 18 unlocked with school access</div>
       </div>
       <div class="feature-text">
         <h3>Bulk Student Access</h3>
@@ -626,7 +646,7 @@ footer nav a:hover { color: var(--fg); }
         <ul class="feature-list">
           <li>Cohort-based access provisioning</li>
           <li>Simple student onboarding with institution code</li>
-          <li>Unlimited ACIA™ career chat for all enrolled students</li>
+          <li>Full ACIA™ career chat for all enrolled students</li>
           <li>Full pathway maps, education directory &amp; scholarship finder</li>
         </ul>
       </div>
@@ -668,39 +688,39 @@ footer nav a:hover { color: var(--fg); }
 
     <div class="feature-row">
       <div class="feature-visual" style="padding:20px;align-items:flex-start;flex-direction:column;gap:10px;overflow:hidden">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#c0392b;margin-bottom:4px">Program Insights</div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#c0392b;margin-bottom:4px">Class Insights · Example</div>
         <div style="display:flex;gap:8px;width:100%;margin-bottom:4px">
           <div style="flex:1;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center">
-            <div style="font-size:22px;font-weight:700;color:var(--fg);font-family:'Fraunces',serif">47</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Students active</div>
+            <div style="font-size:22px;font-weight:700;color:var(--fg);font-family:'Fraunces',serif">24</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Students sharing</div>
           </div>
           <div style="flex:1;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-align:center">
-            <div style="font-size:22px;font-weight:700;color:var(--fg);font-family:'Fraunces',serif">12</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Pathways explored</div>
+            <div style="font-size:22px;font-weight:700;color:var(--fg);font-family:'Fraunces',serif">3</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Reviews waiting</div>
           </div>
           <div style="flex:1;padding:10px 12px;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);border-radius:8px;text-align:center">
-            <div style="font-size:22px;font-weight:700;color:#c0392b;font-family:'Fraunces',serif">83%</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Engagement rate</div>
+            <div style="font-size:22px;font-weight:700;color:#c0392b;font-family:'Fraunces',serif">9</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Courses to consider</div>
           </div>
         </div>
         <div style="width:100%;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
-          <div style="font-size:11px;font-weight:600;color:var(--fg);margin-bottom:6px">Top Pathways This Term</div>
+          <div style="font-size:11px;font-weight:600;color:var(--fg);margin-bottom:6px">Most-chosen careers</div>
           <div style="display:flex;flex-direction:column;gap:5px">
-            <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:11px;color:var(--fg2)">Commercial Pilot</div><div style="width:60%;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:78%;height:100%;background:#c0392b;border-radius:3px"></div></div><div style="font-size:11px;color:var(--fg3);min-width:28px;text-align:right">78%</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:11px;color:var(--fg2)">Pilot</div><div style="width:60%;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:78%;height:100%;background:#c0392b;border-radius:3px"></div></div><div style="font-size:11px;color:var(--fg3);min-width:28px;text-align:right">78%</div></div>
             <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:11px;color:var(--fg2)">AME</div><div style="width:60%;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:54%;height:100%;background:#c0392b;border-radius:3px;opacity:.7"></div></div><div style="font-size:11px;color:var(--fg3);min-width:28px;text-align:right">54%</div></div>
-            <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:11px;color:var(--fg2)">ATC</div><div style="width:60%;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:41%;height:100%;background:#c0392b;border-radius:3px;opacity:.5"></div></div><div style="font-size:11px;color:var(--fg3);min-width:28px;text-align:right">41%</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:11px;color:var(--fg2)">Gas Turbine Technician</div><div style="width:60%;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:41%;height:100%;background:#c0392b;border-radius:3px;opacity:.5"></div></div><div style="font-size:11px;color:var(--fg3);min-width:28px;text-align:right">41%</div></div>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--fg3)">Aggregate only · No individual student data shown · PIPEDA-aligned</div>
+        <div style="font-size:11px;color:var(--fg3)">Example data · Built only from plans students choose to share</div>
       </div>
       <div class="feature-text">
-        <h3>Privacy-Protected Reporting</h3>
-        <p>Understand how your students are engaging with aviation careers without compromising their privacy. Aggregate analytics show pathway interest trends, scholarship engagement, and program reach.</p>
+        <h3>Class Insights for Educators</h3>
+        <p>Teachers and counsellors see where each student is in their journey, the careers they’ve chosen and the courses they plan next. Insights are built only from plans students choose to share, are view-only, and stop the moment a student stops sharing.</p>
         <ul class="feature-list">
-          <li>Aggregate engagement dashboards (no individual tracking)</li>
-          <li>PIPEDA-aligned data handling</li>
-          <li>Pathway popularity reports by cohort</li>
-          <li>Export-ready summary reports for program leads</li>
+          <li>Where your students are in their career journey</li>
+          <li>Most-chosen careers and the courses students plan next</li>
+          <li>Pathway reviews with written feedback and next steps</li>
+          <li>Student data stored in Canada</li>
         </ul>
       </div>
     </div>
@@ -779,8 +799,6 @@ footer nav a:hover { color: var(--fg); }
         <ul class="pricing-features">
           <li>All College plan features</li>
           <li>LMS integration consultation</li>
-          <li>Custom pathway content options</li>
-          <li>API access for data integration</li>
           <li>Joint partnership &amp; research options</li>
         </ul>
         <button class="pricing-cta" onclick="document.getElementById('request-demo').scrollIntoView({behavior:'smooth'})">Contact Us</button>
@@ -847,8 +865,9 @@ footer nav a:hover { color: var(--fg); }
           <input type="checkbox" id="f-pilot" style="margin-top:3px;accent-color:var(--crimson)">
           <label for="f-pilot" style="font-size:13px;color:var(--fg2);cursor:pointer">I'm interested in starting a free 30-day pilot program for up to 50 students.</label>
         </div>
-        <div id="formError" style="display:none;font-size:13px;color:#e55;margin-bottom:12px"></div>
-        <button class="form-submit" onclick="submitDemoRequest()">Send Inquiry</button>
+        <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div id="formError" role="alert" style="display:none;font-size:13px;color:#e55;margin-bottom:12px"></div>
+        <button class="form-submit" id="formSubmit" onclick="submitDemoRequest()">Send Inquiry</button>
       </div>
       <div id="formSuccess">
         <strong>Thank you — your inquiry has been received.</strong><br>
@@ -869,33 +888,39 @@ footer nav a:hover { color: var(--fg); }
     <a href="career-navigator.html#subscribe" onclick="localStorage.removeItem('navigatorRole')">Student Plans</a>
     <a href="https://www.aviationaerospacecompetency.com" target="_blank" rel="noopener">Main Site</a>
     <a href="mailto:partnerships@aviationaerospacecompetency.com">Contact Us</a>
-    <a href="privacy.html">Privacy Policy</a>
+    <a href="career-navigator-privacy.html">Privacy Policy</a>
   </nav>
   <span style="font-size:12px;color:var(--fg3)">© 2026 AACP™ · All rights reserved · <a href="mailto:partnerships@aviationaerospacecompetency.com" style="color:var(--fg3)">partnerships@aviationaerospacecompetency.com</a></span>
 </footer>
 
 <script>
-function submitDemoRequest() {
-  const name = document.getElementById('f-name').value.trim();
-  const title = document.getElementById('f-title').value.trim();
-  const org = document.getElementById('f-org').value.trim();
-  const type = document.getElementById('f-type').value;
-  const email = document.getElementById('f-email').value.trim();
-  const errEl = document.getElementById('formError');
+async function submitDemoRequest() {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const body = {
+    name: v('f-name').trim(), title: v('f-title').trim(), org: v('f-org').trim(), type: v('f-type'),
+    count: v('f-size'), email: v('f-email').trim(), message: v('f-interest').trim(),
+    pilot: !!(document.getElementById('f-pilot') || {}).checked, website: v('f-website')
+  };
+  const errEl = document.getElementById('formError'), btn = document.getElementById('formSubmit');
   errEl.style.display = 'none';
-  if (!name || !title || !org || !type || !email) {
-    errEl.textContent = 'Please fill in all required fields.';
-    errEl.style.display = 'block';
-    return;
+  if (!body.name || !body.title || !body.org || !body.type || !body.email) {
+    errEl.textContent = 'Please fill in all required fields.'; errEl.style.display = 'block'; return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errEl.textContent = 'Please enter a valid work email address.';
-    errEl.style.display = 'block';
-    return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) {
+    errEl.textContent = 'Please enter a valid work email address.'; errEl.style.display = 'block'; return;
   }
-  // For now, show success state — backend integration TBD
-  document.getElementById('demoForm').style.display = 'none';
-  document.getElementById('formSuccess').style.display = 'block';
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const res = await fetch('/navigator/institution-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'We couldn’t send your inquiry. Please email partnerships@aviationaerospacecompetency.com directly.');
+    document.getElementById('demoForm').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  } catch (e) {
+    errEl.textContent = e.message && !/fetch/i.test(e.message) ? e.message : 'We couldn’t send your inquiry. Please email partnerships@aviationaerospacecompetency.com directly.';
+    errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Send Inquiry';
+  }
 }
 </script>
 </body>
