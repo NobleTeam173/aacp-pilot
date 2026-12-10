@@ -679,6 +679,11 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
 .hero-photo::after { background: linear-gradient(200deg, transparent 55%, rgba(10,7,9,.55)); }
 .hero-device { left: 0; right: auto; bottom: 0; width: 58%; border-radius: 12px; }
 @media (max-width: 900px) { .hero-visual { aspect-ratio: 4 / 3; } .hero-photo { inset: 0 0 12% 10%; } .hero-device { width: 62%; right: auto; } }
+.resp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: 8px; }
+.resp-grid .approach-list { margin-bottom: 0; }
+.resp-photo { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid rgba(201,164,100,.25); box-shadow: 0 30px 70px rgba(0,0,0,.5); max-width: 460px; justify-self: end; }
+.resp-photo img { display: block; width: 100%; height: auto; }
+@media (max-width: 860px) { .resp-grid { grid-template-columns: 1fr; gap: 32px; } .resp-photo { justify-self: start; } }
 </style>
 </head>
 <body>
@@ -959,6 +964,8 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
   <div class="section-inner">
     <div class="section-label">Responsible Technology</div>
     <h2 class="section-title" id="privacyTitle">Responsible Career Intelligence</h2>
+    <div class="resp-grid">
+    <div>
     <p class="section-lead">AACP™ recognizes the importance of student privacy, responsible technology and educator oversight.</p>
     <p class="approach-lbl">Our approach emphasizes:</p>
     <ul class="approach-list">
@@ -968,6 +975,9 @@ footer { padding-top: 40px; padding-bottom: 40px; background: #070506; }
       <li>Educator-supported career exploration.</li>
       <li>Informed student decision-making.</li>
     </ul>
+    </div>
+    <figure class="resp-photo"><img src="/images/navigator/engine-documentation.webp" width="512" height="512" loading="lazy" decoding="async" alt="Aircraft engine technical manuals and a laptop showing an engine diagram"></figure>
+    </div>
     <p class="approach-note">AACP™ is designed to complement, not replace, the professional guidance provided by educators and school counsellors.</p>
     <p class="privacy-link">Read the <a href="career-navigator-privacy.html">Career Navigator Privacy Policy</a>.</p>
   </div>
