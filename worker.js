@@ -17642,9 +17642,8 @@ function notifyInQuiet(hour, rules) {
   return s > e ? (hour >= s || hour < e) : (hour >= s && hour < e);
 }
 
-// Sender identification for summary emails (CASL). Matches the Privacy Policy contact section;
-// confirm the full mailing address before NAVIGATOR_NOTIFY_EMAIL is switched on.
-const NOTIFY_SENDER = { name: 'Aviation & Aerospace Competency Program (AACP™)', address: 'Calgary, Alberta, Canada', email: 'partnerships@aviationaerospacecompetency.com' };
+// Sender identification for summary emails (CASL): name, mailing address (owner-confirmed 2026-12-11), contact.
+const NOTIFY_SENDER = { name: 'Aviation & Aerospace Competency Program (AACP™)', address: '300-340 Midpark Way SE, Calgary, Alberta, Canada', email: 'partnerships@aviationaerospacecompetency.com' };
 const NOTIFY_CAT_EMAIL = { discovery: 'career discovery', planning: 'education planning', pathways: 'career pathways', scholarships: 'scholarships and funding', deadlines: 'application deadlines', resources: 'educational resources', reviews: 'career plan sharing and reviews', quarterly: 'your career journey' };
 function emailNavigatorDigest(env, { to, counts, period, unsubUrl }) {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);

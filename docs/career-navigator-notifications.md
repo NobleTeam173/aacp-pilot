@@ -95,7 +95,7 @@ All of these are additive. No existing feature changed, and nothing new is colle
 2. **Regulatory review:** Alberta PIPA, PIPEDA, Alberta POPA, CASL (consent records, sender identification and unsubscribe are built in) and any school board agreements.
 3. **Parental or Guardian Authorization Form:** decide whether a future revision should let parents allow email summaries for under-13s. Until then they stay unavailable.
 4. **SES production access:** AWS case 179590445500550 still needs the owner's reply. Until then SES can only send to verified addresses.
-5. **Mailing address:** confirm the full mailing address for the email footer. It currently reads "Calgary, Alberta, Canada", matching the Privacy Policy. CASL requires a valid mailing address, and a PO box is acceptable.
+5. **Mailing address:** done. The footer reads "300-340 Midpark Way SE, Calgary, Alberta, Canada", as confirmed by the owner on 2026-12-11. Add the postal code if you want the full postal form.
 6. **Switch on:** set `NAVIGATOR_NOTIFY_EMAIL=on` in the ECS task definition. Until then the platform sends no notification emails at all.
 7. **Saved institutions:** Career Navigator doesn't yet let students save institutions. Deadline reminders are therefore tied to the student's saved careers, and an admin must enter each deadline with its official source.
 
