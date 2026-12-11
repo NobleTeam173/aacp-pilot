@@ -54,6 +54,10 @@ All of these are additive. No existing feature changed, and nothing new is colle
 - **Data minimization:** reminders reuse existing saved data. There is no new behavioural tracking, no profiling for marketing or retention, no streaks and no countdowns.
 - **Data residency:** notifications, preferences, schedules, history and consent records stay in AWS Canada. Email goes only through SES ca-central-1; the Resend fallback used by other emails is **not** used for summaries.
 - **Email content:** a count of updates by topic and a sign-in link. No names, results, answers or competency profiles. No images or tracking pixels.
+- **Sender identification (CASL):** summary emails have their own footer. It names AACP™, gives the mailing address and a contact email, and includes the unsubscribe and preference links. It doesn't use the "transactional email" wording.
+- **Time zone:** used only for email quiet hours. It is stored only while email summaries are on, and cleared when they're turned off or the user unsubscribes.
+- **Retention:** notifications are erased after 12 months: the text is blanked and the record marked erased. Delivery records are detached from the account after 12 months. This runs automatically once a day.
+- **Read, dismissed and snoozed status:** kept only so the bell works, and erased with the notification after 12 months or when the account is deleted.
 - **Minors:**
   - Under-13 accounts can use in-app notifications, which are covered by the guardian's existing platform-use authorization. Email summaries are **not available** to under-13s, because the Parental or Guardian Authorization Form doesn't cover them.
   - 13–17-year-olds give their own consent, in line with the existing consent model.
@@ -63,7 +67,7 @@ All of these are additive. No existing feature changed, and nothing new is colle
 
 ## 4. Test results
 
-**39 automated server checks passed.** They ran against a local test database using the real `worker.js` code. They confirmed that:
+**43 automated server checks passed.** They ran against a local test database using the real `worker.js` code. They confirmed that:
 
 - new accounts receive nothing, and inactivity alone triggers nothing;
 - one reminder is created per activity, with no duplicates on re-check;
@@ -78,7 +82,7 @@ All of these are additive. No existing feature changed, and nothing new is colle
 - a second run sends nothing, unsubscribe withdraws consent, a forged unsubscribe token is rejected, and opted-out users get no email;
 - announcement role targeting and career matching work, withdrawing an announcement removes it, and a scholarship or deadline without a verified source is refused;
 - non-admins are blocked from admin routes, and admin reports contain no user details;
-- account deletion erases notification records;
+- account deletion erases notification records; the 12-month retention erases old records and leaves recent ones; time zone is stored only with email; the summary footer identifies the sender and address;
 - AACP Main accounts receive nothing.
 
 **Browser check:** the bell, badge, panel, dismiss, "Take a look" navigation, preferences and the email confirmation step were tested on desktop and at phone width, with no sideways scrolling. The API was simulated locally because the server change is not yet deployed.
@@ -91,8 +95,9 @@ All of these are additive. No existing feature changed, and nothing new is colle
 2. **Regulatory review:** Alberta PIPA, PIPEDA, Alberta POPA, CASL (consent records, sender identification and unsubscribe are built in) and any school board agreements.
 3. **Parental or Guardian Authorization Form:** decide whether a future revision should let parents allow email summaries for under-13s. Until then they stay unavailable.
 4. **SES production access:** AWS case 179590445500550 still needs the owner's reply. Until then SES can only send to verified addresses.
-5. **Switch on:** set `NAVIGATOR_NOTIFY_EMAIL=on` in the ECS task definition. Until then the platform sends no notification emails at all.
-6. **Saved institutions:** Career Navigator doesn't yet let students save institutions. Deadline reminders are therefore tied to the student's saved careers, and an admin must enter each deadline with its official source.
+5. **Mailing address:** confirm the full mailing address for the email footer. It currently reads "Calgary, Alberta, Canada", matching the Privacy Policy. CASL requires a valid mailing address, and a PO box is acceptable.
+6. **Switch on:** set `NAVIGATOR_NOTIFY_EMAIL=on` in the ECS task definition. Until then the platform sends no notification emails at all.
+7. **Saved institutions:** Career Navigator doesn't yet let students save institutions. Deadline reminders are therefore tied to the student's saved careers, and an admin must enter each deadline with its official source.
 
 ## 6. Proposed privacy policy section (for approval — not published)
 
@@ -100,7 +105,7 @@ All of these are additive. No existing feature changed, and nothing new is colle
 >
 > The AACP™ Career Navigator may use existing account information, saved career interests, educational plans and activity completion status to provide relevant service notifications, educational reminders and career planning updates. These communications are intended to support users in managing their career exploration and educational planning activities.
 >
-> Notifications appear inside Career Navigator. Email summaries are optional, are off unless you choose them, contain only a summary of new updates and a link to sign in, and are sent from Canada. We record when you agree to or withdraw from email summaries, and which version of this policy applied.
+> Notification preferences, notification history (including whether an update was read or dismissed) and, for email summaries only, your time zone are kept for up to 12 months and erased when you delete your account. Notifications appear inside Career Navigator. Email summaries are optional, are off unless you choose them, contain only a summary of new updates and a link to sign in, and are sent from Canada. We record when you agree to or withdraw from email summaries, and which version of this policy applied.
 >
 > Users may manage their notification preferences, and opt out of non-essential communications, at any time in My Career Plan → Notification preferences or from the unsubscribe link in any summary email.
 >

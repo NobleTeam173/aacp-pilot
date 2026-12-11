@@ -5425,7 +5425,8 @@ async function npSave() {
   var wantsEmail = delivery === 'monthly' || delivery === 'weekly';
   var box = document.getElementById('npConsentBox');
   if (wantsEmail && !(npState.email || {}).consented && !(box && box.checked)) { npMsg('Please tick the box to confirm you’d like email summaries.', 'err'); return; }
-  var tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  // Time zone is only used for email quiet hours, so it's only sent with email summaries.
+  var tz = null; if (wantsEmail) { try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {} }
   npMsg('Saving…');
   try { npState = await ntApi('/preferences', 'PUT', { categories: cats, delivery: delivery, timezone: tz, emailConsent: !!(box && box.checked) }); npRender(); npMsg('Saved.', 'ok'); ntState.loadedAt = 0; ntLoad(); }
   catch (e) { npMsg(e.message, 'err'); }

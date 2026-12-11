@@ -3019,7 +3019,7 @@ async function handleNavigatorInstitutionInquiry(request, env) {
 }
 
 // Branded email HTML wrapper — email-client-safe inline styles.
-function emailLayout({ preheader = '', body }) {
+function emailLayout({ preheader = '', body, footer = null }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3045,8 +3045,8 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:al
       <!-- Footer -->
       <tr><td style="background:#f9f9fa;border-top:1px solid #e0e2e5;padding:20px 32px">
         <p style="margin:0;font-size:11px;color:#9ca3af;line-height:1.6">
-          This is an automated transactional email from the AACP Platform. Do not reply to this email.<br>
-          Questions? Contact us at <a href="mailto:${CONTACT_EMAIL}" style="color:#80011f">${CONTACT_EMAIL}</a>
+          ${footer ?? `This is an automated transactional email from the AACP Platform. Do not reply to this email.<br>
+          Questions? Contact us at <a href="mailto:${CONTACT_EMAIL}" style="color:#80011f">${CONTACT_EMAIL}</a>`}
         </p>
       </td></tr>
     </table>
@@ -17428,10 +17428,24 @@ async function notifyAnnouncementsFor(db, ctx, rules) {
   return out;
 }
 
+// Retention: notifications and delivery records are kept for 12 months, then erased
+// (text blanked, delivery records detached from the account). Runs at most once a day.
+const NOTIFY_RETENTION_DAYS = 365;
+let notifyRetentionAt = 0;
+async function notifyRetentionSweep(db, { force = false } = {}) {
+  if (!force && Date.now() - notifyRetentionAt < DAY_MS) return null;
+  notifyRetentionAt = Date.now();
+  const cutoff = new Date(Date.now() - NOTIFY_RETENTION_DAYS * DAY_MS).toISOString();
+  const a = await db.prepare(`UPDATE navigator_notifications SET title = '', body = '', action = NULL, status = 'erased' WHERE created_at < ? AND status <> 'erased'`).bind(cutoff).run().catch(() => null);
+  const b = await db.prepare(`UPDATE navigator_notification_deliveries SET user_id = 'expired', error = NULL WHERE created_at < ? AND user_id <> 'expired'`).bind(cutoff).run().catch(() => null);
+  return { notifications: a?.meta?.changes ?? 0, deliveries: b?.meta?.changes ?? 0 };
+}
+
 // Create/cancel notifications for one account. Returns quietly on any problem.
 async function notifyEvaluate(env, userId, { force = false } = {}) {
   const db = env.DB;
   await ensureNotifyTables(db);
+  await notifyRetentionSweep(db);
   const ctx = await notifyContext(db, userId);
   if (!ctx) return null;
   const prefs = await notifyPrefs(db, userId, ctx.role);
@@ -17570,6 +17584,8 @@ async function handleNavigatorNotifyPrefsUpdate(request, user, env) {
     try { new Intl.DateTimeFormat('en-CA', { timeZone: body.timezone }); tz = body.timezone; } catch (_) {}
   }
   const wantsEmail = delivery === 'weekly' || delivery === 'monthly';
+  // Time zone is only needed for email quiet hours, so it's kept only with email summaries.
+  if (!wantsEmail) tz = null;
   const hadEmail = prefs.delivery === 'weekly' || prefs.delivery === 'monthly';
   let consent = null;
   try { consent = await navigatorConsentState(env, user.sub); } catch (_) {}
@@ -17611,7 +17627,7 @@ async function handleNavigatorNotifyUnsubscribe(request, env) {
   if (!userId || !constantTimeEqual(token, await notifyUnsubToken(env, userId))) return err('This unsubscribe link isn’t valid. You can change email settings in My Career Plan.', 400);
   await ensureNotifyTables(env.DB);
   const now = new Date().toISOString();
-  await env.DB.prepare(`UPDATE navigator_notification_prefs SET delivery = 'in_app', updated_at = ? WHERE user_id = ?`).bind(now, userId).run();
+  await env.DB.prepare(`UPDATE navigator_notification_prefs SET delivery = 'in_app', timezone = NULL, updated_at = ? WHERE user_id = ?`).bind(now, userId).run();
   await consentStore(env, 'POST', '/record', { user_id: userId, records: [{ type: 'notification_email', status: 'withdrawn', version: CONSENT_POLICIES.notification_email.version, source: 'email_unsubscribe', details: null }] }).catch(e => console.error('unsub consent', e?.message));
   await audit(env.DB, 'navigator_notify_unsubscribe', userId, 'navigator_notification_prefs', {});
   return json({ ok: true });
@@ -17626,6 +17642,9 @@ function notifyInQuiet(hour, rules) {
   return s > e ? (hour >= s || hour < e) : (hour >= s && hour < e);
 }
 
+// Sender identification for summary emails (CASL). Matches the Privacy Policy contact section;
+// confirm the full mailing address before NAVIGATOR_NOTIFY_EMAIL is switched on.
+const NOTIFY_SENDER = { name: 'Aviation & Aerospace Competency Program (AACP™)', address: 'Calgary, Alberta, Canada', email: 'partnerships@aviationaerospacecompetency.com' };
 const NOTIFY_CAT_EMAIL = { discovery: 'career discovery', planning: 'education planning', pathways: 'career pathways', scholarships: 'scholarships and funding', deadlines: 'application deadlines', resources: 'educational resources', reviews: 'career plan sharing and reviews', quarterly: 'your career journey' };
 function emailNavigatorDigest(env, { to, counts, period, unsubUrl }) {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -17638,9 +17657,12 @@ function emailNavigatorDigest(env, { to, counts, period, unsubUrl }) {
       eP(lines.map(htmlEsc).join('<br>')) +
       eP('Sign in to see the details. Explore them whenever suits you — there’s no rush.') +
       eBtn('Open Career Navigator', `${NAVIGATOR_URL}?notify=open`) +
-      eNote(`You’re receiving this because you chose a ${period} email summary. <a href="${prefsUrl}" style="color:#9ca3af">Change your notification preferences</a> · <a href="${unsubUrl}" style="color:#9ca3af">Unsubscribe from email summaries</a>`),
+      eNote(`You’re receiving this because you chose a ${period} email summary in Career Navigator.`),
+    // CASL: identify the sender, give a mailing address and contact, and a working unsubscribe.
+    footer: `Sent by ${htmlEsc(NOTIFY_SENDER.name)}, ${htmlEsc(NOTIFY_SENDER.address)} · <a href="mailto:${NOTIFY_SENDER.email}" style="color:#80011f">${NOTIFY_SENDER.email}</a><br>
+          <a href="${unsubUrl}" style="color:#80011f">Unsubscribe from Career Navigator email summaries</a> · <a href="${prefsUrl}" style="color:#80011f">Notification preferences</a>`,
   });
-  const text = `Your ${period} Career Navigator summary\n\nYou have ${total} update${total === 1 ? '' : 's'} waiting:\n${lines.join('\n')}\n\nSign in to see the details: ${NAVIGATOR_URL}?notify=open\n\nChange preferences: ${prefsUrl}\nUnsubscribe from email summaries: ${unsubUrl}`;
+  const text = `Your ${period} Career Navigator summary\n\nYou have ${total} update${total === 1 ? '' : 's'} waiting:\n${lines.join('\n')}\n\nSign in to see the details: ${NAVIGATOR_URL}?notify=open\n\nChange preferences: ${prefsUrl}\nUnsubscribe from email summaries: ${unsubUrl}\n\nSent by ${NOTIFY_SENDER.name}, ${NOTIFY_SENDER.address} · ${NOTIFY_SENDER.email}`;
   // Canada only: SES ca-central-1, never the fallback provider.
   return env.SEND_EMAIL_CANADA({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject: `Your ${period} Career Navigator summary`, text, html });
 }
