@@ -15678,6 +15678,7 @@ async function handleNavigatorSharingCreate(request, user, env, ctx) {
 
   const studentCode = await studentCodeFor(env.DB, user.sub);
   if (ctx) fireEmail(ctx, emailNavigatorShareInvite(env, { viewerEmail: viewer.email, studentCode, relationship }), 'navigator_share_invite');
+  await notifyEvent(env, viewer.id, `e:share:${id}`, { category: 'reviews', action: 'tab:dashboard', title: 'A student shared their career plan with you', body: `Student ${studentCode} invited you to view their career plan. You can accept or decline from your dashboard.` });
 
   return json({ id, status: 'pending', relationship, viewerEmail: viewer.email, createdAt: now }, 201);
 }
@@ -15896,6 +15897,7 @@ async function handleNavigatorReviewCreate(request, user, env, ctx) {
   await audit(env.DB, 'navigator_review_request', user.sub, 'navigator_pathway_review', { id, share_id: shareId });
   const studentCode = await studentCodeFor(env.DB, user.sub);
   if (ctx) fireEmail(ctx, emailNavigatorReviewRequest(env, { educatorEmail: s.viewer_email, studentCode, relationship: s.relationship }), 'navigator_review_request');
+  await notifyEvent(env, s.viewer_user_id, `e:review:${id}`, { category: 'reviews', action: 'tab:dashboard', title: 'A student has asked you to review their career plan', body: `Student ${studentCode} shared their plan with you and asked for your review. You can open it from your dashboard.` });
   return json({ id, status: 'requested', shareId, requestedAt: now }, 201);
 }
 
@@ -15970,6 +15972,7 @@ async function handleNavigatorReviewAction(request, user, env, ctx, reviewId, ac
   await audit(env.DB, 'navigator_review_complete', user.sub, 'navigator_pathway_review', { id: reviewId, steps: steps.length });
   const student = await env.DB.prepare(`SELECT email FROM users WHERE id = ?`).bind(r.student_user_id).first();
   if (ctx && !isErasedEmail(student?.email)) fireEmail(ctx, emailNavigatorReviewCompleted(env, { studentEmail: student.email }), 'navigator_review_completed');
+  await notifyEvent(env, r.student_user_id, `e:reviewdone:${reviewId}`, { category: 'reviews', action: 'tab:subscribe', title: 'Your career plan review is ready', body: 'The educator you asked has shared feedback and suggested next steps. You can read it in My Career Plan whenever you like.' });
   return json({ id: reviewId, status: 'completed', completedAt: now });
 }
 
@@ -16026,6 +16029,7 @@ const CONSENT_POLICIES = {
   terms:                  { version: '2026-11-25', required: true },  // career-navigator-terms.html (approved, rev. Nov 25, 2026)
   acia_ai_processing:     { version: '2026-11-25.3', required: false }, // needed only for ACIA™ chat — wording: "ACIA™ AI-Assisted Career Guidance" (AACP text, 2026-11-25)
   guardian_authorization: { version: '2026-11-25-form', required: false }, // Parental or Guardian Authorization Form (rev. Nov 25, 2026); needed when age band is under_13
+  notification_email:     { version: '2026-12-11', required: false }, // optional email summaries (Career Journey Support & Notifications); recorded/withdrawn via /navigator/notifications/preferences
 };
 const CONSENT_AGE_BANDS = ['under_13', '13_17', '18_plus'];
 // Features a parent/guardian authorizes on the form (sections 5–7). Purchases are never
@@ -16300,6 +16304,7 @@ function consentSummary(latest, guardianRequest) {
     guardianFeatures: needsGuardian ? gFeatures : null,
     guardianAt: guardianCurrent ? g.at : null,
     aciaConsent: cur('acia_ai_processing'),
+    notificationEmailConsent: cur('notification_email'),
     allowed: {
       participation,
       plans: participation && gOk('save_plans'),
@@ -16307,7 +16312,7 @@ function consentSummary(latest, guardianRequest) {
       sharing: participation && gOk('sharing'),
       payments: missing.length === 0 && !needsGuardian, // under-13 purchases are completed by a parent (form section 8)
     },
-    documents: { privacy_policy: doc('privacy_policy'), terms: doc('terms'), acia_ai_processing: doc('acia_ai_processing'), guardian_authorization: doc('guardian_authorization') },
+    documents: { privacy_policy: doc('privacy_policy'), terms: doc('terms'), acia_ai_processing: doc('acia_ai_processing'), guardian_authorization: doc('guardian_authorization'), notification_email: doc('notification_email') },
     policies: Object.fromEntries(Object.entries(CONSENT_POLICIES).map(([k, p]) => [k, p.version])),
   };
 }
@@ -16552,6 +16557,9 @@ async function handleNavigatorAccountDelete(request, user, env, ctx) {
   await run(`UPDATE navigator_pathway_reviews SET request_note = NULL, feedback = NULL, suggested_steps = NULL, status = CASE WHEN status = 'requested' THEN 'closed' ELSE status END, updated_at = ? WHERE student_user_id = ?`, now, row.id);
   await run(`UPDATE navigator_pathway_reviews SET status = 'closed', closed_at = ?, updated_at = ? WHERE educator_user_id = ? AND status = 'requested'`, now, now, row.id);
   await run(`UPDATE navigator_acia_interests SET data = '{}', updated_at = ? WHERE user_id = ?`, now, row.id);
+  // Notifications: erase their text and stop all delivery (tables are guarded against deletes).
+  await run(`UPDATE navigator_notifications SET title = '', body = '', action = NULL, status = 'erased' WHERE user_id = ?`, row.id);
+  await run(`UPDATE navigator_notification_prefs SET categories = NULL, delivery = 'off', timezone = NULL, updated_at = ? WHERE user_id = ?`, now, row.id);
 
   // Anonymise the account row.
   const cols = new Set(await getTableColumns(db, 'users'));
@@ -17187,6 +17195,597 @@ async function handleNavigatorInviteValidate(request, env) {
   return json({ valid: true, discount_percent: row.discount_percent });
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// Career Navigator — Career Journey Support & Notifications
+// ──────────────────────────────────────────────────────────────────────────────
+// In-app notification centre + optional email summaries for Career Navigator
+// accounts (role 'navigator'/'participant'; navigator_role student|teacher|advisor).
+//  • Data stays in the Career Navigator database on AWS Canada (RDS, ca-central-1).
+//  • Reminders are worked out from data the platform already keeps (saved careers,
+//    career goal, completed discovery stories, course plan) — no new tracking.
+//  • Each reminder has a fixed key, so it is created once per user: dismissing it is
+//    final, and nothing repeats because someone has simply been away.
+//  • Pending reminders are cancelled as soon as the activity is done (checked on every
+//    evaluation and again right before any email).
+//  • Email is opt-in, needs a recorded notification_email consent, never for under-13s
+//    (not covered by the guardian form), goes only through Amazon SES in Canada (no
+//    fallback provider), carries category counts only and no tracking. It stays OFF until
+//    the server flag NAVIGATOR_NOTIFY_EMAIL = 'on' is set after privacy approval.
+//  • No DELETE on navigator_* tables (D1 guard): records are cancelled/erased by UPDATE.
+// ══════════════════════════════════════════════════════════════════════════════
+
+const NOTIFY_CATEGORIES = {
+  discovery:    { label: 'Career discovery reminders',            roles: ['student'],                       def: true },
+  planning:     { label: 'Educational planning reminders',        roles: ['student'],                       def: true },
+  pathways:     { label: 'New career pathway announcements',      roles: ['student', 'teacher', 'advisor'], def: true },
+  scholarships: { label: 'Scholarship and funding opportunities', roles: ['student', 'advisor'],            def: true },
+  deadlines:    { label: 'Application deadline reminders (30 and 7 days before)', roles: ['student'],      def: false },
+  resources:    { label: 'Educational resource updates',          roles: ['teacher', 'advisor'],            def: true },
+  reviews:      { label: 'Career plan sharing and reviews',       roles: ['student', 'teacher', 'advisor'], def: true },
+  quarterly:    { label: 'Quarterly career journey summaries',    roles: ['student'],                       def: false },
+};
+const NOTIFY_DELIVERY = ['in_app', 'weekly', 'monthly', 'off'];
+// Announcement types an administrator can publish, and the preference each one follows.
+const NOTIFY_ANN_TYPES = {
+  new_pathway:      { category: 'pathways',     label: 'New career pathway' },
+  scholarship:      { category: 'scholarships', label: 'Verified scholarship or funding' },
+  deadline:         { category: 'deadlines',    label: 'Verified application deadline' },
+  resource:         { category: 'resources',    label: 'Educational resource' },
+  story:            { category: 'resources',    label: 'New workplace discovery story' },
+  classroom:        { category: 'resources',    label: 'Classroom career exploration activity' },
+  curriculum:       { category: 'resources',    label: 'Curriculum-supporting resource' },
+  requirements:     { category: 'pathways',     label: 'Updated education or training requirements' },
+  advisory:         { category: 'resources',    label: 'Career advisory resource' },
+};
+const NOTIFY_ACTION_RE = /^(tab:(dashboard|discovery|explore|education|scholarships|chat|compare|courses|subscribe)|career:[a-z0-9_-]{1,40}|story:[1-3]|prefs)$/;
+// Default timings (admin-configurable in navigator-admin.html).
+const NOTIFY_RULE_DEFAULTS = {
+  // One reminder per incomplete activity, never repeated (owner frequency table, 2026-12-11).
+  profile:   { on: true, days: 14 },  // incomplete career profile (My Courses "About you")
+  discovery: { on: true, days: 7 },   // no ACIA™ Visual Career Discovery story finished
+  pathway:   { on: true, days: 14 },  // no career goal chosen
+  courses:   { on: true, days: 14 },  // course plan without planned courses
+  saved:     { on: true, days: 14 },  // saved career not yet explored further
+  deadline:  { on: true, before: [30, 7] },
+  quarterly: { on: true },
+  limitDays: 7,                        // at most one automated reminder per this many days
+  quietStart: 20, quietEnd: 8,         // email quiet hours (user's local time)
+};
+
+let notifyTablesReady = false;
+async function ensureNotifyTables(db) {
+  if (notifyTablesReady) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_notifications (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, rule_key TEXT NOT NULL, kind TEXT NOT NULL,
+      category TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, action TEXT,
+      status TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT, dismissed_at TEXT,
+      cancelled_at TEXT, emailed_at TEXT, snoozed_until TEXT, UNIQUE (user_id, rule_key))`).run();
+  await db.prepare(`ALTER TABLE navigator_notifications ADD COLUMN snoozed_until TEXT`).run().catch(() => {});
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_notif_user ON navigator_notifications (user_id, status)`).run().catch(() => {});
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_notification_prefs (
+      user_id TEXT PRIMARY KEY, categories TEXT, delivery TEXT NOT NULL, timezone TEXT,
+      last_eval_at TEXT, last_digest_at TEXT, updated_at TEXT NOT NULL)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_announcements (
+      id TEXT PRIMARY KEY, ann_type TEXT NOT NULL, category TEXT NOT NULL, audience TEXT NOT NULL,
+      title TEXT NOT NULL, body TEXT NOT NULL, action TEXT, careers TEXT, deadline_at TEXT,
+      source_url TEXT, publish_at TEXT NOT NULL, status TEXT NOT NULL, created_by TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_notification_deliveries (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL,
+      item_count INTEGER NOT NULL, error TEXT, created_at TEXT NOT NULL)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_notification_settings (
+      key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_by TEXT, updated_at TEXT NOT NULL)`).run();
+  notifyTablesReady = true;
+}
+
+let notifyRulesCache = null;
+async function notifyRules(db) {
+  if (notifyRulesCache && Date.now() - notifyRulesCache.at < 300e3) return notifyRulesCache.v;
+  const row = await db.prepare(`SELECT value FROM navigator_notification_settings WHERE key = 'rules'`).first().catch(() => null);
+  let v = NOTIFY_RULE_DEFAULTS;
+  try { if (row?.value) v = notifyMergeRules(JSON.parse(row.value)); } catch (_) {}
+  notifyRulesCache = { at: Date.now(), v };
+  return v;
+}
+function notifyMergeRules(raw) {
+  const d = NOTIFY_RULE_DEFAULTS, out = JSON.parse(JSON.stringify(d));
+  const days = (x, def) => { const n = Math.round(Number(x)); return n >= 1 && n <= 90 ? n : def; };
+  for (const k of ['profile', 'discovery', 'pathway', 'courses', 'saved']) {
+    if (raw?.[k]) { out[k].on = raw[k].on !== false; out[k].days = days(raw[k].days, d[k].days); }
+  }
+  if (raw?.deadline) {
+    out.deadline.on = raw.deadline.on !== false;
+    const b = Array.isArray(raw.deadline.before) ? [...new Set(raw.deadline.before.map(x => days(x, 0)).filter(Boolean))].sort((a, b) => b - a).slice(0, 3) : null;
+    if (b?.length) out.deadline.before = b;
+  }
+  if (raw?.quarterly) out.quarterly.on = raw.quarterly.on !== false;
+  out.limitDays = days(raw?.limitDays, d.limitDays);
+  const hr = (x, def) => { const n = Math.round(Number(x)); return n >= 0 && n <= 23 ? n : def; };
+  out.quietStart = hr(raw?.quietStart, d.quietStart); out.quietEnd = hr(raw?.quietEnd, d.quietEnd);
+  return out;
+}
+
+function notifyDefaultCategories(role) {
+  const c = {};
+  for (const [k, v] of Object.entries(NOTIFY_CATEGORIES)) if (v.roles.includes(role)) c[k] = v.def;
+  return c;
+}
+async function notifyPrefs(db, userId, role) {
+  const row = await db.prepare(`SELECT categories, delivery, timezone, last_eval_at, last_digest_at FROM navigator_notification_prefs WHERE user_id = ?`).bind(userId).first();
+  const cats = notifyDefaultCategories(role);
+  let saved = {};
+  try { saved = row?.categories ? JSON.parse(row.categories) : {}; } catch (_) {}
+  for (const k of Object.keys(cats)) if (typeof saved[k] === 'boolean') cats[k] = saved[k];
+  return { exists: !!row, categories: cats, delivery: NOTIFY_DELIVERY.includes(row?.delivery) ? row.delivery : 'in_app', timezone: row?.timezone || null, lastEvalAt: row?.last_eval_at || null, lastDigestAt: row?.last_digest_at || null };
+}
+function notifyCategoryOn(prefs, category) {
+  if (prefs.delivery === 'off') return false;
+  return prefs.categories[category] === true;
+}
+
+// Career Navigator account context, from data the platform already keeps.
+async function notifyContext(db, userId) {
+  const [u, prof, plan, sub] = await Promise.all([
+    db.prepare(`SELECT id, role, status, created_at FROM users WHERE id = ?`).bind(userId).first(),
+    db.prepare(`SELECT navigator_role, pathway_data, created_at FROM navigator_profiles WHERE user_id = ?`).bind(userId).first().catch(() => null),
+    db.prepare(`SELECT plan_data FROM navigator_course_plans WHERE user_id = ?`).bind(userId).first().catch(() => null),
+    db.prepare(`SELECT ${NAV_SUB_COLUMNS} FROM navigator_subscriptions WHERE user_id = ?`).bind(userId).first().catch(() => null),
+  ]);
+  if (!u || u.status === 'deleted') return null;
+  let isNav = u.role === 'navigator' || u.role === 'participant';
+  if (!isNav) isNav = !!(await db.prepare(`SELECT 1 AS ok FROM navigator_accounts WHERE user_id = ?`).bind(userId).first().catch(() => null));
+  if (!isNav) return null; // AACP Main accounts never receive Career Navigator notifications
+  let pathway = null, coursePlan = null;
+  try { pathway = prof?.pathway_data ? JSON.parse(prof.pathway_data) : null; } catch (_) {}
+  try { coursePlan = plan?.plan_data ? JSON.parse(plan.plan_data) : null; } catch (_) {}
+  const role = ['student', 'teacher', 'advisor'].includes(prof?.navigator_role) ? prof.navigator_role : 'student';
+  const since = prof?.created_at || u.created_at || new Date().toISOString();
+  return { userId, role, since, pathway, coursePlan, plan: navigatorEffectivePlan(sub) };
+}
+
+const DAY_MS = 86400000;
+const ageDays = iso => (Date.now() - Date.parse(iso)) / DAY_MS;
+
+// The reminders that apply right now. Returns [{ key, kind:'reminder', category, title, body, action }].
+// A reminder is only "wanted" while its activity is unfinished; anything not returned is cancelled.
+function notifyStudentReminders(ctx, rules) {
+  const out = [];
+  if (ctx.role !== 'student') return out;
+  const p = ctx.pathway || {}, cp = ctx.coursePlan || {};
+  const saved = Array.isArray(p.saved) ? p.saved.filter(s => s && typeof s.id === 'string') : [];
+  const premium = ctx.plan !== 'free' && ctx.plan !== 'expired';
+  const age = ageDays(ctx.since);
+  const storyDone = !!(p.discoveredStory1 || p.discoveredStory2 || p.discoveredStory3 || (p.story1Matches || []).length || (p.story2Matches || []).length || (p.story3Matches || []).length);
+  const planCareers = Array.isArray(cp.careers) ? cp.careers : [];
+  const planCourses = cp.courses && typeof cp.courses === 'object' ? Object.keys(cp.courses) : [];
+
+  if (rules.discovery.on && age >= rules.discovery.days && !storyDone) out.push({
+    key: 'r:discovery', category: 'discovery', action: 'tab:discovery',
+    title: 'Career discovery is here whenever you’re ready',
+    body: 'Follow a workplace story in ACIA™ Visual Career Discovery and see the careers your interests connect to. There are no right or wrong answers, and you can explore at your own pace.' });
+  if (rules.profile.on && premium && age >= rules.profile.days && !(cp.grade && ((cp.interests || []).length || (cp.strengths || []).length))) out.push({
+    key: 'r:profile', category: 'discovery', action: 'tab:courses',
+    title: 'Your career profile is ready when you are',
+    body: 'If you’d like, add your grade, interests and strengths in My Courses so Career Navigator can suggest courses and careers that fit you.' });
+  if (rules.pathway.on && age >= rules.pathway.days && !p.primaryGoal) out.push({
+    key: 'r:pathway', category: 'planning', action: 'tab:subscribe',
+    title: 'Your career plan is available whenever you’re ready to continue',
+    body: saved.length ? 'When it feels right, you can choose one of your saved careers as a goal to build your personal pathway. You can change it any time.'
+                       : 'When it feels right, you can choose a career goal to build your personal pathway. You can change it any time.' });
+  if (rules.courses.on && premium && age >= rules.courses.days && !planCourses.length && (planCareers.length || saved.length || p.primaryGoal)) out.push({
+    key: 'r:courses', category: 'planning', action: 'tab:courses',
+    title: 'Your course plan is ready for review',
+    body: 'My Courses shows the high school courses that connect to the careers you’re interested in. Plan them at your own pace.' });
+  if (rules.saved.on) {
+    for (const s of saved) {
+      const at = Number(s.savedAt) ? new Date(Number(s.savedAt)).toISOString() : null;
+      if (!at || ageDays(at) < rules.saved.days) continue;
+      const explored = (p.primaryGoal && p.primaryGoal.id === s.id) || planCareers.includes(s.id) || (s.status && s.status !== 'Exploring');
+      if (explored || !/^[a-z0-9_-]{1,40}$/.test(s.id)) continue;
+      const title = String(s.title || '').slice(0, 80);
+      out.push({ key: 'r:saved:' + s.id, category: 'planning', action: 'career:' + s.id,
+        title: title ? `Your saved career, ${title}, is ready for review` : 'Your saved career is ready for review',
+        body: 'Explore its education routes, day-to-day work and next steps whenever you’re ready.' });
+      break; // one saved-career reminder at a time
+    }
+  }
+  if (rules.quarterly.on) {
+    const d = new Date(); const q = `${d.getUTCFullYear()}Q${Math.floor(d.getUTCMonth() / 3) + 1}`;
+    if (age >= 30) out.push({ key: 'r:quarter:' + q, category: 'quarterly', action: 'tab:subscribe', quarterly: true,
+      title: 'Your career journey review',
+      body: 'You asked for a review every three months. Look back at your saved careers, goal and course plan, and update anything that has changed.' });
+  }
+  return out;
+}
+
+// Published announcements that are relevant to this account.
+async function notifyAnnouncementsFor(db, ctx, rules) {
+  const now = new Date().toISOString();
+  const { results } = await db.prepare(`SELECT id, ann_type, category, audience, title, body, action, careers, deadline_at, publish_at
+      FROM navigator_announcements WHERE status = 'published' AND publish_at <= ? ORDER BY publish_at DESC LIMIT 100`).bind(now).all();
+  const p = ctx.pathway || {}, cp = ctx.coursePlan || {};
+  const mine = new Set([...(Array.isArray(p.saved) ? p.saved.map(s => s?.id) : []), p.primaryGoal?.id, ...(cp.careers || []),
+    ...(p.story1Matches || []), ...(p.story2Matches || []), ...(p.story3Matches || [])].filter(Boolean));
+  const out = [];
+  for (const a of results || []) {
+    if (!String(a.audience).split(',').includes(ctx.role)) continue;
+    if (a.publish_at < ctx.since && a.ann_type !== 'deadline') continue; // only news published after the account was created
+    const careers = a.careers ? String(a.careers).split(',').filter(Boolean) : [];
+    // Students: career-specific news only when it matches their saved careers, goal or discovery results.
+    if (ctx.role === 'student' && careers.length && !careers.some(c => mine.has(c))) continue;
+    if (a.ann_type === 'deadline') {
+      if (!rules.deadline.on || !a.deadline_at || ctx.role !== 'student' || !careers.length) continue;
+      const left = (Date.parse(a.deadline_at) - Date.now()) / DAY_MS;
+      if (left < 0) continue;
+      const due = rules.deadline.before.filter(b => left <= b).sort((x, y) => x - y)[0];
+      if (!due) continue;
+      out.push({ key: `a:${a.id}:${due}`, kind: 'announcement', category: 'deadlines', action: a.action, deadline: a.deadline_at,
+        title: a.title, body: `${a.body} Deadline: ${new Date(a.deadline_at).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}.` });
+      continue;
+    }
+    out.push({ key: `a:${a.id}`, kind: 'announcement', category: a.category, action: a.action, title: a.title, body: a.body });
+  }
+  return out;
+}
+
+// Create/cancel notifications for one account. Returns quietly on any problem.
+async function notifyEvaluate(env, userId, { force = false } = {}) {
+  const db = env.DB;
+  await ensureNotifyTables(db);
+  const ctx = await notifyContext(db, userId);
+  if (!ctx) return null;
+  const prefs = await notifyPrefs(db, userId, ctx.role);
+  const now = new Date().toISOString();
+  if (!force && prefs.lastEvalAt && Date.now() - Date.parse(prefs.lastEvalAt) < 15 * 60e3) return { ctx, prefs };
+  // Only accounts that may use Career Navigator get reminders (fails closed).
+  let allowed = false;
+  try { allowed = (await navigatorConsentState(env, userId)).allowed.participation; } catch (_) { allowed = false; }
+  const rules = await notifyRules(db);
+  const wanted = allowed ? [...notifyStudentReminders(ctx, rules).map(r => ({ ...r, kind: 'reminder' })), ...await notifyAnnouncementsFor(db, ctx, rules)] : [];
+  const wantedKeys = new Set(wanted.map(w => w.key));
+
+  // Snoozed notifications come back once their snooze ends (the user asked for this).
+  await db.prepare(`UPDATE navigator_notifications SET status = 'read' WHERE user_id = ? AND status = 'snoozed' AND snoozed_until <= ?`).bind(userId, now).run().catch(() => {});
+  // Cancel open reminders whose activity is now done (or no longer relevant).
+  const { results: open } = await db.prepare(`SELECT id, rule_key, kind FROM navigator_notifications WHERE user_id = ? AND status IN ('unread','read','snoozed')`).bind(userId).all();
+  for (const n of open || []) {
+    if (n.kind === 'event') continue;
+    if (!wantedKeys.has(n.rule_key) && (n.kind === 'reminder' || n.rule_key.split(':').length === 3)) {
+      await db.prepare(`UPDATE navigator_notifications SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND status IN ('unread','read','snoozed')`).bind(now, n.id).run();
+    }
+  }
+  // Create new ones (each key once, ever). Automated reminders: at most one per limit window.
+  const last = await db.prepare(`SELECT MAX(created_at) AS last_at FROM navigator_notifications WHERE user_id = ? AND kind = 'reminder'`).bind(userId).first();
+  let reminderBudget = !last?.last_at || ageDays(last.last_at) >= rules.limitDays ? 1 : 0;
+  for (const w of wanted) {
+    if (!notifyCategoryOn(prefs, w.category)) continue;
+    if (w.kind === 'reminder' && reminderBudget <= 0) continue;
+    const r = await notifyInsert(db, userId, w);
+    if (r && w.kind === 'reminder') reminderBudget--;
+  }
+  await db.prepare(prefs.exists
+    ? `UPDATE navigator_notification_prefs SET last_eval_at = ? WHERE user_id = ?`
+    : `INSERT INTO navigator_notification_prefs (last_eval_at, user_id, delivery, updated_at) VALUES (?, ?, 'in_app', '${now}')`).bind(now, userId).run().catch(() => {});
+  return { ctx, prefs };
+}
+
+async function notifyInsert(db, userId, n) {
+  if (n.action && !NOTIFY_ACTION_RE.test(n.action)) n.action = null;
+  const r = await db.prepare(`INSERT INTO navigator_notifications (id, user_id, rule_key, kind, category, title, body, action, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unread', ?) ON CONFLICT (user_id, rule_key) DO NOTHING`)
+    .bind(crypto.randomUUID(), userId, n.key.slice(0, 120), n.kind || 'reminder', n.category, String(n.title).slice(0, 140), String(n.body).slice(0, 600), n.action || null, new Date().toISOString()).run().catch(e => { console.error('notify insert', e?.message); return null; });
+  return !!r?.meta?.changes;
+}
+
+// Event notifications (sharing and reviews) — only about activity the student authorized.
+async function notifyEvent(env, userId, key, n) {
+  try {
+    const db = env.DB; await ensureNotifyTables(db);
+    const ctx = await notifyContext(db, userId); if (!ctx) return;
+    const prefs = await notifyPrefs(db, userId, ctx.role);
+    if (!notifyCategoryOn(prefs, n.category || 'reviews')) return;
+    await notifyInsert(db, userId, { ...n, key, kind: 'event', category: n.category || 'reviews' });
+  } catch (e) { console.error('notify event', e?.message); }
+}
+
+function notifyEmailAvailable(env, consent) {
+  if (env.NAVIGATOR_NOTIFY_EMAIL !== 'on' || !env.SEND_EMAIL_CANADA) return { ok: false, reason: 'not_enabled' };
+  if (!consent) return { ok: false, reason: 'consent_unavailable' };
+  if (consent.ageBand === 'under_13') return { ok: false, reason: 'under_13' };
+  if (!consent.allowed?.participation) return { ok: false, reason: 'participation' };
+  return { ok: true };
+}
+
+// GET /navigator/notifications?history=1
+async function handleNavigatorNotificationsList(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  const ev = await notifyEvaluate(env, user.sub).catch(e => { console.error('notify evaluate', e?.message); return null; });
+  if (!ev) return json({ items: [], unread: 0, available: false });
+  const history = new URL(request.url).searchParams.get('history') === '1';
+  const { results } = await env.DB.prepare(`SELECT id, kind, category, title, body, action, status, created_at, read_at, dismissed_at
+      FROM navigator_notifications WHERE user_id = ? AND status IN (${history ? "'unread','read','dismissed','snoozed'" : "'unread','read'"})
+      ORDER BY created_at DESC LIMIT ${history ? 100 : 40}`).bind(user.sub).all();
+  const unread = (results || []).filter(r => r.status === 'unread').length;
+  return json({ items: (results || []).map(r => ({ id: r.id, kind: r.kind, category: r.category, title: r.title, body: r.body, action: r.action, status: r.status, createdAt: r.created_at, readAt: r.read_at, dismissedAt: r.dismissed_at })), unread, available: true });
+}
+
+// POST /navigator/notifications/read { ids?: [], all?: true } · /dismiss { id } · /snooze { id, days: 1|7|30 }
+async function handleNavigatorNotificationsUpdate(request, user, env, action) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureNotifyTables(env.DB);
+  const body = await request.json().catch(() => ({}));
+  const now = new Date().toISOString();
+  if (action === 'read') {
+    if (body?.all) await env.DB.prepare(`UPDATE navigator_notifications SET status = 'read', read_at = ? WHERE user_id = ? AND status = 'unread'`).bind(now, user.sub).run();
+    else for (const id of (Array.isArray(body?.ids) ? body.ids : []).slice(0, 50)) {
+      await env.DB.prepare(`UPDATE navigator_notifications SET status = 'read', read_at = ? WHERE id = ? AND user_id = ? AND status = 'unread'`).bind(now, String(id), user.sub).run();
+    }
+  } else if (action === 'snooze') {
+    const id = String(body?.id ?? '');
+    const days = [1, 7, 30].includes(Number(body?.days)) ? Number(body.days) : 7;
+    if (!id) return err('id required');
+    await env.DB.prepare(`UPDATE navigator_notifications SET status = 'snoozed', snoozed_until = ?, read_at = COALESCE(read_at, ?) WHERE id = ? AND user_id = ? AND status IN ('unread','read')`)
+      .bind(new Date(Date.now() + days * DAY_MS).toISOString(), now, id, user.sub).run();
+  } else {
+    const id = String(body?.id ?? '');
+    if (!id) return err('id required');
+    await env.DB.prepare(`UPDATE navigator_notifications SET status = 'dismissed', dismissed_at = ?, read_at = COALESCE(read_at, ?) WHERE id = ? AND user_id = ? AND status IN ('unread','read')`).bind(now, now, id, user.sub).run();
+  }
+  const u = await env.DB.prepare(`SELECT COUNT(*) AS n FROM navigator_notifications WHERE user_id = ? AND status = 'unread'`).bind(user.sub).first();
+  return json({ ok: true, unread: Number(u?.n ?? 0) });
+}
+
+// GET /navigator/notifications/preferences
+async function handleNavigatorNotifyPrefsGet(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureNotifyTables(env.DB);
+  const ctx = await notifyContext(env.DB, user.sub);
+  if (!ctx) return err('Notification preferences are available for Career Navigator accounts.', 403);
+  const prefs = await notifyPrefs(env.DB, user.sub, ctx.role);
+  let consent = null; try { consent = await navigatorConsentState(env, user.sub); } catch (_) {}
+  const email = notifyEmailAvailable(env, consent);
+  return json({
+    role: ctx.role,
+    categories: Object.keys(prefs.categories).map(k => ({ key: k, label: NOTIFY_CATEGORIES[k].label, on: prefs.categories[k] })),
+    delivery: email.ok && consent?.notificationEmailConsent ? prefs.delivery : (prefs.delivery === 'off' ? 'off' : 'in_app'),
+    timezone: prefs.timezone,
+    email: { available: email.ok, reason: email.ok ? null : email.reason, consented: !!consent?.notificationEmailConsent, consentAt: consent?.documents?.notification_email?.acceptedAt ?? null },
+  });
+}
+
+// PUT /navigator/notifications/preferences  { categories: {k:bool}, delivery, timezone }
+async function handleNavigatorNotifyPrefsUpdate(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  await ensureNotifyTables(env.DB);
+  const body = await request.json().catch(() => null);
+  if (!body) return err('Invalid request body');
+  const ctx = await notifyContext(env.DB, user.sub);
+  if (!ctx) return err('Notification preferences are available for Career Navigator accounts.', 403);
+  const prefs = await notifyPrefs(env.DB, user.sub, ctx.role);
+  const cats = { ...prefs.categories };
+  if (body.categories && typeof body.categories === 'object') for (const k of Object.keys(cats)) if (typeof body.categories[k] === 'boolean') cats[k] = body.categories[k];
+  let delivery = NOTIFY_DELIVERY.includes(body.delivery) ? body.delivery : prefs.delivery;
+  let tz = prefs.timezone;
+  if (typeof body.timezone === 'string' && /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(body.timezone) && body.timezone.length <= 64) {
+    try { new Intl.DateTimeFormat('en-CA', { timeZone: body.timezone }); tz = body.timezone; } catch (_) {}
+  }
+  const wantsEmail = delivery === 'weekly' || delivery === 'monthly';
+  const hadEmail = prefs.delivery === 'weekly' || prefs.delivery === 'monthly';
+  let consent = null;
+  try { consent = await navigatorConsentState(env, user.sub); } catch (_) {}
+  if (wantsEmail) {
+    const avail = notifyEmailAvailable(env, consent);
+    if (!avail.ok) return err(avail.reason === 'under_13' ? 'Email summaries aren’t available for accounts under 13. You’ll still see updates in Career Navigator.' : 'Email summaries aren’t available yet. You’ll still see updates in Career Navigator.', 409);
+    if (body.emailConsent !== true && !consent?.notificationEmailConsent) return err('Please confirm that you’d like to receive email summaries.', 400);
+    if (!consent?.notificationEmailConsent) {
+      await consentStore(env, 'POST', '/record', { user_id: user.sub, records: [{ type: 'notification_email', status: 'granted', version: CONSENT_POLICIES.notification_email.version, source: 'self_web', details: { delivery } }] });
+    }
+  } else if (hadEmail || consent?.notificationEmailConsent) {
+    // Turning email off withdraws the email consent; nothing further is sent.
+    await consentStore(env, 'POST', '/record', { user_id: user.sub, records: [{ type: 'notification_email', status: 'withdrawn', version: CONSENT_POLICIES.notification_email.version, source: 'self_web', details: null }] }).catch(e => console.error('notify consent withdraw', e?.message));
+  }
+  const now = new Date().toISOString();
+  await env.DB.prepare(prefs.exists
+    ? `UPDATE navigator_notification_prefs SET categories = ?, delivery = ?, timezone = ?, updated_at = ? WHERE user_id = ?`
+    : `INSERT INTO navigator_notification_prefs (categories, delivery, timezone, updated_at, user_id) VALUES (?, ?, ?, ?, ?)`)
+    .bind(JSON.stringify(cats), delivery, tz, now, user.sub).run();
+  // Categories switched off (or everything off): cancel what's still waiting there.
+  const offCats = Object.keys(cats).filter(k => !cats[k] || delivery === 'off');
+  for (const c of offCats) await env.DB.prepare(`UPDATE navigator_notifications SET status = 'cancelled', cancelled_at = ? WHERE user_id = ? AND category = ? AND status = 'unread'`).bind(now, user.sub, c).run();
+  await audit(env.DB, 'navigator_notify_prefs', user.sub, 'navigator_notification_prefs', { delivery, off: offCats });
+  return handleNavigatorNotifyPrefsGet(request, user, env);
+}
+
+// ── Email summaries (off until NAVIGATOR_NOTIFY_EMAIL = 'on') ─────────────────
+async function notifyUnsubToken(env, userId) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(env.AACP_ACCESS_TOKEN_SECRET || 'unset') + ':notify-unsub'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(userId)));
+  return userId + '.' + btoa(String.fromCharCode(...sig)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// POST /navigator/notifications/unsubscribe { token } — one-step unsubscribe from email links (no sign-in needed).
+async function handleNavigatorNotifyUnsubscribe(request, env) {
+  const body = await request.json().catch(() => null);
+  const token = String(body?.token ?? '');
+  const userId = token.split('.')[0];
+  if (!userId || !constantTimeEqual(token, await notifyUnsubToken(env, userId))) return err('This unsubscribe link isn’t valid. You can change email settings in My Career Plan.', 400);
+  await ensureNotifyTables(env.DB);
+  const now = new Date().toISOString();
+  await env.DB.prepare(`UPDATE navigator_notification_prefs SET delivery = 'in_app', updated_at = ? WHERE user_id = ?`).bind(now, userId).run();
+  await consentStore(env, 'POST', '/record', { user_id: userId, records: [{ type: 'notification_email', status: 'withdrawn', version: CONSENT_POLICIES.notification_email.version, source: 'email_unsubscribe', details: null }] }).catch(e => console.error('unsub consent', e?.message));
+  await audit(env.DB, 'navigator_notify_unsubscribe', userId, 'navigator_notification_prefs', {});
+  return json({ ok: true });
+}
+
+function notifyLocalHour(tz) {
+  try { return Number(new Intl.DateTimeFormat('en-CA', { hour: 'numeric', hourCycle: 'h23', timeZone: tz || 'America/Edmonton' }).format(new Date())); }
+  catch (_) { return new Date().getUTCHours(); }
+}
+function notifyInQuiet(hour, rules) {
+  const s = rules.quietStart, e = rules.quietEnd;
+  return s > e ? (hour >= s || hour < e) : (hour >= s && hour < e);
+}
+
+const NOTIFY_CAT_EMAIL = { discovery: 'career discovery', planning: 'education planning', pathways: 'career pathways', scholarships: 'scholarships and funding', deadlines: 'application deadlines', resources: 'educational resources', reviews: 'career plan sharing and reviews', quarterly: 'your career journey' };
+function emailNavigatorDigest(env, { to, counts, period, unsubUrl }) {
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const lines = Object.entries(counts).map(([k, n]) => `• ${n} about ${NOTIFY_CAT_EMAIL[k] || 'Career Navigator'}`);
+  const prefsUrl = `${NAVIGATOR_URL}?notify=prefs`;
+  const html = emailLayout({
+    preheader: `You have ${total} update${total === 1 ? '' : 's'} waiting in Career Navigator.`,
+    body: eH1(`Your ${period} Career Navigator summary`) +
+      eP(`You have ${total} update${total === 1 ? '' : 's'} waiting in Career Navigator:`) +
+      eP(lines.map(htmlEsc).join('<br>')) +
+      eP('Sign in to see the details. Explore them whenever suits you — there’s no rush.') +
+      eBtn('Open Career Navigator', `${NAVIGATOR_URL}?notify=open`) +
+      eNote(`You’re receiving this because you chose a ${period} email summary. <a href="${prefsUrl}" style="color:#9ca3af">Change your notification preferences</a> · <a href="${unsubUrl}" style="color:#9ca3af">Unsubscribe from email summaries</a>`),
+  });
+  const text = `Your ${period} Career Navigator summary\n\nYou have ${total} update${total === 1 ? '' : 's'} waiting:\n${lines.join('\n')}\n\nSign in to see the details: ${NAVIGATOR_URL}?notify=open\n\nChange preferences: ${prefsUrl}\nUnsubscribe from email summaries: ${unsubUrl}`;
+  // Canada only: SES ca-central-1, never the fallback provider.
+  return env.SEND_EMAIL_CANADA({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject: `Your ${period} Career Navigator summary`, text, html });
+}
+
+// Runs hourly on the AWS Canada server (server.js) when NAVIGATOR_NOTIFY_EMAIL = 'on'.
+// dryRun: counts who would get a summary, sends nothing.
+export async function navigatorNotifyDigestRun(env, { dryRun = false } = {}) {
+  const db = env.DB;
+  await ensureNotifyTables(db);
+  const enabled = env.NAVIGATOR_NOTIFY_EMAIL === 'on' && !!env.SEND_EMAIL_CANADA;
+  if (!enabled && !dryRun) return { enabled: false, sent: 0 };
+  const rules = await notifyRules(db);
+  const { results } = await db.prepare(`SELECT user_id, delivery, timezone, last_digest_at FROM navigator_notification_prefs WHERE delivery IN ('weekly','monthly')`).all();
+  const stats = { enabled, dryRun, considered: 0, due: 0, sent: 0, failed: 0, skipped: {} };
+  const skip = r => { stats.skipped[r] = (stats.skipped[r] || 0) + 1; };
+  for (const p of results || []) {
+    stats.considered++;
+    const periodDays = p.delivery === 'monthly' ? 28 : 7;
+    if (p.last_digest_at && ageDays(p.last_digest_at) < periodDays - 0.5) { skip('not_due'); continue; }
+    if (notifyInQuiet(notifyLocalHour(p.timezone), rules)) { skip('quiet_hours'); continue; }
+    // Recheck consent and activity right before delivery.
+    let consent = null; try { consent = await navigatorConsentState(env, p.user_id); } catch (_) {}
+    if (!consent?.notificationEmailConsent || consent.ageBand === 'under_13' || !consent.allowed?.participation) { skip('no_consent'); continue; }
+    const ev = await notifyEvaluate(env, p.user_id, { force: true }).catch(() => null);
+    if (!ev) { skip('no_account'); continue; }
+    const { results: items } = await db.prepare(`SELECT id, category FROM navigator_notifications WHERE user_id = ? AND status = 'unread' AND emailed_at IS NULL`).bind(p.user_id).all();
+    if (!items?.length) { skip('nothing_new'); continue; }
+    stats.due++;
+    if (dryRun) continue;
+    const now = new Date().toISOString();
+    // Claim this user's summary (prevents duplicates if two servers run at once).
+    const claim = await db.prepare(`UPDATE navigator_notification_prefs SET last_digest_at = ? WHERE user_id = ? AND (last_digest_at IS NULL OR last_digest_at = ?)`).bind(now, p.user_id, p.last_digest_at).run();
+    if (!claim?.meta?.changes) { skip('claimed_elsewhere'); continue; }
+    const u = await db.prepare(`SELECT email, status FROM users WHERE id = ?`).bind(p.user_id).first();
+    if (!u?.email || u.status === 'deleted' || isErasedEmail(u.email)) { skip('no_email'); continue; }
+    const counts = {}; for (const it of items) counts[it.category] = (counts[it.category] || 0) + 1;
+    let status = 'sent', error = null;
+    try {
+      const unsubUrl = `${NAVIGATOR_URL}?unsubscribe=${encodeURIComponent(await notifyUnsubToken(env, p.user_id))}`;
+      await emailNavigatorDigest(env, { to: u.email, counts, period: p.delivery === 'monthly' ? 'monthly' : 'weekly', unsubUrl });
+      for (const it of items) await db.prepare(`UPDATE navigator_notifications SET emailed_at = ? WHERE id = ?`).bind(now, it.id).run();
+      stats.sent++;
+    } catch (e) {
+      status = 'failed'; error = String(e?.name || e?.message || 'error').slice(0, 120); stats.failed++;
+      await db.prepare(`UPDATE navigator_notification_prefs SET last_digest_at = ? WHERE user_id = ?`).bind(p.last_digest_at, p.user_id).run().catch(() => {});
+    }
+    await db.prepare(`INSERT INTO navigator_notification_deliveries (id, user_id, channel, status, item_count, error, created_at) VALUES (?, ?, 'email', ?, ?, ?, ?)`)
+      .bind(crypto.randomUUID(), p.user_id, status, items.length, error, now).run().catch(() => {});
+  }
+  if (!dryRun) console.log('[notify] digest run', JSON.stringify(stats));
+  return stats;
+}
+
+// ── Administration (admin / super_admin; Career Navigator tables only) ───────
+function notifyCleanAnnouncement(b) {
+  const type = NOTIFY_ANN_TYPES[b?.type] ? b.type : null;
+  if (!type) return { error: 'Choose an announcement type.' };
+  const title = String(b.title ?? '').trim(), body = String(b.body ?? '').trim();
+  if (!title || title.length > 120) return { error: 'Add a title (up to 120 characters).' };
+  if (!body || body.length > 500) return { error: 'Add a message (up to 500 characters).' };
+  const audience = [...new Set((Array.isArray(b.audience) ? b.audience : []).filter(r => ['student', 'teacher', 'advisor'].includes(r)))];
+  if (!audience.length) return { error: 'Choose who should see it.' };
+  const careers = [...new Set((Array.isArray(b.careers) ? b.careers : String(b.careers ?? '').split(',')).map(s => String(s).trim()).filter(s => /^[a-z0-9_-]{1,40}$/.test(s)))].slice(0, 20);
+  const action = b.action && NOTIFY_ACTION_RE.test(b.action) ? b.action : null;
+  let deadline = null;
+  if (type === 'deadline') {
+    if (!b.deadlineAt || isNaN(Date.parse(b.deadlineAt))) return { error: 'Add the verified deadline date.' };
+    if (!careers.length) return { error: 'List the career IDs this deadline applies to.' };
+    if (!/^https:\/\//.test(String(b.sourceUrl ?? ''))) return { error: 'Add the official source link you verified the deadline on.' };
+    deadline = new Date(b.deadlineAt).toISOString();
+  }
+  if (type === 'scholarship' && !/^https:\/\//.test(String(b.sourceUrl ?? ''))) return { error: 'Add the official source link you verified the scholarship on.' };
+  const publishAt = b.publishAt && !isNaN(Date.parse(b.publishAt)) ? new Date(b.publishAt).toISOString() : new Date().toISOString();
+  return { type, category: NOTIFY_ANN_TYPES[type].category, title, body, audience: audience.join(','), careers: careers.join(','), action, deadline, sourceUrl: b.sourceUrl ? String(b.sourceUrl).slice(0, 400) : null, publishAt };
+}
+
+// GET /admin/navigator/notifications — settings, announcements, aggregate reporting
+async function handleAdminNotifyOverview(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const db = env.DB; await ensureNotifyTables(db);
+  const q = sql => db.prepare(sql).all().then(r => r.results || []).catch(() => []);
+  const [anns, byCat, byStatus, deliveries, delivery, failed] = await Promise.all([
+    q(`SELECT id, ann_type, category, audience, title, body, action, careers, deadline_at, source_url, publish_at, status, created_at FROM navigator_announcements ORDER BY created_at DESC LIMIT 100`),
+    q(`SELECT category, status, COUNT(*) AS n FROM navigator_notifications GROUP BY category, status`),
+    q(`SELECT kind, status, COUNT(*) AS n FROM navigator_notifications GROUP BY kind, status`),
+    q(`SELECT status, COUNT(*) AS n, SUM(item_count) AS items FROM navigator_notification_deliveries GROUP BY status`),
+    q(`SELECT delivery, COUNT(*) AS n FROM navigator_notification_prefs GROUP BY delivery`),
+    q(`SELECT error, COUNT(*) AS n, MAX(created_at) AS last_at FROM navigator_notification_deliveries WHERE status = 'failed' GROUP BY error ORDER BY last_at DESC LIMIT 20`),
+  ]);
+  return json({
+    emailEnabled: env.NAVIGATOR_NOTIFY_EMAIL === 'on' && !!env.SEND_EMAIL_CANADA,
+    rules: await notifyRules(db), ruleDefaults: NOTIFY_RULE_DEFAULTS,
+    categories: NOTIFY_CATEGORIES, announcementTypes: NOTIFY_ANN_TYPES,
+    announcements: anns, report: { byCategory: byCat, byKind: byStatus, deliveries, deliveryPrefs: delivery, failedDeliveries: failed },
+  });
+}
+// POST /admin/navigator/notifications/announcements
+async function handleAdminNotifyAnnouncementCreate(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const db = env.DB; await ensureNotifyTables(db);
+  const a = notifyCleanAnnouncement(await request.json().catch(() => null));
+  if (a.error) return err(a.error);
+  const id = crypto.randomUUID(), now = new Date().toISOString();
+  await db.prepare(`INSERT INTO navigator_announcements (id, ann_type, category, audience, title, body, action, careers, deadline_at, source_url, publish_at, status, created_by, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, ?)`)
+    .bind(id, a.type, a.category, a.audience, a.title, a.body, a.action, a.careers || null, a.deadline, a.sourceUrl, a.publishAt, user.sub, now, now).run();
+  await audit(db, 'navigator_notify_announce', user.sub, 'navigator_announcement', { id, type: a.type, audience: a.audience });
+  return json({ id, status: 'published', publishAt: a.publishAt }, 201);
+}
+// POST /admin/navigator/notifications/announcements/:id/withdraw — also cancels unread copies
+async function handleAdminNotifyAnnouncementWithdraw(request, user, env, id) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const db = env.DB; await ensureNotifyTables(db);
+  const now = new Date().toISOString();
+  await db.prepare(`UPDATE navigator_announcements SET status = 'withdrawn', updated_at = ? WHERE id = ?`).bind(now, id).run();
+  await db.prepare(`UPDATE navigator_notifications SET status = 'cancelled', cancelled_at = ? WHERE (rule_key = ? OR rule_key LIKE ?) AND status = 'unread'`).bind(now, `a:${id}`, `a:${id}:%`).run();
+  await audit(db, 'navigator_notify_withdraw', user.sub, 'navigator_announcement', { id });
+  return json({ id, status: 'withdrawn' });
+}
+// PUT /admin/navigator/notifications/rules
+async function handleAdminNotifyRulesUpdate(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const db = env.DB; await ensureNotifyTables(db);
+  const rules = notifyMergeRules(await request.json().catch(() => ({})));
+  const now = new Date().toISOString();
+  await db.prepare(`INSERT INTO navigator_notification_settings (key, value, updated_by, updated_at) VALUES ('rules', ?, ?, ?)
+      ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at`).bind(JSON.stringify(rules), user.sub, now).run();
+  notifyRulesCache = null;
+  await audit(db, 'navigator_notify_rules', user.sub, 'navigator_notification_settings', rules);
+  return json({ rules });
+}
+// POST /admin/navigator/notifications/digest-preview — dry run, sends nothing
+async function handleAdminNotifyDigestPreview(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  return json(await navigatorNotifyDigestRun(env, { dryRun: true }));
+}
+// POST /admin/navigator/notifications/retry-failed — failed summaries are tried again on the next run
+async function handleAdminNotifyRetryFailed(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const db = env.DB; await ensureNotifyTables(db);
+  const r = await db.prepare(`UPDATE navigator_notification_deliveries SET status = 'retry_queued' WHERE status = 'failed'`).run();
+  await audit(db, 'navigator_notify_retry', user.sub, 'navigator_notification_deliveries', { n: r?.meta?.changes ?? 0 });
+  return json({ queued: r?.meta?.changes ?? 0 });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const _resp = await _routeRequest(request, env, ctx);
@@ -17233,6 +17832,7 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/invite/validate'  && request.method === 'POST') return handleNavigatorInviteValidate(request, env);
     if (path === '/navigator/pilot/redeem'     && request.method === 'POST') return handleNavigatorPilotRedeem(request, env);
     if (path === '/navigator/institution-inquiry' && request.method === 'POST') return handleNavigatorInstitutionInquiry(request, env);
+    if (path === '/navigator/notifications/unsubscribe' && request.method === 'POST') return handleNavigatorNotifyUnsubscribe(request, env);
     if (path === '/navigator/account/register'         && request.method === 'POST') return handleNavigatorAccountRegister(request, env, ctx);
     if (path === '/navigator/auth/login'               && request.method === 'POST') return handleNavigatorAuthLogin(request, env);
     if (path === '/navigator/account/verify-email'     && request.method === 'POST') return handleNavigatorVerifyEmail(request, env);
@@ -17554,6 +18154,22 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/interests/clear' && request.method === 'POST') return handleNavigatorInterestsClear(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'GET')  return handleNavigatorReviewList(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'POST') return handleNavigatorReviewCreate(request, user, env, ctx);
+    // Career Journey Support & Notifications
+    if (path === '/navigator/notifications'             && request.method === 'GET')  return handleNavigatorNotificationsList(request, user, env);
+    if (path === '/navigator/notifications/read'        && request.method === 'POST') return handleNavigatorNotificationsUpdate(request, user, env, 'read');
+    if (path === '/navigator/notifications/dismiss'     && request.method === 'POST') return handleNavigatorNotificationsUpdate(request, user, env, 'dismiss');
+    if (path === '/navigator/notifications/snooze'      && request.method === 'POST') return handleNavigatorNotificationsUpdate(request, user, env, 'snooze');
+    if (path === '/navigator/notifications/preferences' && request.method === 'GET')  return handleNavigatorNotifyPrefsGet(request, user, env);
+    if (path === '/navigator/notifications/preferences' && request.method === 'PUT')  return handleNavigatorNotifyPrefsUpdate(request, user, env);
+    if (path === '/admin/navigator/notifications'                && request.method === 'GET')  return handleAdminNotifyOverview(request, user, env);
+    if (path === '/admin/navigator/notifications/announcements'  && request.method === 'POST') return handleAdminNotifyAnnouncementCreate(request, user, env);
+    if (path === '/admin/navigator/notifications/rules'          && request.method === 'PUT')  return handleAdminNotifyRulesUpdate(request, user, env);
+    if (path === '/admin/navigator/notifications/digest-preview' && request.method === 'POST') return handleAdminNotifyDigestPreview(request, user, env);
+    if (path === '/admin/navigator/notifications/retry-failed'   && request.method === 'POST') return handleAdminNotifyRetryFailed(request, user, env);
+    {
+      const am = path.match(/^\/admin\/navigator\/notifications\/announcements\/([0-9a-f-]{36})\/withdraw$/);
+      if (am && request.method === 'POST') return handleAdminNotifyAnnouncementWithdraw(request, user, env, am[1]);
+    }
     {
       const rm = path.match(/^\/navigator\/reviews\/([0-9a-f-]{36})\/(complete|cancel)$/);
       if (rm && request.method === 'POST') return handleNavigatorReviewAction(request, user, env, ctx, rm[1], rm[2]);

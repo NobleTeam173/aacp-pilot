@@ -1,7 +1,7 @@
 // Express adapter — wraps worker.js fetch handler for Node.js / ECS.
 import express from 'express';
 import { buildEnv } from './src/env-builder.js';
-import worker from './worker.js';
+import worker, { navigatorNotifyDigestRun } from './worker.js';
 import workshopRouter from './workshop-router.js';
 
 const app  = express();
@@ -60,3 +60,12 @@ app.all('*', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`[server] listening on port ${PORT}`);
 });
+
+// Career Navigator email summaries — hourly check, only when NAVIGATOR_NOTIFY_EMAIL=on
+// (kept off until the privacy policy update is approved). Each run respects preferences,
+// consent, quiet hours and the monthly/weekly cadence, and claims each user once.
+if (env.NAVIGATOR_NOTIFY_EMAIL === 'on') {
+  const runDigest = () => navigatorNotifyDigestRun(env).catch(e => console.error('[notify] digest failed', e?.message));
+  setTimeout(runDigest, 5 * 60 * 1000);
+  setInterval(runDigest, 60 * 60 * 1000);
+}

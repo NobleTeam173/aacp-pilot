@@ -32,6 +32,8 @@ export function buildEnv() {
     // Set SES_CANADA=off to send everything through Resend again.
     SEND_EMAIL_CANADA:            process.env.SES_CANADA === 'off' ? null : sendEmailCanada,
     EMAIL_CANADA_ONLY:            process.env.EMAIL_CANADA_ONLY,
+    // Career Navigator email summaries: stay OFF until the privacy policy update is approved.
+    NAVIGATOR_NOTIFY_EMAIL:       process.env.NAVIGATOR_NOTIFY_EMAIL === 'on' ? 'on' : 'off',
     AACP_ADMIN_EMAIL:             process.env.AACP_ADMIN_EMAIL,
     AACP_SUPER_ADMIN_EMAIL:       process.env.AACP_SUPER_ADMIN_EMAIL,
     AACP_SUPER_ADMIN_PASSWORD:    process.env.AACP_SUPER_ADMIN_PASSWORD,

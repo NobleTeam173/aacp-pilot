@@ -74,6 +74,41 @@ header{
   transition:background .15s;
 }
 .btn-sign-in:hover{background:var(--crimson-h)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── Notifications (Career Journey Support) ─────────────────────── */
+.nt-bell{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,color .15s}
+.nt-bell:hover,.nt-bell[aria-expanded="true"]{border-color:var(--border2);color:var(--fg)}
+.nt-bell svg{width:18px;height:18px}
+.nt-badge{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--crimson);color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+.nt-panel{position:absolute;top:calc(100% + 6px);right:max(12px,env(safe-area-inset-right,0px));width:380px;max-width:calc(100vw - 24px);max-height:min(70vh,560px);display:none;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 18px 48px rgba(0,0,0,.18);z-index:60;overflow:hidden}
+.nt-panel.open{display:flex}
+.nt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.nt-head h2{font-size:15px;font-weight:700;margin:0}
+.nt-link{background:none;border:none;padding:0;font-size:12px;color:var(--crimson);cursor:pointer;font-weight:600}
+.nt-link:disabled{color:var(--fg3);cursor:default}
+.nt-list{overflow-y:auto;flex:1}
+.nt-item{padding:13px 16px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:10px 1fr;gap:10px}
+.nt-dot{width:7px;height:7px;border-radius:50%;margin-top:7px;background:transparent}
+.nt-item.unread .nt-dot{background:var(--crimson)}
+.nt-cat{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin-bottom:2px}
+.nt-title{font-size:13.5px;font-weight:600;color:var(--fg);line-height:1.4}
+.nt-body{font-size:12.5px;color:var(--fg2);line-height:1.5;margin-top:3px}
+.nt-meta{font-size:11px;color:var(--fg3);margin-top:6px}
+.nt-acts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.nt-acts button{background:none;border:none;padding:0;font-size:12px;cursor:pointer;color:var(--fg3)}
+.nt-acts button.nt-go{color:var(--crimson);font-weight:600}
+.nt-acts button:hover{color:var(--fg)}
+.nt-empty{padding:28px 18px;text-align:center;font-size:13px;color:var(--fg3);line-height:1.6}
+.nt-foot{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;border-top:1px solid var(--border);background:var(--surface2)}
+@media (max-width:600px){.nt-panel{position:fixed;top:60px;left:8px;right:8px;width:auto;max-width:none;max-height:calc(100vh - 76px)}}
+.np-section{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.np-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:13.5px;color:var(--fg);cursor:pointer}
+.np-row input{margin-top:3px;accent-color:var(--crimson);flex-shrink:0}
+.np-row small{display:block;font-size:12px;color:var(--fg3);line-height:1.5}
+.np-sub{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3);margin:14px 0 4px}
+.np-row.disabled{opacity:.55;cursor:default}
+.np-consent{margin:6px 0 4px 24px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;color:var(--fg2);line-height:1.55}
 
 /* ── Tab nav ──────────────────────────────────────────────────── */
 .tab-nav{
@@ -3731,6 +3766,13 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         </div>
         <p id="consentCardMsg" class="share-msg" role="status" aria-live="polite"></p>
       </div>
+      <!-- Notification preferences (Career Journey Support) -->
+      <div class="consent-section np-section" id="notifyPrefsSection" style="display:none">
+        <div class="consent-h">Notification preferences</div>
+        <p class="share-sub" style="margin:4px 0 6px">Choose the updates you’d like. Career Navigator never sends reminders just because you haven’t visited, and each reminder is sent only once.</p>
+        <div id="notifyPrefsBody" class="share-meta">Loading…</div>
+        <p id="notifyPrefsMsg" class="share-msg" role="status" aria-live="polite"></p>
+      </div>
       <div class="del-account-row">
         <button type="button" class="del-link" onclick="navOpenDeleteAccount()">Delete my account</button>
       </div>
@@ -5208,6 +5250,7 @@ async function loadNavigatorProfile(token) {
     navSharingAfterLogin();
     navLoadConsent(true);
     navLoadInterests();
+    ntAfterLogin();
   } catch(e) {
     // Network error — fall back to localStorage role if available
     if (navigatorRole) {
@@ -5218,6 +5261,191 @@ async function loadNavigatorProfile(token) {
     }
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   NOTIFICATIONS — Career Journey Support (bell + preferences)
+   Low-frequency, supportive updates. Nothing here tracks behaviour:
+   the server works out reminders from what the account already saves.
+════════════════════════════════════════════════════════════════ */
+var ntState = { items: [], unread: 0, history: false, loadedAt: 0, open: false };
+var NT_CAT = { discovery: 'Career discovery', planning: 'Your plan', pathways: 'Career pathways', scholarships: 'Scholarships & funding', deadlines: 'Application deadline', resources: 'Resources', reviews: 'Sharing & reviews', quarterly: 'Journey review' };
+async function ntApi(path, method, body) {
+  var t = navShareToken(); if (!t) throw new Error('Please sign in first.');
+  var res = await fetch(NAV_API + '/navigator/notifications' + path, { method: method || 'GET', headers: Object.assign({ 'Authorization': 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  var data = await res.json().catch(function () { return {}; });
+  if (!res.ok) { var e = new Error(data.error || 'Something went wrong. Please try again.'); e.status = res.status; throw e; }
+  return data;
+}
+function ntEnsureBell() {
+  if (document.getElementById('ntBell')) return;
+  var host = document.querySelector('.header-actions'); if (!host) return;
+  var b = document.createElement('button');
+  b.id = 'ntBell'; b.type = 'button'; b.className = 'nt-bell'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Notifications');
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-badge" id="ntBadge" hidden></span>';
+  b.onclick = function (e) { e.stopPropagation(); ntToggle(); };
+  host.insertBefore(b, host.firstChild);
+  var p = document.createElement('div');
+  p.id = 'ntPanel'; p.className = 'nt-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Notifications');
+  p.innerHTML = '<div class="nt-head"><h2>Notifications</h2><button type="button" class="nt-link" id="ntMarkAll" onclick="ntMarkAll()">Mark all as read</button></div><div class="nt-list" id="ntList" aria-live="polite"></div><div class="nt-foot"><button type="button" class="nt-link" id="ntHistBtn" onclick="ntToggleHistory()">Show history</button><button type="button" class="nt-link" onclick="ntOpenPrefs()">Notification preferences</button></div>';
+  p.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.querySelector('header').appendChild(p);
+  document.addEventListener('click', function () { if (ntState.open) ntToggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ntState.open) { ntToggle(false); b.focus(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && navShareToken() && Date.now() - ntState.loadedAt > 10 * 60e3) ntLoad(); });
+}
+function ntRemoveBell() {
+  ['ntBell', 'ntPanel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+  ntState = { items: [], unread: 0, history: false, loadedAt: 0, open: false };
+  var s = document.getElementById('notifyPrefsSection'); if (s) s.style.display = 'none';
+}
+function ntBadge() {
+  var b = document.getElementById('ntBadge'); if (!b) return;
+  b.hidden = !ntState.unread; b.textContent = ntState.unread > 9 ? '9+' : String(ntState.unread || '');
+  var bell = document.getElementById('ntBell'); if (bell) bell.setAttribute('aria-label', ntState.unread ? 'Notifications, ' + ntState.unread + ' unread' : 'Notifications');
+}
+async function ntLoad() {
+  if (!navShareToken()) return;
+  ntEnsureBell();
+  try {
+    var d = await ntApi(ntState.history ? '?history=1' : '');
+    ntState.items = d.items || []; ntState.unread = d.unread || 0; ntState.loadedAt = Date.now();
+  } catch (e) { ntState.items = ntState.items || []; }
+  ntBadge(); ntRender();
+}
+function ntWhen(iso) {
+  try { var d = new Date(iso), days = Math.floor((Date.now() - d) / 864e5);
+    return days < 1 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? days + ' days ago' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  } catch (e) { return ''; }
+}
+function ntRender() {
+  var list = document.getElementById('ntList'); if (!list) return;
+  var items = ntState.items || [];
+  var ma = document.getElementById('ntMarkAll'); if (ma) ma.disabled = !ntState.unread;
+  var hb = document.getElementById('ntHistBtn'); if (hb) hb.textContent = ntState.history ? 'Show current' : 'Show history';
+  if (!items.length) { list.innerHTML = '<div class="nt-empty">' + (ntState.history ? 'No earlier notifications.' : 'You’re all caught up.<br>Explore at your own pace — we’ll only let you know about things that matter to your plan.') + '</div>'; return; }
+  list.innerHTML = items.map(function (n) {
+    var live = n.status === 'unread' || n.status === 'read';
+    var state = n.status === 'dismissed' ? ' · Dismissed' : n.status === 'snoozed' ? ' · Snoozed' : '';
+    return '<div class="nt-item' + (n.status === 'unread' ? ' unread' : '') + '" data-id="' + escHtml(n.id) + '"><span class="nt-dot" aria-hidden="true"></span><div>' +
+      '<div class="nt-cat">' + escHtml(NT_CAT[n.category] || 'Career Navigator') + (n.status === 'unread' ? '<span class="sr-only"> (unread)</span>' : '') + '</div>' +
+      '<div class="nt-title">' + escHtml(n.title) + '</div><div class="nt-body">' + escHtml(n.body) + '</div>' +
+      '<div class="nt-meta">' + escHtml(ntWhen(n.createdAt)) + state + '</div>' +
+      (live ? '<div class="nt-acts">' + (n.action ? '<button type="button" class="nt-go" onclick="ntGo(\'' + escHtml(n.id) + '\')">' + (n.action === 'prefs' ? 'Open preferences' : 'Take a look') + '</button>' : '') +
+        (n.status === 'unread' && !n.action ? '<button type="button" onclick="ntRead([\'' + escHtml(n.id) + '\'])">Mark as read</button>' : '') +
+        '<button type="button" onclick="ntSnooze(\'' + escHtml(n.id) + '\')">Remind me in a week</button>' +
+        '<button type="button" onclick="ntDismiss(\'' + escHtml(n.id) + '\')">Dismiss</button></div>' : '') +
+      '</div></div>';
+  }).join('');
+}
+function ntToggle(force) {
+  var p = document.getElementById('ntPanel'), b = document.getElementById('ntBell'); if (!p || !b) return;
+  ntState.open = typeof force === 'boolean' ? force : !ntState.open;
+  p.classList.toggle('open', ntState.open); b.setAttribute('aria-expanded', String(ntState.open));
+  if (ntState.open) { ntRender(); if (Date.now() - ntState.loadedAt > 60e3) ntLoad(); }
+}
+function ntToggleHistory() { ntState.history = !ntState.history; ntLoad(); }
+async function ntRead(ids) {
+  try { var d = await ntApi('/read', 'POST', { ids: ids }); ntState.unread = d.unread; } catch (e) {}
+  ntState.items.forEach(function (n) { if (ids.indexOf(n.id) >= 0 && n.status === 'unread') n.status = 'read'; });
+  ntBadge(); ntRender();
+}
+async function ntMarkAll() {
+  try { var d = await ntApi('/read', 'POST', { all: true }); ntState.unread = d.unread; } catch (e) {}
+  ntState.items.forEach(function (n) { if (n.status === 'unread') n.status = 'read'; });
+  ntBadge(); ntRender();
+}
+async function ntDismiss(id) {
+  try { var d = await ntApi('/dismiss', 'POST', { id: id }); ntState.unread = d.unread; } catch (e) { showToast(e.message); return; }
+  ntState.items = ntState.items.filter(function (n) { return n.id !== id || ntState.history; });
+  ntState.items.forEach(function (n) { if (n.id === id) n.status = 'dismissed'; });
+  ntBadge(); ntRender();
+}
+async function ntSnooze(id) {
+  try { var d = await ntApi('/snooze', 'POST', { id: id, days: 7 }); ntState.unread = d.unread; } catch (e) { showToast(e.message); return; }
+  ntState.items = ntState.items.filter(function (n) { return n.id !== id || ntState.history; });
+  ntState.items.forEach(function (n) { if (n.id === id) n.status = 'snoozed'; });
+  ntBadge(); ntRender(); showToast('We’ll show this again in a week.');
+}
+function ntGo(id) {
+  var n = (ntState.items || []).find(function (x) { return x.id === id; }); if (!n) return;
+  if (n.status === 'unread') ntRead([id]);
+  ntToggle(false);
+  var a = String(n.action || '');
+  if (a === 'prefs') return ntOpenPrefs();
+  if (a.indexOf('tab:') === 0) return showTab(a.slice(4));
+  if (a.indexOf('career:') === 0 && typeof openPathway === 'function') { showTab('explore'); return openPathway(a.slice(7)); }
+  if (a.indexOf('story:') === 0) { showTab('discovery'); if (typeof startWorkplaceScenes === 'function') startWorkplaceScenes(); if (typeof switchStory === 'function') switchStory(Number(a.slice(6))); }
+}
+function ntOpenPrefs() {
+  ntToggle(false); showTab('subscribe');
+  var s = document.getElementById('notifyPrefsSection');
+  if (s) { s.style.display = ''; npLoad(); setTimeout(function () { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); }
+}
+
+// ── Notification preferences ──
+var npState = null;
+function npMsg(t, k) { var el = document.getElementById('notifyPrefsMsg'); if (el) { el.textContent = t || ''; el.className = 'share-msg' + (k ? ' ' + k : ''); } }
+async function npLoad() {
+  var sec = document.getElementById('notifyPrefsSection'); if (!sec || !navShareToken()) return;
+  sec.style.display = '';
+  try { npState = await ntApi('/preferences'); npRender(); }
+  catch (e) { document.getElementById('notifyPrefsBody').innerHTML = '<span class="consent-no">Unavailable right now.</span> Please try again later.'; }
+}
+var NP_HINT = { deadlines: 'Off unless you turn it on. Reminders 30 and 7 days before verified deadlines for your saved careers.', quarterly: 'Off unless you turn it on. A gentle check-in once every three months.', reviews: 'When someone shares a plan with you, or a review you asked for is ready.' };
+function npRender() {
+  var s = npState, el = document.getElementById('notifyPrefsBody'); if (!s || !el) return;
+  var off = s.delivery === 'off';
+  var cats = s.categories.map(function (c) {
+    return '<label class="np-row' + (off ? ' disabled' : '') + '"><input type="checkbox" data-np-cat="' + escHtml(c.key) + '"' + (c.on ? ' checked' : '') + (off ? ' disabled' : '') + '><span>' + escHtml(c.label) + (NP_HINT[c.key] ? '<small>' + escHtml(NP_HINT[c.key]) + '</small>' : '') + '</span></label>';
+  }).join('');
+  var em = s.email || {}, emailOk = !!em.available;
+  var why = em.reason === 'under_13' ? 'Email summaries aren’t available for accounts under 13.' : 'Email summaries aren’t available yet — you’ll see updates here in Career Navigator.';
+  var opt = function (v, label, hint, disabled) {
+    return '<label class="np-row' + (disabled ? ' disabled' : '') + '"><input type="radio" name="npDelivery" value="' + v + '"' + (s.delivery === v ? ' checked' : '') + (disabled ? ' disabled' : '') + ' onchange="npDeliveryChanged()"><span>' + label + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
+  };
+  el.innerHTML = '<div class="np-sub">What you’d like to hear about</div>' + cats +
+    '<div class="np-sub">How you’d like to receive them</div>' +
+    opt('in_app', 'In Career Navigator only', 'Updates wait for you under the bell. No emails.', false) +
+    opt('monthly', 'Monthly email summary', emailOk ? 'One short email a month, only when there’s something new.' : escHtml(why), !emailOk) +
+    opt('weekly', 'Weekly email summary', emailOk ? 'One short email a week, only when there’s something new.' : '', !emailOk) +
+    '<div class="np-consent" id="npConsent" style="display:none"><label class="np-row" style="padding:0"><input type="checkbox" id="npConsentBox"><span>I’d like to receive Career Navigator summary emails at ' + escHtml(String((document.getElementById('accountProfileEmail') || {}).textContent || 'my account email')) + '. They contain only a count of new updates and a link to sign in — never my answers or results. I can unsubscribe at any time.</span></label></div>' +
+    opt('off', 'Turn off all non-essential notifications', 'Account and security messages still reach you when needed.', false) +
+    '<div class="share-actions" style="margin-top:10px"><button type="button" class="btn-primary" onclick="npSave()">Save preferences</button></div>' +
+    (em.consented && em.consentAt ? '<div class="share-meta" style="margin-top:6px">Email summaries agreed ' + escHtml(navConsentDate(em.consentAt)) + '.</div>' : '');
+  npDeliveryChanged();
+}
+function npDeliveryChanged() {
+  var v = (document.querySelector('input[name="npDelivery"]:checked') || {}).value;
+  var c = document.getElementById('npConsent'); if (c) c.style.display = (v === 'monthly' || v === 'weekly') && !(npState.email || {}).consented ? '' : 'none';
+  document.querySelectorAll('[data-np-cat]').forEach(function (b) { b.disabled = v === 'off'; b.closest('.np-row').classList.toggle('disabled', v === 'off'); });
+}
+async function npSave() {
+  var cats = {}; document.querySelectorAll('[data-np-cat]').forEach(function (b) { cats[b.getAttribute('data-np-cat')] = b.checked; });
+  var delivery = (document.querySelector('input[name="npDelivery"]:checked') || {}).value || 'in_app';
+  var wantsEmail = delivery === 'monthly' || delivery === 'weekly';
+  var box = document.getElementById('npConsentBox');
+  if (wantsEmail && !(npState.email || {}).consented && !(box && box.checked)) { npMsg('Please tick the box to confirm you’d like email summaries.', 'err'); return; }
+  var tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  npMsg('Saving…');
+  try { npState = await ntApi('/preferences', 'PUT', { categories: cats, delivery: delivery, timezone: tz, emailConsent: !!(box && box.checked) }); npRender(); npMsg('Saved.', 'ok'); ntState.loadedAt = 0; ntLoad(); }
+  catch (e) { npMsg(e.message, 'err'); }
+}
+// Links from summary emails: ?notify=open|prefs, ?unsubscribe=TOKEN
+function ntHandleUrl() {
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  var un = q.get('unsubscribe');
+  if (un) {
+    fetch(NAV_API + '/navigator/notifications/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: un }) })
+      .then(function (r) { return r.json().then(function (d) { showToast(r.ok ? 'You’re unsubscribed from Career Navigator summary emails.' : (d.error || 'That link didn’t work.')); }); })
+      .catch(function () { showToast('We couldn’t reach Career Navigator. Please try again.'); });
+  }
+  var n = q.get('notify');
+  if (n && navShareToken()) setTimeout(function () { if (n === 'prefs') ntOpenPrefs(); else ntToggle(true); }, 900);
+  if (un || n) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+}
+function ntAfterLogin() { ntLoad(); npLoad(); ntHandleUrl(); }
+// Unsubscribe links work without signing in.
+window.addEventListener('DOMContentLoaded', function () { if (/[?&]unsubscribe=/.test(location.search) && !navShareToken()) ntHandleUrl(); });
 
 function showSignOutLink() {
   if (typeof sdAccountChip === 'function') sdAccountChip();
@@ -5239,6 +5467,7 @@ function signOut() {
   document.querySelectorAll('.role-badge').forEach(b => b.remove());
   var sol = document.getElementById('signOutLink');
   if (sol) sol.remove();
+  ntRemoveBell();
   // Clear sharing lists and any open shared plan (shared school computers).
   var shs = document.getElementById('shareSection');
   if (shs) { shs.style.display = 'none'; ['shareOutList', 'shareInList', 'shareViewBody'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; }); navShareMsg(''); }

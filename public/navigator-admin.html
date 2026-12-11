@@ -117,6 +117,60 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
       </table>
     </div>
   </div>
+
+  <!-- Career Journey Support & Notifications -->
+  <div class="card" id="ntCard">
+    <div class="card-title">Notifications</div>
+    <p style="font-size:13px;color:var(--fg3);margin:-8px 0 14px">Aggregate figures only — no individual activity. Email summaries: <strong id="ntEmailState">…</strong></p>
+    <div class="stat-grid" id="ntStats"></div>
+
+    <div class="card-title" style="margin-top:22px">Publish an announcement</div>
+    <div class="form-row">
+      <div><label>Type</label><select id="naType"></select></div>
+      <div><label>Who should see it</label>
+        <div style="display:flex;gap:14px;font-size:13px;padding-top:6px">
+          <label style="display:flex;gap:5px;align-items:center;color:var(--fg)"><input type="checkbox" value="student" class="naAud" style="width:auto" checked> Students</label>
+          <label style="display:flex;gap:5px;align-items:center;color:var(--fg)"><input type="checkbox" value="teacher" class="naAud" style="width:auto"> Teachers</label>
+          <label style="display:flex;gap:5px;align-items:center;color:var(--fg)"><input type="checkbox" value="advisor" class="naAud" style="width:auto"> Career Advisors</label>
+        </div></div>
+    </div>
+    <div class="form-row"><div><label>Title (supportive wording, no urgency)</label><input id="naTitle" maxlength="120" placeholder="e.g. A scholarship related to your saved career interests is available"></div></div>
+    <div class="form-row"><div><label>Message</label><input id="naBody" maxlength="500" placeholder="Explore it at your own pace."></div></div>
+    <div class="form-row">
+      <div><label>Career IDs (comma-separated; students only see it if they saved/matched one)</label><input id="naCareers" placeholder="e.g. gas_turbine, engine_mechanic"></div>
+      <div><label>Opens</label><select id="naAction">
+        <option value="">Nothing (information only)</option><option value="tab:explore">Explore Careers</option><option value="tab:scholarships">Scholarships</option>
+        <option value="tab:education">Education &amp; Training</option><option value="tab:discovery">Career Discovery</option><option value="tab:courses">My Courses</option><option value="tab:dashboard">Dashboard</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Verified source link (required for scholarships and deadlines)</label><input id="naSource" placeholder="https://"></div>
+      <div><label>Verified deadline (deadline type only)</label><input id="naDeadline" type="date"></div>
+      <div><label>Publish on (blank = now)</label><input id="naPublish" type="date"></div>
+    </div>
+    <button class="btn btn-primary" onclick="ntPublish()">Publish</button>
+    <p id="naMsg" style="font-size:13px;margin-top:10px"></p>
+    <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Published</th><th>Type</th><th>Audience</th><th>Title</th><th>Status</th><th></th></tr></thead><tbody id="naTbody"></tbody></table></div>
+
+    <div class="card-title" style="margin-top:22px">Reminder timing</div>
+    <p style="font-size:12px;color:var(--fg3);margin:-8px 0 10px">Each reminder is sent once per incomplete activity and cancelled when the activity is done. Never based on inactivity alone.</p>
+    <div class="form-row" id="ntRules"></div>
+    <div class="form-row">
+      <div><label>At most one automated reminder every (days)</label><input id="rlLimit" type="number" min="1" max="90"></div>
+      <div><label>Deadline reminders (days before, comma-separated)</label><input id="rlDeadline" placeholder="30, 7"></div>
+      <div><label>Email quiet hours (local time, start–end)</label><div style="display:flex;gap:6px"><input id="rlQs" type="number" min="0" max="23"><input id="rlQe" type="number" min="0" max="23"></div></div>
+    </div>
+    <button class="btn btn-primary" onclick="ntSaveRules()">Save timing</button>
+    <span id="rlMsg" style="font-size:13px;margin-left:10px"></span>
+
+    <div class="card-title" style="margin-top:22px">Email delivery</div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Delivery status</th><th>Summaries</th><th>Updates included</th></tr></thead><tbody id="ntDelTbody"></tbody></table></div>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Failure reason</th><th>Count</th><th>Last</th></tr></thead><tbody id="ntFailTbody"></tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-sm btn-primary" onclick="ntPreview()">Preview next summary run (sends nothing)</button>
+      <button class="btn btn-sm btn-danger" onclick="ntRetry()">Retry failed summaries</button>
+    </div>
+    <pre id="ntPreviewOut" style="font-size:12px;color:var(--fg2);margin-top:10px;white-space:pre-wrap"></pre>
+  </div>
 </div>
 
 <script>
@@ -170,7 +224,59 @@ function signOut() {
   document.getElementById('loginPassword').value = '';
 }
 
+// ── Notifications (Career Journey Support) ──
+let ntData = null;
+const ntEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function ntAdmin(path, method, body) {
+  const res = await fetch(`${API}/admin/navigator/notifications${path}`, { method: method || 'GET', headers: Object.assign({ Authorization: `Bearer ${adminToken}` }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || `Error ${res.status}`);
+  return d;
+}
+async function loadNotifications() {
+  try { ntData = await ntAdmin(''); } catch (e) { document.getElementById('ntStats').innerHTML = `<p style="color:#e55;font-size:13px">${ntEsc(e.message)}</p>`; return; }
+  const d = ntData, r = d.report;
+  document.getElementById('ntEmailState').textContent = d.emailEnabled ? 'ON (SES Canada)' : 'OFF — waiting for privacy policy approval';
+  const sum = (rows, f) => rows.filter(f).reduce((a, x) => a + Number(x.n || 0), 0);
+  const pref = k => sum(r.deliveryPrefs, x => x.delivery === k);
+  const stats = [
+    ['Created', sum(r.byKind, () => true)], ['Unread', sum(r.byKind, x => x.status === 'unread')], ['Read', sum(r.byKind, x => x.status === 'read')],
+    ['Dismissed', sum(r.byKind, x => x.status === 'dismissed')], ['Snoozed', sum(r.byKind, x => x.status === 'snoozed')], ['Cancelled (activity done)', sum(r.byKind, x => x.status === 'cancelled')],
+    ['In-app only', pref('in_app')], ['Monthly email', pref('monthly')], ['Weekly email', pref('weekly')], ['All non-essential off', pref('off')],
+  ];
+  document.getElementById('ntStats').innerHTML = stats.map(([l, v]) => `<div class="stat"><div class="stat-val">${v}</div><div class="stat-label">${ntEsc(l)}</div></div>`).join('');
+  const sel = document.getElementById('naType');
+  if (!sel.options.length) sel.innerHTML = Object.entries(d.announcementTypes).map(([k, v]) => `<option value="${k}">${ntEsc(v.label)}</option>`).join('');
+  document.getElementById('naTbody').innerHTML = d.announcements.length ? d.announcements.map(a => `<tr><td>${ntEsc(String(a.publish_at).slice(0, 10))}</td><td>${ntEsc((d.announcementTypes[a.ann_type] || {}).label || a.ann_type)}</td><td>${ntEsc(a.audience)}</td><td>${ntEsc(a.title)}${a.deadline_at ? `<br><span style="color:var(--fg3)">Deadline ${ntEsc(String(a.deadline_at).slice(0, 10))}</span>` : ''}</td><td><span class="badge ${a.status === 'published' ? 'badge-active' : 'badge-revoked'}">${ntEsc(a.status)}</span></td><td>${a.status === 'published' ? `<button class="btn btn-sm btn-danger" onclick="ntWithdraw('${a.id}')">Withdraw</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="6" style="color:var(--fg3)">No announcements yet.</td></tr>';
+  const R = d.rules, names = { discovery: 'Unfinished career discovery', profile: 'Incomplete career profile', pathway: 'No career goal yet', courses: 'Incomplete course plan', saved: 'Saved career to explore' };
+  document.getElementById('ntRules').innerHTML = Object.keys(names).map(k => `<div><label><input type="checkbox" style="width:auto" id="rlOn_${k}" ${R[k].on ? 'checked' : ''}> ${names[k]} — after (days)</label><input type="number" min="1" max="90" id="rlDays_${k}" value="${R[k].days}"></div>`).join('');
+  document.getElementById('rlLimit').value = R.limitDays; document.getElementById('rlDeadline').value = R.deadline.before.join(', ');
+  document.getElementById('rlQs').value = R.quietStart; document.getElementById('rlQe').value = R.quietEnd;
+  document.getElementById('ntDelTbody').innerHTML = r.deliveries.length ? r.deliveries.map(x => `<tr><td>${ntEsc(x.status)}</td><td>${x.n}</td><td>${x.items ?? 0}</td></tr>`).join('') : '<tr><td colspan="3" style="color:var(--fg3)">No summaries sent.</td></tr>';
+  document.getElementById('ntFailTbody').innerHTML = r.failedDeliveries.length ? r.failedDeliveries.map(x => `<tr><td>${ntEsc(x.error)}</td><td>${x.n}</td><td>${ntEsc(String(x.last_at).slice(0, 16))}</td></tr>`).join('') : '<tr><td colspan="3" style="color:var(--fg3)">No failed deliveries.</td></tr>';
+}
+async function ntPublish() {
+  const m = document.getElementById('naMsg');
+  const body = { type: document.getElementById('naType').value, audience: [...document.querySelectorAll('.naAud:checked')].map(b => b.value),
+    title: document.getElementById('naTitle').value, body: document.getElementById('naBody').value, careers: document.getElementById('naCareers').value,
+    action: document.getElementById('naAction').value || null, sourceUrl: document.getElementById('naSource').value || null,
+    deadlineAt: document.getElementById('naDeadline').value || null, publishAt: document.getElementById('naPublish').value || null };
+  try { await ntAdmin('/announcements', 'POST', body); m.style.color = '#2a9c5c'; m.textContent = 'Published.'; ['naTitle', 'naBody', 'naCareers', 'naSource', 'naDeadline', 'naPublish'].forEach(id => document.getElementById(id).value = ''); loadNotifications(); }
+  catch (e) { m.style.color = '#e55'; m.textContent = e.message; }
+}
+async function ntWithdraw(id) { if (!confirm('Withdraw this announcement? Unread copies are removed from people’s notifications.')) return; try { await ntAdmin(`/announcements/${id}/withdraw`, 'POST', {}); loadNotifications(); } catch (e) { alert(e.message); } }
+async function ntSaveRules() {
+  const b = {}; ['discovery', 'profile', 'pathway', 'courses', 'saved'].forEach(k => b[k] = { on: document.getElementById('rlOn_' + k).checked, days: Number(document.getElementById('rlDays_' + k).value) });
+  b.limitDays = Number(document.getElementById('rlLimit').value); b.deadline = { on: true, before: document.getElementById('rlDeadline').value.split(',').map(Number) };
+  b.quarterly = { on: true }; b.quietStart = Number(document.getElementById('rlQs').value); b.quietEnd = Number(document.getElementById('rlQe').value);
+  const m = document.getElementById('rlMsg');
+  try { await ntAdmin('/rules', 'PUT', b); m.style.color = '#2a9c5c'; m.textContent = 'Saved.'; loadNotifications(); } catch (e) { m.style.color = '#e55'; m.textContent = e.message; }
+}
+async function ntPreview() { const o = document.getElementById('ntPreviewOut'); o.textContent = 'Checking…'; try { const d = await ntAdmin('/digest-preview', 'POST', {}); o.textContent = `Accounts with email summaries: ${d.considered}\nWould receive a summary now: ${d.due}\nSkipped: ${Object.entries(d.skipped).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}\nEmail sending is ${d.enabled ? 'ON' : 'OFF'}.`; } catch (e) { o.textContent = e.message; } }
+async function ntRetry() { try { const d = await ntAdmin('/retry-failed', 'POST', {}); alert(`${d.queued} failed record(s) marked for retry. Those accounts are tried again at the next hourly run.`); loadNotifications(); } catch (e) { alert(e.message); } }
+
 async function loadDashboard() {
+  loadNotifications();
   try {
     const res = await fetch(`${API}/admin/navigator`, {
       headers: { Authorization: `Bearer ${adminToken}` },
