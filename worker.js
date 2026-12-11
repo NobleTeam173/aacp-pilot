@@ -1999,6 +1999,23 @@ async function runMigrations(db) {
   await db.prepare(`ALTER TABLE navigator_pilot_codes ADD COLUMN access_days INTEGER`).run().catch(() => {});
   // The OSCA 2026 free trial is a one-month trial (owner decision, 2026-11-28).
   await db.prepare(`UPDATE navigator_pilot_codes SET access_days = 30 WHERE code = 'OSCA2026-TRY30' AND access_days IS NULL`).run().catch(() => {});
+  // navigator_pilot_redemptions — one row per student per code, so a code can be used once per account.
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS navigator_pilot_redemptions (
+      id          TEXT PRIMARY KEY,
+      code_id     TEXT NOT NULL,
+      user_id     TEXT NOT NULL,
+      redeemed_at TEXT NOT NULL,
+      UNIQUE(code_id, user_id)
+    )
+  `).run().catch(() => {});
+  // Public free trial (owner decision 2026-12-11): 14 days of Premium, 500 uses,
+  // redeem by Jan 31, 2027 (end of day, Calgary time). Redeeming needs a signed-in student account.
+  await db.prepare(`
+    INSERT INTO navigator_pilot_codes (id, code, label, created_by, plan, max_redemptions, redemptions_used, expires_at, status, created_at, updated_at, access_days)
+    VALUES ('public-try14-001', 'AACP-TRY14', 'Public Free Trial (14 days)', NULL, 'premium_student', 500, 0, '2027-02-01T06:59:59.000Z', 'active', '2026-12-11T00:00:00.000Z', '2026-12-11T00:00:00.000Z', 14)
+    ON CONFLICT (code) DO NOTHING
+  `).run().catch(() => {});
   // Students who redeemed the OSCA trial before access_days existed were given access to
   // Aug 31 (school year end). Owner decision 2026-11-28: cut them to 30 days from their
   // own redemption. Only touches unpaid pilot subscriptions still on the Aug 31 end date.
@@ -16683,56 +16700,89 @@ async function handleNavigatorResendVerification(request, env) {
   return json({ message: 'If your account exists and is unverified, a new verification email has been sent.' });
 }
 
-// POST /navigator/pilot/redeem — public; validate pilot code, create/link user, activate subscription
-async function handleNavigatorPilotRedeem(request, env) {
+// Code expiry dates are stored either as ISO strings or as 'YYYY-MM-DD HH:MM:SS' (UTC).
+function pilotCodeTime(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s.replace(' ', 'T') : s.replace(' ', 'T') + 'Z');
+  return Number.isFinite(t) ? t : null;
+}
+
+// POST /navigator/pilot/redeem — signed-in Career Navigator students only.
+// The code adds Premium to the caller's own account. It never creates an account and
+// never issues a sign-in token (a code + someone else's email must not unlock their account).
+async function handleNavigatorPilotRedeem(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return json({ error: 'Please sign in to your Career Navigator account to use an access code.', code: 'sign_in_required' }, 401);
+  if (!NAVIGATOR_ROLES.has(user.role)) return err('Access codes are for Career Navigator student accounts.', 403);
+
   const body = await request.json().catch(() => ({}));
-  const code = String(body.code ?? '').trim().toUpperCase();
-  const email = String(body.email ?? '').trim().toLowerCase();
+  const code = String(body.code ?? '').trim().toUpperCase().slice(0, 64);
+  if (!code) return err('Please enter your access code.');
 
-  if (!code)  return err('code is required');
-  if (!email) return err('email is required');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Invalid email address');
-
-  // Rate limit by IP to prevent brute-force
-  const clientIp = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const attempts = await countAllAttempts(env.DB, `pilot_redeem:${clientIp}`, 10 * 60 * 1000);
-  if (attempts >= 10) return err('Too many attempts. Please try again later.', 429);
+  // Rate limit by account and by IP to prevent guessing codes.
+  const clientIp = request.headers.get('CF-Connecting-IP') ?? request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ?? 'unknown';
+  const windowMs = 10 * 60 * 1000;
+  const [byUser, byIp] = await Promise.all([
+    countAllAttempts(env.DB, `pilot_redeem_user:${user.sub}`, windowMs),
+    countAllAttempts(env.DB, `pilot_redeem:${clientIp}`, windowMs),
+  ]);
+  if (byUser >= 10 || byIp >= 20) return err('Too many attempts. Please try again later.', 429);
+  await recordAttempt(env.DB, `pilot_redeem_user:${user.sub}`, true);
   await recordAttempt(env.DB, `pilot_redeem:${clientIp}`, true);
 
-  const now = new Date().toISOString();
+  const consentErr = await requireNavigatorConsent(env, user.sub, 'participation'); if (consentErr) return consentErr;
 
-  // Validate pilot code
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+
   const pc = await env.DB.prepare(
     `SELECT id, plan, max_redemptions, redemptions_used, expires_at, status, access_days FROM navigator_pilot_codes WHERE code = ?`
   ).bind(code).first();
+  if (!pc || pc.status !== 'active') return err('That access code isn’t valid. Please check it and try again.');
+  const codeEnds = pilotCodeTime(pc.expires_at);
+  if (codeEnds !== null && nowMs > codeEnds) return err('This access code has expired.');
+  if (pc.max_redemptions !== null && Number(pc.redemptions_used) >= Number(pc.max_redemptions)) return err('This access code has been fully used.');
 
-  if (!pc || pc.status !== 'active') return err('Invalid or inactive pilot code');
-  if (pc.expires_at && now > pc.expires_at) return err('This pilot code has expired');
-  if (pc.max_redemptions !== null && pc.redemptions_used >= pc.max_redemptions) return err('This pilot code has reached its redemption limit');
+  const used = await env.DB.prepare(
+    `SELECT id FROM navigator_pilot_redemptions WHERE code_id = ? AND user_id = ?`
+  ).bind(pc.id, user.sub).first();
+  if (used) return err('You’ve already used this access code.', 409);
 
-  // Find or create user
-  let user = await env.DB.prepare(`SELECT id, email, role FROM users WHERE email = ?`).bind(email).first();
-  if (!user) {
-    const userId = crypto.randomUUID();
-    // Create a minimal navigator account (no usable password; auth is via pilot JWT)
-    const dummyHash = `pilot:${crypto.randomUUID()}`;
-    await env.DB.prepare(`
-      INSERT INTO users (id, email, name, password_hash, role, status, email_verified, created_at, updated_at)
-      VALUES (?, ?, ?, ?, 'navigator', 'active', 1, ?, ?)
-    `).bind(userId, email, '', dummyHash, now, now).run();
-    user = { id: userId, email, role: 'navigator' };
-  }
-
-  // Upsert navigator subscription (pilot tier — no Stripe IDs)
   const plan = pc.plan || 'premium_student';
   // A code's access_days wins (e.g. the 30-day OSCA trial); otherwise premium_student
   // pilot codes expire Aug 31 (school year end) and others get 30 days.
   const accessDays = Number(pc.access_days) > 0 ? Number(pc.access_days) : null;
   const pilotExpiry = accessDays
-    ? new Date(Date.now() + accessDays * 24 * 60 * 60 * 1000).toISOString()
+    ? new Date(nowMs + accessDays * 24 * 60 * 60 * 1000).toISOString()
     : plan === 'premium_student'
       ? schoolYearExpiry()
-      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      : new Date(nowMs + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  // Never replace a paid plan, and never shorten access the student already has.
+  const sub = await env.DB.prepare(
+    `SELECT plan, status, stripe_subscription_id, trial_ends_at, current_period_end FROM navigator_subscriptions WHERE user_id = ?`
+  ).bind(user.sub).first();
+  if (sub && sub.status === 'active' && sub.plan && sub.plan !== 'free') {
+    if (sub.stripe_subscription_id) return err('You already have a Premium plan, so you don’t need an access code.', 409);
+    const ends = pilotCodeTime(sub.trial_ends_at);
+    if (ends === null || ends >= pilotCodeTime(pilotExpiry)) return err('Your Premium access already lasts longer than this code would give you.', 409);
+  }
+
+  // Claim a use atomically so the limit holds under concurrent redemptions.
+  const claim = await env.DB.prepare(
+    `UPDATE navigator_pilot_codes SET redemptions_used = redemptions_used + 1, updated_at = ?
+      WHERE id = ? AND status = 'active' AND (max_redemptions IS NULL OR redemptions_used < max_redemptions)`
+  ).bind(now, pc.id).run();
+  if (!claim.meta?.changes) return err('This access code has been fully used.');
+
+  const rec = await env.DB.prepare(
+    `INSERT INTO navigator_pilot_redemptions (id, code_id, user_id, redeemed_at) VALUES (?, ?, ?, ?) ON CONFLICT (code_id, user_id) DO NOTHING`
+  ).bind(crypto.randomUUID(), pc.id, user.sub, now).run();
+  if (!rec.meta?.changes) {
+    await env.DB.prepare(`UPDATE navigator_pilot_codes SET redemptions_used = redemptions_used - 1, updated_at = ? WHERE id = ? AND redemptions_used > 0`).bind(now, pc.id).run();
+    return err('You’ve already used this access code.', 409);
+  }
+
   await env.DB.prepare(`
     INSERT INTO navigator_subscriptions
       (id, user_id, plan, status, invites_remaining, trial_ends_at, created_at, updated_at)
@@ -16740,24 +16790,10 @@ async function handleNavigatorPilotRedeem(request, env) {
     ON CONFLICT(user_id) DO UPDATE SET
       plan = excluded.plan, status = 'active',
       trial_ends_at = excluded.trial_ends_at, updated_at = excluded.updated_at
-  `).bind(crypto.randomUUID(), user.id, plan, pilotExpiry, now, now).run();
+  `).bind(crypto.randomUUID(), user.sub, plan, pilotExpiry, now, now).run();
 
-  // Increment redemptions
-  await env.DB.prepare(
-    `UPDATE navigator_pilot_codes SET redemptions_used = redemptions_used + 1, updated_at = ? WHERE id = ?`
-  ).bind(now, pc.id).run();
-
-  await audit(env.DB, 'navigator_pilot_redeem', user.id, 'navigator_pilot_code', { code, plan, email });
-
-  // Issue 90-day JWT
-  const accessSecret = requireSecret(env, 'AACP_ACCESS_TOKEN_SECRET');
-  const token = await createJwt(
-    { sub: user.id, email: user.email, role: user.role, tokenType: 'access' },
-    accessSecret,
-    90 * 24 * 60 * 60
-  );
-
-  return json({ token, email: user.email, plan, message: 'Pilot access activated' });
+  await audit(env.DB, 'navigator_pilot_redeem', user.sub, 'navigator_pilot_code', { code, plan });
+  return json({ plan, accessEnds: pilotExpiry, message: 'Premium access activated' });
 }
 
 // GET /admin/navigator — subscriber stats and pilot code list (admin only)
@@ -17851,7 +17887,6 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/consent/guardian/respond' && request.method === 'POST') return handleNavigatorGuardianLink(request, env, 'respond');
     if (path === '/navigator/webhook'          && request.method === 'POST') return handleNavigatorWebhook(request, env);
     if (path === '/navigator/invite/validate'  && request.method === 'POST') return handleNavigatorInviteValidate(request, env);
-    if (path === '/navigator/pilot/redeem'     && request.method === 'POST') return handleNavigatorPilotRedeem(request, env);
     if (path === '/navigator/institution-inquiry' && request.method === 'POST') return handleNavigatorInstitutionInquiry(request, env);
     if (path === '/navigator/notifications/unsubscribe' && request.method === 'POST') return handleNavigatorNotifyUnsubscribe(request, env);
     if (path === '/navigator/account/register'         && request.method === 'POST') return handleNavigatorAccountRegister(request, env, ctx);
@@ -18173,6 +18208,7 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/sharing'      && request.method === 'POST') return handleNavigatorSharingCreate(request, user, env, ctx);
     if (path === '/navigator/interests'    && request.method === 'GET')  return handleNavigatorInterestsGet(request, user, env);
     if (path === '/navigator/interests/clear' && request.method === 'POST') return handleNavigatorInterestsClear(request, user, env);
+    if (path === '/navigator/pilot/redeem' && request.method === 'POST') return handleNavigatorPilotRedeem(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'GET')  return handleNavigatorReviewList(request, user, env);
     if (path === '/navigator/reviews'      && request.method === 'POST') return handleNavigatorReviewCreate(request, user, env, ctx);
     // Career Journey Support & Notifications
