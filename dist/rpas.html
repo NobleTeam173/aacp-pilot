@@ -233,6 +233,11 @@
     .cat-btn[data-cat="rail"].active{background:#b45309}
     .cat-btn[data-cat="agriculture"].active{background:#3d7a3d}
     .cat-btn[data-cat="emergency"].active{background:#a02020}
+    .ri-app-group{margin-bottom:10px}
+    .ri-app-group-header{display:flex;align-items:center;gap:7px;padding:6px 0 5px;border-bottom:1px solid var(--border);margin-bottom:6px}
+    .ri-app-group-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+    .ri-app-group-label{font-size:.63rem;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+    .ri-app-item{font-size:.69rem;color:var(--muted);line-height:1.5;padding:3px 0 3px 10px;border-left:2px solid rgba(255,255,255,.07);margin-bottom:3px}
     .layer-divider{width:1px;background:var(--border);margin:0 4px;align-self:stretch}
     .sector-filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
     .sector-btn{cursor:pointer;border:1px solid var(--border2);border-radius:14px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--dim);background:transparent;transition:all .18s;white-space:nowrap;font-family:'DM Sans',sans-serif}
@@ -1736,7 +1741,24 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         <div class="ri-domain-label">${dom.label}</div>
         <div class="ri-domain-status ${statusClass(dom.status)}">${dom.status}</div>
       </div>`).join('');
-    const appChips = (d.rpasApps || []).map(a => `<span class="ri-app-chip">${a}</span>`).join('');
+    const ALL_CATS_COLORS = {'transportation':'#1a6faf','energy':'#80011f','water':'#0d6e6e','industrial':'#6b4c0a','uav_range':'#0ea5e9','wind_farm':'#16a34a','rail':'#b45309','agriculture':'#3d7a3d','emergency':'#a02020'};
+    let appSection = '';
+    if (d.rpasAppsGrouped) {
+      appSection = d.rpasAppsGrouped.map(g => {
+        const col = g.color || ALL_CATS_COLORS[g.cat] || '#888';
+        const items = g.apps.map(a => `<div class="ri-app-item">${a}</div>`).join('');
+        return `<div class="ri-app-group">
+          <div class="ri-app-group-header">
+            <div class="ri-app-group-icon" style="background:${col}22;color:${col}">${g.icon}</div>
+            <span class="ri-app-group-label" style="color:${col}">${g.label}</span>
+          </div>
+          ${items}
+        </div>`;
+      }).join('');
+    } else {
+      appSection = (d.rpasApps || []).map(a => `<span class="ri-app-chip">${a}</span>`).join('');
+    }
+    const appChips = appSection;
     const sourceRows = `<div class="ri-source-row" style="font-size:.7rem;color:var(--dim)">Public Government Data · Open Government Licence – Canada</div>`;
 
     riBody.innerHTML = `
@@ -1746,7 +1768,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         <div class="ri-ms-body">${d.workforce}</div>
       </div>
       <div class="ri-apps-section">
-        <div class="ri-ms-label">Potential RPAS Application Areas</div>
+        <div class="ri-ms-label">RPAS Application Areas by Category</div>
         ${appChips}
       </div>
       <div class="ri-valid-section">
@@ -2437,18 +2459,37 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           { label: 'Frog Creek Wetlands & Kintrail Walking Path — ecological corridor', status: 'Documented' },
           { label: 'Renewable Energy Production — MD Willow Creek clean energy zone', status: 'Active' },
         ],
-        rpasApps: [
-          'Airport perimeter & runway surface inspection (CFQ2) — accessed via Hwy 520 (5 km west)',
-          'CANAMEX Corridor (Hwy 2) bridge deck and right-of-way inspection — runs through town',
-          'Highway 520 east-west corridor inspection — airport access and industrial link route',
-          'CP Rail Calgary–Lethbridge mainline & Westlynn Spur corridor inspection',
-          'Wind turbine & blade inspection — Blackspring Ridge (298.8 MW), Summerview (136 MW), Blue Trail (66 MW) within 55 km',
-          'North & South Industrial Area mapping and facility inspection',
-          'Frog Creek Wetlands — ecological and environmental monitoring',
-          'Water & wastewater asset condition surveys',
-          'Precision agriculture and crop health monitoring — Porcupine Hills periphery (40 min Hwy 22)',
-          'Emergency response staging — wildfire and flood (Porcupine Hills, coulees)',
-          'RPAS operations base — 1.5M market (Calgary & Lethbridge) within 1-hr range',
+        rpasAppsGrouped: [
+          { cat:'transportation', label:'Transportation', color:'#1a6faf', icon:'✈', apps:[
+            'Airport perimeter & runway surface inspection (CFQ2) — Hwy 520, 5 km west',
+            'CANAMEX Corridor (Hwy 2) bridge deck & right-of-way inspection — runs through town',
+            'Highway 520 east-west corridor inspection — airport access & industrial link route',
+          ]},
+          { cat:'rail', label:'Rail Corridors', color:'#b45309', icon:'⊟', apps:[
+            'CP Rail Calgary–Lethbridge mainline corridor inspection',
+            'Westlynn Spur industrial rail connection — south end of town',
+          ]},
+          { cat:'wind_farm', label:'Wind & Energy', color:'#16a34a', icon:'⌁', apps:[
+            'Wind turbine & blade inspection — Blackspring Ridge (298.8 MW) within 30 km',
+            'Summerview Wind Farm (136 MW) & Blue Trail (66 MW) — within 55 km',
+            'Renewable energy production zone — MD Willow Creek clean energy area',
+          ]},
+          { cat:'water', label:'Water Infrastructure', color:'#0d6e6e', icon:'◈', apps:[
+            'Water & wastewater asset condition surveys — ~$349K prov. infrastructure funding',
+            'Frog Creek Wetlands ecological & environmental monitoring',
+          ]},
+          { cat:'industrial', label:'Industrial Facilities', color:'#6b4c0a', icon:'⬡', apps:[
+            'North Industrial Area — mapping, facility inspection & logistics monitoring',
+            'South Industrial Area — Willow Creek Business Park, fully serviced lots',
+          ]},
+          { cat:'agriculture', label:'Agriculture', color:'#3d7a3d', icon:'◉', apps:[
+            'Precision agriculture & crop health monitoring — Porcupine Hills periphery (40 min Hwy 22)',
+            'Dryland farming corridor mapping — MD Willow Creek agricultural zone',
+          ]},
+          { cat:'emergency', label:'Emergency Response', color:'#a02020', icon:'◆', apps:[
+            'Emergency response staging — wildfire & flood (Porcupine Hills, coulees)',
+            'RPAS operations base — 1.5M market (Calgary & Lethbridge) within 1-hr range',
+          ]},
         ],
         validation: 'Claresholm and the MD of Willow Creek sit on the CANAMEX Corridor (Highway 2), one hour from 1.5 million people across Calgary and Lethbridge, with direct access to North American freight and transportation networks. The Willow Creek Business Park is located adjacent to the airport and offers fully serviced lots, some of the lowest municipal taxes in Alberta, and significantly lower land and operating costs than major urban centres. The airport (CFQ2), owned by MD Willow Creek, features a 3,000 ft (914 m) asphalt runway and dedicated taxiway, with a private hangar subdivision (Lancaster Drive — 15 freehold lots with taxiway access). The region is an active renewable energy production zone. Relevant RPAS opportunities may include airport perimeter and runway inspection, water and wastewater asset surveys, corridor and bridge monitoring, precision agriculture mapping, renewable energy site observation and emergency response support. These applications are indicative and require further technical, regulatory and commercial validation before implementation.',
         workforce: 'Claresholm has a skilled local workforce — 76% hold a postsecondary certificate, diploma or degree, 66.4% participate in the labour force, and 18% are self-employed. The median family income was $86,810 (2023). Within an hour\'s drive, Calgary and Lethbridge together provide access to a diverse talent pool of approximately 1.5 million people, including professionals and technicians across aviation, engineering and technology sectors. Housing costs are well below regional averages (~$354,514 avg. home price in 2025 vs. $615,986 in Calgary), supporting workforce attraction and retention. Potential RPAS workforce pathways include operations, geospatial applications, infrastructure inspection and agricultural monitoring.',
@@ -2627,14 +2668,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           { label: 'University of Lethbridge & Lethbridge College — skilled labour pipeline', status: 'Established' },
           { label: 'Industrial & Logistics Parks — southern Alberta distribution hub', status: 'Documented' },
         ],
-        rpasApps: [
-          'Airport perimeter & runway surface inspection (CYQL)',
-          'Irrigation canal and Oldman River watershed monitoring',
-          'CANAMEX Corridor (Hwy 3/4) bridge deck and right-of-way inspection',
-          'Precision agriculture and crop health mapping (southern Alberta dryland & irrigated)',
-          'Industrial park and logistics facility inspection',
-          'Emergency response — coulees, wildfire and flood events',
-          'RPAS operations base — 1.5M market (Calgary & Lethbridge) accessible via CANAMEX',
+        rpasAppsGrouped: [
+          { cat:'transportation', label:'Transportation', color:'#1a6faf', icon:'✈', apps:[
+            'Lethbridge Airport (CYQL) perimeter & runway surface inspection',
+            'CANAMEX Corridor (Hwy 3/4) bridge deck & right-of-way inspection — US border gateway',
+          ]},
+          { cat:'water', label:'Water Infrastructure', color:'#0d6e6e', icon:'◈', apps:[
+            'Irrigation canal monitoring — Oldman River basin, largest irrigation zone in Alberta',
+            'Oldman River watershed condition surveys & flood risk mapping',
+          ]},
+          { cat:'agriculture', label:'Agriculture', color:'#3d7a3d', icon:'◉', apps:[
+            'Precision agriculture & crop health mapping — southern Alberta dryland & irrigated fields',
+            'RPAS operations base — 1.5M market (Calgary & Lethbridge) via CANAMEX',
+          ]},
+          { cat:'industrial', label:'Industrial Facilities', color:'#6b4c0a', icon:'⬡', apps:[
+            'Industrial park & logistics facility inspection — southern Alberta distribution hub',
+          ]},
+          { cat:'emergency', label:'Emergency Response', color:'#a02020', icon:'◆', apps:[
+            'Emergency response — coulees, wildfire and flood events (Lethbridge River valley)',
+          ]},
         ],
         validation: 'Lethbridge sits at the intersection of the CANAMEX Corridor and southern Alberta\'s largest irrigation agriculture zone. The airport (CYQL) provides a licensed aerodrome base for RPAS operations serving the Oldman River basin agricultural sector, border corridor infrastructure, and regional industrial parks. University of Lethbridge and Lethbridge College provide a local talent pipeline. These applications are indicative and require further technical, regulatory and commercial validation before implementation.',
         workforce: 'Lethbridge has a population of approximately 101,000 with strong postsecondary infrastructure — University of Lethbridge and Lethbridge College collectively enrol thousands of students in applied science, engineering and technology programs relevant to RPAS and geospatial careers. The region\'s agricultural economy and proximity to the US border drive demand for logistics, infrastructure inspection and precision agriculture RPAS services.',
@@ -2665,13 +2717,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           { label: 'Calgary Aerospace & MRO Cluster — Raytheon, Sikorsky, StandardAero, field aviation tenants', status: 'Established' },
           { label: 'Industrial & Logistics Parks — northeast Calgary and Balzac corridor', status: 'Documented' },
         ],
-        rpasApps: [
-          'Beyond visual line of sight (BVLOS) corridor development — CYYC to Claresholm (1-hr range)',
-          'Aerospace MRO facility inspection and logistics monitoring',
-          'CANAMEX Corridor (Hwy 2) bridge deck and right-of-way inspection',
-          'Industrial park and logistics facility survey — northeast Calgary',
-          'Emergency response coordination — urban fringe wildfire and flood events',
-          'Urban air mobility (UAM) route scoping — Calgary to Lethbridge corridor',
+        rpasAppsGrouped: [
+          { cat:'transportation', label:'Transportation', color:'#1a6faf', icon:'✈', apps:[
+            'Calgary International Airport (CYYC) perimeter & infrastructure inspection',
+            'Springbank Airport (CYBW) — non-towered RPAS operations base, Rocky View',
+            'CANAMEX Corridor (Hwy 2) bridge deck & right-of-way inspection',
+          ]},
+          { cat:'uav_range', label:'Test Ranges', color:'#0ea5e9', icon:'◎', apps:[
+            'BVLOS corridor development — CYYC to Claresholm to Lethbridge (1-hr range)',
+            'Urban air mobility (UAM) route scoping — Calgary to Lethbridge axis',
+          ]},
+          { cat:'industrial', label:'Industrial Facilities', color:'#6b4c0a', icon:'⬡', apps:[
+            'Aerospace MRO cluster inspection — Raytheon, Sikorsky, StandardAero facilities',
+            'Industrial & logistics park survey — northeast Calgary and Balzac corridor',
+          ]},
+          { cat:'energy', label:'Energy & Utilities', color:'#80011f', icon:'⚡', apps:[
+            'Aerospace supply chain energy & utilities infrastructure monitoring',
+          ]},
         ],
         validation: 'Calgary is Canada\'s fourth-largest city and a major aerospace supply chain hub. Controlled airspace at CYYC requires TC Canada coordination for RPAS operations; Springbank (CYBW) provides a non-towered alternative for lower-altitude commercial operations. The Calgary–Claresholm–Lethbridge corridor along the CANAMEX (Hwy 2) represents one of the highest-potential BVLOS route corridors in Alberta. Applications are indicative and require airspace coordination and commercial validation before implementation.',
         workforce: 'Calgary\'s 1.34M population includes a large and diverse professional workforce with strong aerospace, engineering and technology sectors. MRO, software and logistics talent pools are well-established. The University of Calgary, SAIT and Mount Royal University provide relevant RPAS and geospatial training pipelines. As a major urban centre, Calgary represents both a demand market and a supply-side talent base for RPAS operators and technology firms.',
