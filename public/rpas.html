@@ -231,6 +231,8 @@
     .cat-btn[data-cat="uav_range"].active{background:#0ea5e9}
     .cat-btn[data-cat="wind_farm"].active{background:#16a34a}
     .cat-btn[data-cat="rail"].active{background:#b45309}
+    .cat-btn[data-cat="agriculture"].active{background:#3d7a3d}
+    .cat-btn[data-cat="emergency"].active{background:#a02020}
     .layer-divider{width:1px;background:var(--border);margin:0 4px;align-self:stretch}
     .sector-filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
     .sector-btn{cursor:pointer;border:1px solid var(--border2);border-radius:14px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--dim);background:transparent;transition:all .18s;white-space:nowrap;font-family:'DM Sans',sans-serif}
@@ -893,6 +895,8 @@
         <button class="cat-btn active" data-cat="uav_range">Test Ranges</button>
         <button class="cat-btn active" data-cat="wind_farm">Wind Farms</button>
         <button class="cat-btn active" data-cat="rail">Rail Corridors</button>
+        <button class="cat-btn active" data-cat="agriculture">Agriculture</button>
+        <button class="cat-btn active" data-cat="emergency">Emergency</button>
       </div>
       <div class="layer-divider" aria-hidden="true"></div>
       <div class="sector-filter-row" role="group" aria-label="Filter by RPAS application sector">
@@ -2414,6 +2418,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       // ── AACP™ MUNICIPAL DEMONSTRATION — CLARESHOLM ──
       {
         lat: 50.022, lng: -113.591, cat: 'municipal', prov: 'AB',
+        cats: ['transportation','rail','wind_farm','energy','industrial','water','agriculture','emergency'],
         name: 'Claresholm', region: 'Southern Alberta',
         subTitle: 'Aviation-anchored municipality with documented infrastructure and agricultural corridor',
         assetType: 'Municipal Infrastructure & Aviation',
@@ -2607,6 +2612,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       // ── LETHBRIDGE ──
       {
         lat: 49.630, lng: -112.800, cat: 'municipal', prov: 'AB',
+        cats: ['transportation','water','agriculture','emergency','industrial'],
         name: 'Lethbridge', region: 'Southern Alberta',
         subTitle: 'Regional aviation hub, agricultural corridor and CANAMEX gateway',
         assetType: 'Municipal Infrastructure & Aviation',
@@ -2644,6 +2650,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       // ── CALGARY ──
       {
         lat: 51.045, lng: -114.072, cat: 'municipal', prov: 'AB',
+        cats: ['transportation','industrial','uav_range','energy'],
         name: 'Calgary', region: 'Southern Alberta',
         subTitle: 'Major metropolitan aviation hub and aerospace supply chain anchor',
         assetType: 'Municipal Infrastructure & Aerospace',
@@ -3073,7 +3080,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
 
     // Build cluster groups per category (including municipal)
     const clusterGroups = {};
-    const ALL_CATS = Object.assign({}, CAT_COLOR, { municipal: '#80011f', uav_range: '#0ea5e9', wind_farm: '#16a34a', rail: '#b45309' });
+    const ALL_CATS = Object.assign({}, CAT_COLOR, { municipal: '#80011f', uav_range: '#0ea5e9', wind_farm: '#16a34a', rail: '#b45309', agriculture: '#3d7a3d', emergency: '#a02020' });
     Object.keys(ALL_CATS).forEach(cat => {
       clusterGroups[cat] = L.markerClusterGroup({
         maxClusterRadius: 50,
@@ -3162,7 +3169,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
     Object.values(clusterGroups).forEach(g => map.addLayer(g));
 
     // ── FILTERS ──
-    const activeCats = new Set(['transportation','energy','water','industrial','uav_range','wind_farm','rail']);
+    const activeCats = new Set(['transportation','energy','water','industrial','uav_range','wind_farm','rail','agriculture','emergency']);
     let activeProv = 'all';
     let activeSector = 'all';
 
@@ -3173,7 +3180,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         clusterGroups[cat].clearLayers();
       });
       INFRA.forEach(d => {
-        if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
+        if (d.cat === 'municipal') {
+          if (activeProv.startsWith('city:') && d.name !== activeProv.slice(5)) return;
+          if (d.cats && d.cats.length && !d.cats.some(c => activeCats.has(c))) return;
+        } else if (!activeCats.has(d.cat)) return;
         if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
         else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
@@ -3255,7 +3265,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
     function syncSectorButtons() {
       const sectorCounts = {};
       INFRA.forEach(d => {
-        if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
+        if (d.cat === 'municipal') {
+          if (activeProv.startsWith('city:') && d.name !== activeProv.slice(5)) return;
+          if (d.cats && d.cats.length && !d.cats.some(c => activeCats.has(c))) return;
+        } else if (!activeCats.has(d.cat)) return;
         if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
         else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
@@ -3265,7 +3278,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         const s = btn.dataset.sector;
         if (s === 'all') {
           const total = INFRA.filter(d => {
-            if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return false;
+            if (d.cat === 'municipal') {
+              if (activeProv.startsWith('city:') && d.name !== activeProv.slice(5)) return false;
+              if (d.cats && d.cats.length && !d.cats.some(c => activeCats.has(c))) return false;
+            } else if (!activeCats.has(d.cat)) return false;
             if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return false; }
             else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return false; }
             else if (activeProv !== 'all' && d.prov !== activeProv) return false;
