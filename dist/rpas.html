@@ -3202,10 +3202,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         });
         clusterGroups[d.cat].addLayer(marker);
       });
-      // City-level filter: hide non-municipal layers (wind, rail, UAV) — show only the city card
-      if (activeProv.startsWith('city:')) return;
       const _nonMunicipalProv = activeProv === 'ON-N' ? 'ON' : activeProv;
-      if (activeCats.has('uav_range')) {
+      // City-level filter: hide non-municipal layers (wind, rail, UAV) — show only the city card
+      if (!activeProv.startsWith('city:') && activeCats.has('uav_range')) {
         UAV_RANGES.forEach(d => {
           const _prov = _nonMunicipalProv;
           if (_prov !== 'all' && d.prov !== _prov) return;
@@ -3215,7 +3214,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           clusterGroups['uav_range'].addLayer(marker);
         });
       }
-      if (activeCats.has('wind_farm')) {
+      if (!activeProv.startsWith('city:') && activeCats.has('wind_farm')) {
         WIND_FARMS.forEach(d => {
           if (parseFloat(d.capacity) < 25) return;
           if (_nonMunicipalProv !== 'all' && d.prov !== _nonMunicipalProv) return;
@@ -3225,7 +3224,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           clusterGroups['wind_farm'].addLayer(marker);
         });
       }
-      if (activeCats.has('rail')) {
+      if (!activeProv.startsWith('city:') && activeCats.has('rail')) {
         RAIL.forEach(d => {
           if (_nonMunicipalProv !== 'all' && d.prov !== _nonMunicipalProv) return;
           const marker = L.marker([d.lat, d.lng], { icon: mkIcon(d.cat, 'aggregate') });
