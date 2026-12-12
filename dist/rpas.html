@@ -907,6 +907,9 @@
       <select class="prov-select" id="provFilter" aria-label="Filter by province or territory">
         <option value="all">All Provinces &amp; Territories</option>
         <option value="AB">Alberta</option>
+        <option value="city:Calgary">↳ Calgary</option>
+        <option value="city:Claresholm">↳ Claresholm</option>
+        <option value="city:Lethbridge">↳ Lethbridge</option>
         <option value="BC">British Columbia</option>
         <option value="SK">Saskatchewan</option>
         <option value="MB">Manitoba</option>
@@ -2596,6 +2599,79 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         licence: 'Public municipal data', updated: '2024', status: 'indicative',
         sectors: ['aviation','infrastructure','energy','emergency'],
       },
+      // ── LETHBRIDGE ──
+      {
+        lat: 49.630, lng: -112.800, cat: 'municipal', prov: 'AB',
+        name: 'Lethbridge', region: 'Southern Alberta',
+        subTitle: 'Regional aviation hub, agricultural corridor and CANAMEX gateway',
+        assetType: 'Municipal Infrastructure & Aviation',
+        count: 'Population ~101,000 (2021 Census)',
+        domains: [
+          { label: 'Lethbridge Airport (CYQL) — licensed aerodrome, paved runway', status: 'Established' },
+          { label: 'CANAMEX Corridor (Hwy 3 & 4) — international freight gateway to US border', status: 'Active' },
+          { label: 'Agriculture & Irrigation Corridor — Oldman River basin, major crop production zone', status: 'Documented' },
+          { label: 'University of Lethbridge & Lethbridge College — skilled labour pipeline', status: 'Established' },
+          { label: 'Industrial & Logistics Parks — southern Alberta distribution hub', status: 'Documented' },
+        ],
+        rpasApps: [
+          'Airport perimeter & runway surface inspection (CYQL)',
+          'Irrigation canal and Oldman River watershed monitoring',
+          'CANAMEX Corridor (Hwy 3/4) bridge deck and right-of-way inspection',
+          'Precision agriculture and crop health mapping (southern Alberta dryland & irrigated)',
+          'Industrial park and logistics facility inspection',
+          'Emergency response — coulees, wildfire and flood events',
+          'RPAS operations base — 1.5M market (Calgary & Lethbridge) accessible via CANAMEX',
+        ],
+        validation: 'Lethbridge sits at the intersection of the CANAMEX Corridor and southern Alberta\'s largest irrigation agriculture zone. The airport (CYQL) provides a licensed aerodrome base for RPAS operations serving the Oldman River basin agricultural sector, border corridor infrastructure, and regional industrial parks. University of Lethbridge and Lethbridge College provide a local talent pipeline. These applications are indicative and require further technical, regulatory and commercial validation before implementation.',
+        workforce: 'Lethbridge has a population of approximately 101,000 with strong postsecondary infrastructure — University of Lethbridge and Lethbridge College collectively enrol thousands of students in applied science, engineering and technology programs relevant to RPAS and geospatial careers. The region\'s agricultural economy and proximity to the US border drive demand for logistics, infrastructure inspection and precision agriculture RPAS services.',
+        sources: [
+          { label: 'City of Lethbridge — Open Data & Municipal Services', url: 'https://www.lethbridge.ca' },
+          { label: 'Lethbridge Airport (CYQL) — TC Canada Aerodrome Directory', url: 'https://tc.canada.ca/en/aviation' },
+          { label: 'Statistics Canada — 2021 Census, Lethbridge', url: 'https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?DGUIDlist=2021A00484701002' },
+        ],
+        aacpNote: 'Lethbridge is a key southern Alberta RPAS market anchor — CANAMEX access, irrigation agriculture, and a university talent pipeline make it one of the strongest commercial RPAS opportunity clusters in the province.',
+        rpasApp: 'Airport inspection, CANAMEX corridor, irrigation monitoring, precision agriculture, industrial logistics',
+        source: 'City of Lethbridge · TC Canada · Statistics Canada',
+        sourceUrl: 'https://www.lethbridge.ca',
+        licence: 'Public municipal data', updated: '2024', status: 'indicative',
+        sectors: ['aviation','agriculture','infrastructure','emergency'],
+      },
+      // ── CALGARY ──
+      {
+        lat: 51.045, lng: -114.072, cat: 'municipal', prov: 'AB',
+        name: 'Calgary', region: 'Southern Alberta',
+        subTitle: 'Major metropolitan aviation hub and aerospace supply chain anchor',
+        assetType: 'Municipal Infrastructure & Aerospace',
+        count: 'Population ~1.34M (2021 Census)',
+        domains: [
+          { label: 'Calgary International Airport (CYYC) — Class C controlled airspace, international hub', status: 'Established' },
+          { label: 'Springbank Airport (CYBW) — non-towered business aviation aerodrome (Rocky View)', status: 'Established' },
+          { label: 'CANAMEX Corridor (Hwy 2) — North American freight spine', status: 'Active' },
+          { label: 'Calgary Aerospace & MRO Cluster — Raytheon, Sikorsky, StandardAero, field aviation tenants', status: 'Established' },
+          { label: 'Industrial & Logistics Parks — northeast Calgary and Balzac corridor', status: 'Documented' },
+        ],
+        rpasApps: [
+          'Beyond visual line of sight (BVLOS) corridor development — CYYC to Claresholm (1-hr range)',
+          'Aerospace MRO facility inspection and logistics monitoring',
+          'CANAMEX Corridor (Hwy 2) bridge deck and right-of-way inspection',
+          'Industrial park and logistics facility survey — northeast Calgary',
+          'Emergency response coordination — urban fringe wildfire and flood events',
+          'Urban air mobility (UAM) route scoping — Calgary to Lethbridge corridor',
+        ],
+        validation: 'Calgary is Canada\'s fourth-largest city and a major aerospace supply chain hub. Controlled airspace at CYYC requires TC Canada coordination for RPAS operations; Springbank (CYBW) provides a non-towered alternative for lower-altitude commercial operations. The Calgary–Claresholm–Lethbridge corridor along the CANAMEX (Hwy 2) represents one of the highest-potential BVLOS route corridors in Alberta. Applications are indicative and require airspace coordination and commercial validation before implementation.',
+        workforce: 'Calgary\'s 1.34M population includes a large and diverse professional workforce with strong aerospace, engineering and technology sectors. MRO, software and logistics talent pools are well-established. The University of Calgary, SAIT and Mount Royal University provide relevant RPAS and geospatial training pipelines. As a major urban centre, Calgary represents both a demand market and a supply-side talent base for RPAS operators and technology firms.',
+        sources: [
+          { label: 'City of Calgary — Open Data', url: 'https://data.calgary.ca' },
+          { label: 'Calgary International Airport (CYYC) — YYC Calgary Airports Authority', url: 'https://www.yyc.com' },
+          { label: 'Statistics Canada — 2021 Census, Calgary', url: 'https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?DGUIDlist=2021A00484806016' },
+        ],
+        aacpNote: 'Calgary anchors the southern Alberta RPAS corridor. Its aerospace supply chain, controlled airspace infrastructure and proximity to Claresholm and Lethbridge make the Calgary–Claresholm–Lethbridge axis a priority BVLOS development corridor for AACP.',
+        rpasApp: 'BVLOS corridor development, aerospace MRO inspection, CANAMEX corridor, urban air mobility scoping',
+        source: 'City of Calgary · YYC Airports Authority · Statistics Canada',
+        sourceUrl: 'https://data.calgary.ca',
+        licence: 'Public municipal data', updated: '2024', status: 'indicative',
+        sectors: ['aviation','infrastructure','energy','emergency'],
+      },
     ];
     window._INFRA = INFRA;
 
@@ -3093,7 +3169,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       });
       INFRA.forEach(d => {
         if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
-        if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
+        if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
+        else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
         if (activeSector !== 'all' && !(d.sectors && d.sectors.includes(activeSector))) return;
         const marker = L.marker([d.lat, d.lng], { icon: mkIcon(d.cat, d.status) });
@@ -3120,9 +3197,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         });
         clusterGroups[d.cat].addLayer(marker);
       });
+      const _nonMunicipalProv = activeProv.startsWith('city:') ? 'AB' : activeProv === 'ON-N' ? 'ON' : activeProv;
       if (activeCats.has('uav_range')) {
         UAV_RANGES.forEach(d => {
-          const _prov = activeProv === 'ON-N' ? 'ON' : activeProv;
+          const _prov = _nonMunicipalProv;
           if (_prov !== 'all' && d.prov !== _prov) return;
           const marker = L.marker([d.lat, d.lng], { icon: mkIcon(d.cat, 'aggregate') });
           marker.on('click', () => { window._riCurrentData = d; activeTab='overview'; renderPanel(d); location.hash=encodeURIComponent(d.name); });
@@ -3133,8 +3211,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       if (activeCats.has('wind_farm')) {
         WIND_FARMS.forEach(d => {
           if (parseFloat(d.capacity) < 25) return;
-          const _prov = activeProv === 'ON-N' ? 'ON' : activeProv;
-          if (_prov !== 'all' && d.prov !== _prov) return;
+          if (_nonMunicipalProv !== 'all' && d.prov !== _nonMunicipalProv) return;
           const marker = L.marker([d.lat, d.lng], { icon: mkIcon(d.cat, 'aggregate') });
           marker.on('click', () => { window._riCurrentData = d; activeTab='overview'; renderPanel(d); location.hash=encodeURIComponent(d.name); });
           marker.bindTooltip(`<strong>${d.name}</strong><br><span style="font-size:10px;color:#16a34a">${d.capacity} · ${d.turbines} turbines</span>`, { className:'rpas-popup', direction:'top', offset:[0,-8] });
@@ -3143,8 +3220,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       }
       if (activeCats.has('rail')) {
         RAIL.forEach(d => {
-          const _prov = activeProv === 'ON-N' ? 'ON' : activeProv;
-          if (_prov !== 'all' && d.prov !== _prov) return;
+          if (_nonMunicipalProv !== 'all' && d.prov !== _nonMunicipalProv) return;
           const marker = L.marker([d.lat, d.lng], { icon: mkIcon(d.cat, 'aggregate') });
           marker.on('click', () => { window._riCurrentData = d; activeTab='overview'; renderPanel(d); location.hash=encodeURIComponent(d.name); });
           marker.bindTooltip(`<strong>${d.name}</strong><br><span style="font-size:10px;color:#b45309">Rail Corridor · ${d.operator}</span>`, { className:'rpas-popup', direction:'top', offset:[0,-8] });
@@ -3174,7 +3250,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       const sectorCounts = {};
       INFRA.forEach(d => {
         if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
-        if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
+        if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
+        else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
         (d.sectors || []).forEach(s => { sectorCounts[s] = (sectorCounts[s] || 0) + 1; });
       });
@@ -3183,7 +3260,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         if (s === 'all') {
           const total = INFRA.filter(d => {
             if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return false;
-            if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return false; }
+            if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return false; }
+            else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return false; }
             else if (activeProv !== 'all' && d.prov !== activeProv) return false;
             return true;
           }).length;
@@ -3222,11 +3300,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       YT: [[60.0, -141.0], [70.0, -123.8]],
     };
 
+    const CITY_CENTERS = {
+      'city:Calgary':    { center: [51.045, -114.072], zoom: 11 },
+      'city:Claresholm': { center: [50.022, -113.591], zoom: 13 },
+      'city:Lethbridge': { center: [49.630, -112.800], zoom: 12 },
+    };
+
     function onProvChange(e) {
       activeProv = e.target.value;
       syncSectorButtons();
       applyFilters();
-      if (activeProv !== 'all' && PROV_BOUNDS[activeProv]) {
+      if (CITY_CENTERS[activeProv]) {
+        const { center, zoom } = CITY_CENTERS[activeProv];
+        map.flyTo(center, zoom, { duration: 1.0 });
+      } else if (activeProv !== 'all' && PROV_BOUNDS[activeProv]) {
         map.flyToBounds(PROV_BOUNDS[activeProv], { padding: [40, 40], maxZoom: 7, duration: 1.0 });
       } else if (activeProv === 'all') {
         map.flyToBounds([[41.7, -141.0], [83.1, -52.6]], { padding: [30, 30], maxZoom: 5, duration: 1.0 });
