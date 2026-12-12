@@ -3172,12 +3172,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         map.removeLayer(clusterGroups[cat]);
         clusterGroups[cat].clearLayers();
       });
-      const allCatsOn = activeCats.size === 7; // all 7 non-municipal categories active
       INFRA.forEach(d => {
-        if (d.cat === 'municipal') {
-          // Show municipal markers only when no category filter is active, or when a city is selected
-          if (!allCatsOn && !activeProv.startsWith('city:')) return;
-        } else if (!activeCats.has(d.cat)) return;
+        if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
         if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
         else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
@@ -3239,7 +3235,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       }
       // Re-add active cluster groups to map and force redraw
       Object.keys(clusterGroups).forEach(cat => {
-        if (cat === 'municipal' ? (allCatsOn || activeProv.startsWith('city:')) : activeCats.has(cat)) {
+        if (cat === 'municipal' || activeCats.has(cat)) {
           map.addLayer(clusterGroups[cat]);
         }
       });
@@ -3258,10 +3254,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
     // Sync sector buttons to available data for the current province + category state
     function syncSectorButtons() {
       const sectorCounts = {};
-      const allCatsOn2 = activeCats.size === 7;
       INFRA.forEach(d => {
-        if (d.cat === 'municipal') { if (!allCatsOn2 && !activeProv.startsWith('city:')) return; }
-        else if (!activeCats.has(d.cat)) return;
+        if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return;
         if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return; }
         else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return; }
         else if (activeProv !== 'all' && d.prov !== activeProv) return;
@@ -3271,8 +3265,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         const s = btn.dataset.sector;
         if (s === 'all') {
           const total = INFRA.filter(d => {
-            if (d.cat === 'municipal') { if (!allCatsOn2 && !activeProv.startsWith('city:')) return false; }
-            else if (!activeCats.has(d.cat)) return false;
+            if (d.cat !== 'municipal' && !activeCats.has(d.cat)) return false;
             if (activeProv.startsWith('city:')) { if (d.name !== activeProv.slice(5)) return false; }
             else if (activeProv === 'ON-N') { if (d.region !== 'Northern Ontario') return false; }
             else if (activeProv !== 'all' && d.prov !== activeProv) return false;
