@@ -3326,6 +3326,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       if (CITY_CENTERS[activeProv]) {
         const { center, zoom } = CITY_CENTERS[activeProv];
         map.flyTo(center, zoom, { duration: 1.0 });
+        // Auto-open the panel for the selected city
+        const cityName = activeProv.slice(5);
+        const cityData = INFRA.find(d => d.cat === 'municipal' && d.name === cityName);
+        if (cityData) {
+          setTimeout(() => { window._riCurrentData = cityData; activeTab = 'overview'; renderPanel(cityData); }, 400);
+        }
       } else if (activeProv !== 'all' && PROV_BOUNDS[activeProv]) {
         map.flyToBounds(PROV_BOUNDS[activeProv], { padding: [40, 40], maxZoom: 7, duration: 1.0 });
       } else if (activeProv === 'all') {
