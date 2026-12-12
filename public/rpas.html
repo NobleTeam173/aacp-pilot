@@ -2424,17 +2424,22 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
           { label: 'CANAMEX Corridor (Hwy 2) — North American freight & emergency route', status: 'Active' },
           { label: 'Industrial Land & Agricultural Processing', status: 'Documented' },
           { label: 'Municipal Road & Bridge Network', status: 'Under IMP review' },
+          { label: 'North & South Industrial Areas — mapped industrial and logistics zones', status: 'Documented' },
           { label: 'Willow Creek Business Park — adjacent airport, fully serviced lots, lowest municipal taxes in AB', status: 'Active' },
+          { label: 'Frog Creek Wetlands & Kintrail Walking Path — ecological corridor', status: 'Documented' },
           { label: 'Renewable Energy Production — MD Willow Creek clean energy zone', status: 'Active' },
         ],
         rpasApps: [
-          'Airport perimeter & runway surface inspection (CFQ2)',
-          'CANAMEX Corridor (Hwy 2) bridge deck and right-of-way inspection',
-          'Willow Creek Business Park — industrial site mapping and logistics monitoring',
+          'Airport perimeter & runway surface inspection (CFQ2) — accessed via Hwy 520 (5 km west)',
+          'CANAMEX Corridor (Hwy 2) bridge deck and right-of-way inspection — runs through town',
+          'Highway 520 east-west corridor inspection — airport access and industrial link route',
+          'CP Rail Calgary–Lethbridge mainline & Westlynn Spur corridor inspection',
+          'Wind turbine & blade inspection — Blackspring Ridge (298.8 MW), Summerview (136 MW), Blue Trail (66 MW) within 55 km',
+          'North & South Industrial Area mapping and facility inspection',
+          'Frog Creek Wetlands — ecological and environmental monitoring',
           'Water & wastewater asset condition surveys',
-          'Renewable energy site observation and infrastructure monitoring',
-          'Precision agriculture and crop health monitoring (Porcupine Hills periphery)',
-          'Emergency response support — wildfire and flood events',
+          'Precision agriculture and crop health monitoring — Porcupine Hills periphery (40 min Hwy 22)',
+          'Emergency response staging — wildfire and flood (Porcupine Hills, coulees)',
           'RPAS operations base — 1.5M market (Calgary & Lethbridge) within 1-hr range',
         ],
         validation: 'Claresholm and the MD of Willow Creek sit on the CANAMEX Corridor (Highway 2), one hour from 1.5 million people across Calgary and Lethbridge, with direct access to North American freight and transportation networks. The Willow Creek Business Park is located adjacent to the airport and offers fully serviced lots, some of the lowest municipal taxes in Alberta, and significantly lower land and operating costs than major urban centres. The airport (CFQ2), owned by MD Willow Creek, features a 3,000 ft (914 m) asphalt runway and dedicated taxiway, with a private hangar subdivision (Lancaster Drive — 15 freehold lots with taxiway access). The region is an active renewable energy production zone. Relevant RPAS opportunities may include airport perimeter and runway inspection, water and wastewater asset surveys, corridor and bridge monitoring, precision agriculture mapping, renewable energy site observation and emergency response support. These applications are indicative and require further technical, regulatory and commercial validation before implementation.',
@@ -3197,7 +3202,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
         });
         clusterGroups[d.cat].addLayer(marker);
       });
-      const _nonMunicipalProv = activeProv.startsWith('city:') ? 'AB' : activeProv === 'ON-N' ? 'ON' : activeProv;
+      // City-level filter: hide non-municipal layers (wind, rail, UAV) — show only the city card
+      if (activeProv.startsWith('city:')) return;
+      const _nonMunicipalProv = activeProv === 'ON-N' ? 'ON' : activeProv;
       if (activeCats.has('uav_range')) {
         UAV_RANGES.forEach(d => {
           const _prov = _nonMunicipalProv;
