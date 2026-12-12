@@ -3331,8 +3331,31 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       'city:Lethbridge': { center: [49.630, -112.800], zoom: 12 },
     };
 
+    function syncCityButtons(cityKey) {
+      const catBtns = document.querySelectorAll('.cat-btn');
+      if (cityKey && CITY_CENTERS[cityKey]) {
+        const cityName = cityKey.slice(5);
+        const cityData = INFRA.find(d => d.cat === 'municipal' && d.name === cityName);
+        const cityCats = new Set(cityData?.cats || []);
+        catBtns.forEach(btn => {
+          const cat = btn.dataset.cat;
+          const relevant = cityCats.has(cat);
+          btn.style.display = relevant ? '' : 'none';
+          if (relevant) { activeCats.add(cat); btn.classList.add('active'); }
+        });
+      } else {
+        // Restore all buttons
+        catBtns.forEach(btn => {
+          btn.style.display = '';
+          activeCats.add(btn.dataset.cat);
+          btn.classList.add('active');
+        });
+      }
+    }
+
     function onProvChange(e) {
       activeProv = e.target.value;
+      syncCityButtons(activeProv.startsWith('city:') ? activeProv : null);
       syncSectorButtons();
       applyFilters();
       if (CITY_CENTERS[activeProv]) {
