@@ -1741,6 +1741,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
 
     riBody.innerHTML = `
       <div class="ri-domain-grid">${domainCards}</div>
+      <div class="ri-wforce-section">
+        <div class="ri-ms-label">Workforce Intelligence</div>
+        <div class="ri-ms-body">${d.workforce}</div>
+      </div>
       <div class="ri-apps-section">
         <div class="ri-ms-label">Potential RPAS Application Areas</div>
         ${appChips}
@@ -1748,10 +1752,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       <div class="ri-valid-section">
         <div class="ri-ms-label">Commercial Validation</div>
         <div class="ri-ms-body">${d.validation}</div>
-      </div>
-      <div class="ri-wforce-section">
-        <div class="ri-ms-label">Workforce Intelligence</div>
-        <div class="ri-ms-body">${d.workforce}</div>
       </div>
       <div class="ri-sources-section">
         <div class="ri-ms-label">Data Attribution</div>
