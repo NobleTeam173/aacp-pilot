@@ -9,6 +9,9 @@ src/**/*.map
 !src/db-shim.js
 !src/acia-gateway.js
 !src/knowledge/*.js
+!src/engage/*.js
+# AACP™ Engage presenter keys and generated session SQL — never commit
+scripts/engage/private/
 *.DS_Store
 .wrangler/state/
 .wrangler/tmp/

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AACP™ Engage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0b0f17;--panel:#1a1f2b;--line:#2c3342;--ink:#f3efe6;--soft:#b9b3a6;--gold:#e2c286;--wine:#8c1530;--ok:#3f8f63}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:center;gap:10px;padding:14px max(16px,4vw);border-bottom:1px solid var(--line)}
+header{justify-content:space-between}
+header b{font-weight:600;font-size:22px;color:var(--gold)}
+header span{color:var(--soft);font-size:15px}
+.prog{height:4px;border-radius:2px;background:var(--line);margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+main{max-width:620px;margin:0 auto;padding:24px max(16px,4vw) 48px}
+h1{font:700 clamp(22px,5.6vw,32px)/1.2 "Open Sans","Segoe UI",Arial,sans-serif;margin:6px 0 12px}
+.eyebrow{color:var(--gold);font-weight:600;font-size:15px}
+.session{color:var(--soft);font-size:15px;margin:0 0 4px}
+p{margin:0 0 12px}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;font-size:18px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel)}
+textarea{min-height:140px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stack{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-size:18px}
+.opt i{flex:none;width:22px;height:22px;border-radius:50%;background:#9a9ea8;border:2px solid #9a9ea8;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.opt.on{border-color:var(--gold);background:#231f1a}
+.opt.on i{background:var(--gold);border-color:var(--gold);color:#0b0f17}
+.primary{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:26px;background:var(--wine);color:#fff;font-weight:600;font-size:18px;cursor:pointer}
+.primary:disabled{background:#1f2430;color:#8d919b;cursor:default}
+.hint{color:var(--soft);font-size:15px}
+.err{color:#ff9fb0;font-size:15px;min-height:22px;margin-top:8px}
+.done{border:1.5px solid var(--ok);background:#14251c;border-radius:14px;padding:16px 18px}
+.done b{display:block;color:#9fe0bb;font-size:18px;margin-bottom:4px}
+.wait{text-align:center;padding:48px 8px;color:var(--soft)}
+.wait .dot{width:12px;height:12px;border-radius:50%;background:var(--gold);margin:0 auto 18px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.res{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.res h2{font:600 15px "Open Sans",sans-serif;color:var(--gold);margin:0 0 12px}
+.bar{margin-bottom:12px}
+.bar div{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.bar s{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden;text-decoration:none}
+.bar s u{display:block;height:100%;background:var(--gold);text-decoration:none}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center}
+.cloud span{font-family:"Open Sans","Segoe UI",Arial,sans-serif;font-weight:700;line-height:1.1}
+.cloud span:nth-child(2n){color:var(--gold)}
+.quote{background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:16px}
+.net{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#3a2a10;color:#ffd99a;padding:8px 14px;border-radius:20px;font-size:14px}
+.net[hidden]{display:none}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><b>AACP™ Engage</b><span id="qnum">Anonymous</span></header>
+<main id="app">
+  <noscript>Please turn on JavaScript to take part.</noscript>
+</main>
+<p class="net" id="net" hidden>Reconnecting…</p>
+<footer>Your answers are anonymous. No name or email is collected.</footer>
+<script>
+{
+const app = document.getElementById('app'), net = document.getElementById('net');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+let code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function newPid(){const b=new Uint8Array(18);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+let pid; try { pid = localStorage.getItem('aacp-engage-pid'); if (!pid) { pid = newPid(); localStorage.setItem('aacp-engage-pid', pid); } } catch { pid = newPid(); }
+
+let state = null, shownQ = undefined, shownAnswered = undefined, picks = [], timer = null, sending = false;
+
+function joinForm(msg) {
+  app.innerHTML = `<p class="eyebrow">Join a session</p><h1>Enter the code on the screen</h1>
+  <form id="jf" class="stack"><label for="jc" class="hint">Session code</label>
+  <input id="jc" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="8" placeholder="e.g. 7KQ4MZ" value="${esc(code)}">
+  <button class="primary" type="submit">Join</button><p class="err">${esc(msg || '')}</p></form>`;
+  document.getElementById('jf').onsubmit = e => {
+    e.preventDefault();
+    const v = document.getElementById('jc').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length < 4) return;
+    code = v; history.replaceState(null, '', '?c=' + v); shownQ = undefined; tick();
+  };
+}
+
+function renderResults(q, r) {
+  if (!r) return '';
+  let body = '';
+  if (q.type === 'choice') {
+    const max = Math.max(1, ...r.tally), tot = r.count || 0;
+    body = q.options.map((o, i) => `<div class="bar"><div><span>${esc(o)}</span><b>${r.tally[i]}</b></div><s><u style="width:${r.tally[i] / max * 100}%"></u></s></div>`).join('');
+    body += `<p class="hint">${tot} ${tot === 1 ? 'response' : 'responses'}</p>`;
+  } else if (q.type === 'wordcloud') {
+    const max = r.words[0]?.n || 1;
+    body = r.words.length ? `<div class="cloud">${r.words.slice(0, 40).map(w => `<span style="font-size:${Math.round(18 + 26 * w.n / max)}px">${esc(w.word)}</span>`).join('')}</div>` : '<p class="hint">No words yet.</p>';
+  } else {
+    body = r.responses.length ? r.responses.slice(0, 30).map(x => `<div class="quote">${esc(x.text)}</div>`).join('') : '<p class="hint">No responses yet.</p>';
+  }
+  return `<section class="res"><h2>Live results</h2>${body}</section>`;
+}
+
+function answerText(q, v) {
+  try {
+    if (q.type === 'choice') return JSON.parse(v).map(i => q.options[i]).join(', ');
+    if (q.type === 'wordcloud') return JSON.parse(v).join(', ');
+  } catch {}
+  return v;
+}
+
+function renderQuestion() {
+  const s = state, q = s.question;
+  document.getElementById('qnum').textContent = q && s.status === 'open' ? `Question ${String(q.number).padStart(2, '0')} of ${q.total}` : 'Anonymous';
+  const head = `<p class="session">${esc(s.title)}</p>`;
+  if (s.status !== 'open') { app.innerHTML = head + `<div class="wait"><h1>Thank you</h1><p>This session has ended. Your input helps shape the work ahead.</p></div>`; return; }
+  if (!q) { app.innerHTML = head + `<div class="wait"><div class="dot"></div><h1>You’re in</h1><p>Waiting for the presenter to open the next question.</p></div>`; return; }
+  const top = `<div class="prog" aria-hidden="true"><i style="width:${q.number / q.total * 100}%"></i></div>` + head + `<h1>${esc(q.prompt)}</h1>`;
+  if (s.answered != null) {
+    app.innerHTML = top + `<div class="done"><b>Response received</b>${esc(answerText(q, s.answered))}</div><div id="res"></div>`;
+    return;
+  }
+  let form = '';
+  if (q.type === 'choice') {
+    picks = [];
+    form = `<p class="hint">${q.maxChoices > 1 ? `Select up to ${['', 'one', 'two', 'three', 'four', 'five'][q.maxChoices] || q.maxChoices}.` : 'Select one.'}</p><div class="stack" id="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false"><i aria-hidden="true"></i><span>${esc(o)}</span></button>`).join('')}</div>`;
+  } else if (q.type === 'wordcloud') {
+    form = `<p class="hint">Up to three words or short phrases.</p><div class="stack">${[1, 2, 3].map(n => `<input class="w" id="w${n}" maxlength="30" autocomplete="off" placeholder="Word ${n}" aria-label="Word ${n}">`).join('')}</div>`;
+  } else {
+    form = `<textarea id="t" maxlength="500" placeholder="Type your response" aria-label="Your response"></textarea><p class="hint" id="tc">0 / 500</p>`;
+  }
+  app.innerHTML = top + `<form id="af">${form}<button class="primary" id="sb" type="submit">Submit response</button><p class="err" id="er" role="alert"></p></form><div id="res"></div>`;
+  const sb = document.getElementById('sb');
+  const sync = () => {
+    if (q.type === 'choice') { sb.textContent = `Submit response (${picks.length}/${q.maxChoices})`; sb.disabled = !picks.length; }
+    else if (q.type === 'wordcloud') sb.disabled = ![...app.querySelectorAll('.w')].some(x => x.value.trim());
+    else { const t = document.getElementById('t'); document.getElementById('tc').textContent = `${t.value.length} / 500`; sb.disabled = !t.value.trim(); }
+  };
+  if (q.type === 'choice') document.getElementById('opts').onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const i = +b.dataset.i, at = picks.indexOf(i);
+    if (at > -1) picks.splice(at, 1);
+    else if (q.maxChoices === 1) picks = [i];
+    else if (picks.length < q.maxChoices) picks.push(i);
+    app.querySelectorAll('.opt').forEach(x => { const on = picks.includes(+x.dataset.i); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.querySelector('i').textContent = on ? '✓' : ''; });
+    sync();
+  };
+  app.querySelector('#af').addEventListener('input', sync);
+  sync();
+  document.getElementById('af').onsubmit = async e => {
+    e.preventDefault(); if (sending) return;
+    const value = q.type === 'choice' ? picks : q.type === 'wordcloud' ? [...app.querySelectorAll('.w')].map(x => x.value.trim()).filter(Boolean) : document.getElementById('t').value;
+    sending = true; sb.disabled = true; sb.textContent = 'Sending…';
+    try {
+      const r = await fetch(`/engage/api/s/${code}/respond`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid, questionId: q.id, value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok && r.status !== 409) throw new Error(d.error || 'Could not send. Try again.');
+      if (r.status === 409 && !/already/.test(d.error || '')) throw new Error(d.error);
+      state.answered = JSON.stringify(value); if (q.type === 'open') state.answered = String(value).trim();
+      shownAnswered = undefined; sending = false; tick();
+    } catch (err) {
+      sending = false; document.getElementById('er').textContent = err.message || 'Could not send. Try again.'; sync();
+    }
+  };
+}
+
+async function tick() {
+  clearTimeout(timer);
+  if (!code) { joinForm(); return; }
+  try {
+    const r = await fetch(`/engage/api/s/${code}?pid=${encodeURIComponent(pid)}`, { cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 404) { const c = code; code = ''; joinForm(d.error || `No session found for ${c}.`); return; }
+    if (!r.ok) throw new Error(d.error);
+    net.hidden = true;
+    const qid = d.question?.id ?? null, ans = d.answered != null;
+    const changed = !state || qid !== shownQ || ans !== shownAnswered || d.status !== state.status;
+    state = d;
+    if (changed && !sending) { shownQ = qid; shownAnswered = ans; renderQuestion(); }
+    const res = document.getElementById('res');
+    if (res && d.question) res.innerHTML = d.showResults ? renderResults(d.question, d.results) : '';
+  } catch { net.hidden = false; }
+  timer = setTimeout(tick, document.hidden ? 6000 : 2000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+tick();
+}
+</script>
+</body>
+</html>

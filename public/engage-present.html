@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AACP™ Engage · Presenter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0b0f17;--stage:#0b0f17;--panel:#172031;--line:#283246;--ink:#f3efe6;--soft:#b3ad9f;--gold:#e2c286;--steel:#9fb5cf;--wine:#8c1530}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 360px;overflow:hidden}
+body.full{grid-template-columns:minmax(0,1fr)}
+body.full .ctl{display:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--wine);border-color:var(--wine);color:#fff}
+button.on{background:var(--gold);border-color:var(--gold);color:#14110c}
+button:disabled{opacity:.4;cursor:default}
+/* stage */
+.stage{position:relative;display:flex;flex-direction:column;padding:clamp(24px,4vw,64px);gap:clamp(16px,2.5vw,32px);background:var(--stage);overflow:auto}
+.stage>*{flex-shrink:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:clamp(12px,1.4vw,20px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo i{font-style:normal;display:grid;place-items:center;width:clamp(44px,3.6vw,56px);height:clamp(44px,3.6vw,56px);border-radius:10px;background:var(--wine);color:#fff;font-weight:700;font-size:clamp(14px,1.2vw,18px)}
+.logo b{display:block;font-weight:700;font-size:clamp(15px,1.3vw,19px)}
+.logo span{display:block;color:var(--soft);font-size:clamp(13px,1.1vw,16px)}
+.right{display:flex;align-items:center;gap:18px}
+.live{background:#123a22;color:#3ddc84;font-weight:600;font-size:14px;padding:3px 12px;border-radius:12px}
+.head{text-align:center;display:grid;gap:clamp(6px,.8vw,12px);justify-items:center}
+.eyebrow{color:var(--soft);text-transform:uppercase;font-size:clamp(13px,1.05vw,16px);letter-spacing:.02em}
+.title{color:var(--gold);font-weight:600;font-size:clamp(28px,3vw,48px);line-height:1.1;margin:0}
+.join{display:flex;align-items:center;gap:14px;color:var(--soft);font-size:clamp(14px,1.2vw,18px)}
+.join strong{color:var(--ink);font-size:clamp(20px,2vw,30px);letter-spacing:.08em}
+.join svg{width:clamp(72px,7vw,110px);height:auto;background:#fff;border-radius:8px;padding:6px}
+.q{font:700 clamp(22px,2.3vw,38px)/1.2 "Open Sans","Segoe UI",Arial,sans-serif;max-width:40ch;margin:0}
+.showing .title{font-size:clamp(22px,2.2vw,34px)}
+.showing .bars{gap:clamp(6px,1vw,14px)}
+.qn{color:var(--gold);font-weight:600;font-size:clamp(15px,1.3vw,20px)}
+.area{flex:1;display:flex;flex-direction:column;min-height:240px}
+.area>*{margin-block:auto}
+.bars{display:grid;gap:clamp(10px,1.4vw,18px);max-width:1200px}
+.bars.many{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,56px);max-width:none}
+@media(max-width:900px){.bars.many{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;font-size:clamp(17px,1.6vw,26px)}
+.bar s{grid-column:1/-1;display:block;height:clamp(12px,1.3vw,20px);border-radius:10px;background:var(--line);overflow:hidden;text-decoration:none}
+.bar s u{display:block;height:100%;background:var(--gold);transition:width .6s ease;text-decoration:none}
+.bar.top s u{background:linear-gradient(90deg,var(--wine),#b23a55)}
+.bar b{font-variant-numeric:tabular-nums}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:center;max-width:1300px;margin:0 auto}
+.cloud span{font-weight:600;font-family:"Open Sans","Segoe UI",Arial,sans-serif;font-weight:700;line-height:1.05;animation:pop .5s ease-out both}
+.cloud span:nth-child(4n+1){color:var(--gold)}
+.cloud span:nth-child(4n+2){color:var(--steel)}
+.cloud span:nth-child(4n+3){color:#c9a46a}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.quotes{columns:3 320px;column-gap:18px}
+.quotes div{break-inside:avoid;background:var(--panel);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:clamp(16px,1.4vw,21px);animation:pop .4s ease-out both}
+.big{text-align:center}
+.big .n{font:700 clamp(80px,12vw,180px)/1 "Open Sans","Segoe UI",Arial,sans-serif;color:var(--gold)}
+.big p{color:var(--soft);font-size:clamp(18px,1.6vw,24px);margin:8px 0 0}
+.welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:center}
+.welcome svg{width:clamp(200px,24vw,360px);height:auto;background:#fff;border-radius:14px;padding:12px}
+.welcome h1{font:700 clamp(40px,5vw,76px)/1.05 "Open Sans","Segoe UI",Arial,sans-serif;margin:0 0 18px}
+.welcome .code{font-size:clamp(36px,4vw,64px);font-weight:600;letter-spacing:.12em;color:var(--gold)}
+.welcome p{color:var(--soft);font-size:clamp(18px,1.6vw,24px);margin:0 0 6px}
+.foot{display:flex;justify-content:space-between;gap:16px;color:var(--soft);font-size:15px}
+/* controls */
+.ctl{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.ctl header{padding:16px;border-bottom:1px solid var(--line)}
+.ctl header h2{font:700 20px "Open Sans","Segoe UI",Arial,sans-serif;margin:0 0 4px}
+.ctl .meta{color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ctl .row{padding:12px 16px;border-bottom:1px solid var(--line)}
+.ctl .row button{flex:1 1 auto}
+.list{flex:1;overflow:auto;padding:8px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;width:100%;text-align:left;font-weight:400;padding:10px;margin-bottom:6px;min-height:0}
+.item .num{color:var(--gold);font-weight:600}
+.item .cnt{color:var(--soft);font-size:13px;white-space:nowrap}
+.item .typ{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+.item.act{border-color:var(--gold);background:#211d17}
+.mod{padding:8px 16px 12px;border-top:1px solid var(--line);max-height:30vh;overflow:auto}
+.mod h3{font-size:14px;color:var(--gold);margin:6px 0}
+.mod div{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mod div span{flex:1}
+.mod div.off span{text-decoration:line-through;opacity:.5}
+.mod button{min-height:32px;padding:2px 10px;font-size:13px}
+.msg{color:#ffd99a;font-size:14px;padding:0 16px 8px;min-height:20px}
+.keyform{grid-column:1/-1;display:grid;place-items:center;padding:24px}
+.keyform form{max-width:460px;width:100%;display:grid;gap:12px}
+.keyform input{padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-size:16px}
+.peek{position:fixed;right:12px;bottom:12px;display:none;opacity:.35;z-index:3}
+.peek:hover,.peek:focus-visible{opacity:1}
+body.full .peek{display:block}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto;height:auto}.stage{min-height:100vh}.ctl{border-left:0;border-top:1px solid var(--line)}.welcome{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="stage" id="stage" aria-live="polite"></section>
+<aside class="ctl" id="ctl" aria-label="Presenter controls">
+  <header><h2 id="ttl">AACP™ Engage</h2><div class="meta" id="meta">Connecting…</div></header>
+  <div class="row">
+    <button type="button" id="prev">← Previous</button>
+    <button type="button" id="next" class="go">Next →</button>
+  </div>
+  <div class="row">
+    <button type="button" id="res">Show results</button>
+    <button type="button" id="lobby">Join screen</button>
+  </div>
+  <div class="row">
+    <button type="button" id="csv">Export CSV</button>
+    <button type="button" id="fs">Full screen</button>
+    <button type="button" id="hide">Hide controls</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="list" id="list"></div>
+  <div class="mod" id="mod" hidden></div>
+  <div class="row">
+    <button type="button" id="clear">Clear this question</button>
+    <button type="button" id="close">End session</button>
+  </div>
+</aside>
+<button type="button" class="peek" id="peek" title="Show presenter controls (C)">Controls</button>
+<dialog id="dlg"><p id="dlgText"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" id="dlgNo">Cancel</button><button type="button" class="go" id="dlgYes">Confirm</button></div></dialog>
+
+<script>
+// ── Minimal QR encoder (byte mode, error correction M, versions 1–10, mask 0) ──
+const QR = (() => {
+  const ECC = [10,16,26,18,24,16,18,22,22,26], BLK = [1,1,1,2,2,4,4,4,5,5], RAW = [26,44,70,100,134,172,196,242,292,346];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  function divisor(d) { const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; }
+  function encode(text) {
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 0; for (; v < 10; v++) { const cap = RAW[v] - ECC[v] * BLK[v]; if (4 + (v < 9 ? 8 : 16) + bytes.length * 8 <= cap * 8) break; }
+    if (v === 10) throw new Error('Text too long for QR');
+    const ver = v + 1, dataCap = RAW[v] - ECC[v] * BLK[v];
+    const bits = []; const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, dataCap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0xEC; data.length < dataCap; p ^= 0xEC ^ 0x11) data.push(p);
+    // split into blocks, add ECC, interleave
+    const nb = BLK[v], ecl = ECC[v], short = nb - RAW[v] % nb, shortLen = Math.floor(RAW[v] / nb), div = divisor(ecl), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const len = shortLen - ecl + (i < short ? 0 : 1); const d = data.slice(k, k + len); k += len; blocks.push({ d, e: remainder(d, div) }); }
+    const cw = []; const maxD = Math.max(...blocks.map(b => b.d.length));
+    for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) cw.push(b.d[i]); });
+    for (let i = 0; i < ecl; i++) blocks.forEach(b => cw.push(b.e[i]));
+    // matrix
+    const n = ver * 4 + 17, m = Array.from({ length: n }, () => new Array(n).fill(false)), fn = Array.from({ length: n }, () => new Array(n).fill(false));
+    const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    if (ver > 1) {
+      const num = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (num * 2 - 2)) * 2, pos = [6];
+      for (let p = n - 7; pos.length < num; p -= step) pos.splice(1, 0, p);
+      for (let i = 0; i < num; i++) for (let j = 0; j < num; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === num - 1) || (i === num - 1 && j === 0)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(pos[i] + dx, pos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+    }
+    const mask = 0, fdata = (0 << 3) | mask; let rem = fdata; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const fb = ((fdata << 10) | rem) ^ 0x5412, bit = (x, i) => ((x >>> i) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(fb, i));
+    set(8, 7, bit(fb, 6)); set(8, 8, bit(fb, 7)); set(7, 8, bit(fb, 8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(fb, i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(fb, i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(fb, i));
+    set(8, n - 8, true);
+    if (ver >= 7) {
+      let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const vb = (ver << 12) | r;
+      for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, b = Math.floor(i / 3), d = bit(vb, i); set(a, b, d); set(b, a, d); }
+    }
+    let i = 0;
+    for (let right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert;
+        if (!fn[y][x] && i < cw.length * 8) { m[y][x] = bit(cw[i >>> 3], 7 - (i & 7)); i++; }
+      }
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fn[y][x] && (x + y) % 2 === 0) m[y][x] = !m[y][x];
+    return m;
+  }
+  function svg(text) {
+    const m = encode(text), n = m.length, q = 4; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + q} ${y + q}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n + q * 2} ${n + q * 2}" role="img" aria-label="QR code to join" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0e131c"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE = { wordcloud: 'Word cloud', choice: 'Poll', open: 'Open-ended' };
+const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const store = (() => { try { return sessionStorage; } catch { return null; } })();
+let key = '';
+const hk = /^#key=([A-Za-z0-9_-]+)$/.exec(location.hash);
+if (hk) { key = hk[1]; history.replaceState(null, '', location.pathname + location.search); }
+if (!key) key = store?.getItem('engage-key-' + code) || '';
+if (key) store?.setItem('engage-key-' + code, key);
+
+let S = null, timer = null, busy = false, lastStageKey = '';
+const setHtml = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
+const joinUrl = `${location.origin}/engage?c=${code}`;
+const joinShort = `${location.host}/engage`;
+
+function keyForm(msg) {
+  document.body.innerHTML = `<div class="keyform"><form id="kf"><h1 style="font:700 36px 'Open Sans','Segoe UI',Arial,sans-serif;margin:0">Presenter sign-in</h1>
+  <p style="color:var(--soft);margin:0">Paste the presenter key for session <b>${esc(code || '—')}</b>.</p>
+  <input id="kk" type="password" autocomplete="off" aria-label="Presenter key" placeholder="Presenter key">
+  <button class="go" type="submit">Open presenter screen</button><p style="color:#ff9fb0">${esc(msg || '')}</p></form></div>`;
+  $('kf').onsubmit = e => { e.preventDefault(); const v = $('kk').value.trim(); if (!v) return; store?.setItem('engage-key-' + code, v); location.reload(); };
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(`/engage/api/p/${code}${path}`, { cache: 'no-store', ...opts, headers: { 'X-Presenter-Key': key, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 403) { store?.removeItem('engage-key-' + code); keyForm('That key was not recognised.'); throw new Error('auth'); }
+  if (r.status === 404) { keyForm('No session found for this code.'); throw new Error('missing'); }
+  return r;
+}
+async function control(body) {
+  if (busy) return; busy = true;
+  try { const r = await api('/control', { method: 'POST', body: JSON.stringify(body) }); if (!r.ok) $('msg').textContent = (await r.json().catch(() => ({}))).error || 'Action failed.'; else $('msg').textContent = ''; }
+  catch (e) { if (e.message !== 'auth' && e.message !== 'missing') $('msg').textContent = 'Connection problem. Try again.'; }
+  busy = false; refresh();
+}
+function confirmBox(text) {
+  return new Promise(res => { $('dlgText').textContent = text; const d = $('dlg'); d.showModal(); $('dlgYes').onclick = () => { d.close(); res(true); }; $('dlgNo').onclick = () => { d.close(); res(false); }; });
+}
+
+function joinStrip() {
+  return `<div class="join">${QR.svg(joinUrl)}<div>Join at <b>${esc(joinShort)}</b><br>Code <strong>${esc(code)}</strong></div></div>`;
+}
+function stageHtml() {
+  const qs = S.questions, q = qs.find(x => x.id === S.activeQuestionId);
+  const brand = `<div class="brand"><div class="logo"><i>AACP</i><div><b>LIVE ENGAGEMENT</b><span>Stakeholder Intelligence</span></div></div><div class="right">${q && S.status === 'open' ? joinStrip() : ''}${S.status === 'open' ? '<span class="live">Live</span>' : ''}</div></div>`;
+  const [eyebrow, title] = S.title.includes(' — ') ? S.title.split(' — ') : ['', S.title];
+  const head = (extra = '') => `<div class="head">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h1 class="title">${esc(title)}</h1>${extra}</div>`;
+  if (S.status !== 'open') return brand + `<div class="area big"><div class="n" style="font-size:clamp(48px,6vw,96px)">Thank you</div><p>This session has ended. ${S.participants} people took part.</p></div>`;
+  if (!q) return brand + head() + `<div class="area"><div class="welcome"><div><h1>Scan to join, anonymously</h1><p>Go to <b>${esc(joinShort)}</b> and enter</p><div class="code">${esc(code)}</div><p style="margin-top:14px">No account or app needed.</p></div>${QR.svg(joinUrl)}</div></div>`;
+  const r = S.results || { count: 0 };
+  let area;
+  if (!S.showResults) {
+    area = `<div class="area big"><div class="n">${r.count}</div><p>${r.count === 1 ? 'response' : 'responses'} so far</p></div>`;
+  } else if (q.type === 'choice') {
+    const max = Math.max(1, ...r.tally), top = Math.max(...r.tally);
+    area = `<div class="area"><div class="bars${q.options.length > 5 ? ' many' : ''}">${q.options.map((o, i) => `<div class="bar ${top > 0 && r.tally[i] === top ? 'top' : ''}"><span>${esc(o)}</span><b>${r.tally[i]}${r.count ? ` · ${Math.round(r.tally[i] / r.count * 100)}%` : ''}</b><s><u style="width:${r.tally[i] / max * 100}%"></u></s></div>`).join('')}</div></div>`;
+  } else if (q.type === 'wordcloud') {
+    const max = r.words[0]?.n || 1;
+    const mid = []; r.words.forEach((w, i) => i % 2 ? mid.push(w) : mid.unshift(w));
+    area = `<div class="area">${r.words.length ? `<div class="cloud">${mid.map(w => `<span style="font-size:${(1.7 + 3.6 * Math.sqrt(w.n / max)).toFixed(2)}vw">${esc(w.word)}</span>`).join('')}</div>` : '<div class="big"><p>Waiting for the first words…</p></div>'}</div>`;
+  } else {
+    const vis = r.responses.filter(x => !x.hidden);
+    area = `<div class="area">${vis.length ? `<div class="quotes">${vis.slice(0, 30).map(x => `<div>${esc(x.text)}</div>`).join('')}</div>` : '<div class="big"><p>Waiting for the first responses…</p></div>'}</div>`;
+  }
+  return brand + head(`<h2 class="q">${esc(q.prompt)}</h2><p class="qn">Question ${q.number} of ${q.total}${q.type === 'choice' && q.maxChoices > 1 ? ` · choose up to ${q.maxChoices}` : ''}</p>`) + area +
+    `<div class="foot"><span>${r.count} ${r.count === 1 ? 'response' : 'responses'}</span><span>Anonymous · aviationaerospacecompetency.com</span></div>`;
+}
+
+function render() {
+  const qs = S.questions, idx = qs.findIndex(x => x.id === S.activeQuestionId), q = qs[idx];
+  // Rebuild the stage only when what it shows has changed (keeps animations calm).
+  const sk = JSON.stringify([S.status, S.activeQuestionId, S.showResults, S.results, S.participants]);
+  if (sk !== lastStageKey) { lastStageKey = sk; $('stage').innerHTML = stageHtml(); }
+  $('stage').classList.toggle('showing', !!(q && S.showResults));
+  $('ttl').textContent = S.title;
+  $('meta').textContent = `Code ${S.code} · ${S.participants} participants · ${S.status === 'open' ? 'live' : 'ended'}`;
+  setHtml($('list'), qs.map(x => `<button type="button" class="item ${x.id === S.activeQuestionId ? 'act' : ''}" data-q="${esc(x.id)}"><span class="num">${x.number}</span><span>${esc(x.prompt)}<span class="typ">${TYPE[x.type]}${x.id === S.activeQuestionId ? ' · live now' : ''}</span></span><span class="cnt">${x.responses}</span></button>`).join(''));
+  $('prev').disabled = idx <= 0; $('next').disabled = idx === qs.length - 1;
+  $('next').textContent = idx < 0 ? 'Start →' : 'Next →';
+  $('res').textContent = S.showResults ? 'Hide results' : 'Show results'; $('res').classList.toggle('on', S.showResults); $('res').disabled = !q;
+  $('clear').disabled = !q;
+  $('close').textContent = S.status === 'open' ? 'End session' : 'Reopen session';
+  // Moderation preview for open-ended answers (visible to the presenter only).
+  const mod = $('mod');
+  if (q && q.type === 'open' && S.results?.responses?.length) {
+    mod.hidden = false;
+    setHtml(mod, `<h3>Moderate responses (only you see this list)</h3>` + S.results.responses.slice(0, 60).map(x => `<div class="${x.hidden ? 'off' : ''}"><span>${esc(x.text)}</span><button type="button" data-r="${esc(x.id)}" data-h="${x.hidden ? 0 : 1}">${x.hidden ? 'Restore' : 'Hide'}</button></div>`).join(''));
+  } else mod.hidden = true;
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const r = await api('');
+    if (r.ok) { S = await r.json(); render(); }
+  } catch (e) { if (e.message === 'auth' || e.message === 'missing') return; $('meta').textContent = 'Reconnecting…'; }
+  timer = setTimeout(refresh, 2000);
+}
+
+function activate(i) { const q = S.questions[i]; if (q) control({ action: 'activate', questionId: q.id }); }
+function curIdx() { return S ? S.questions.findIndex(x => x.id === S.activeQuestionId) : -1; }
+
+if (!code) keyForm('Open this page with ?c=SESSIONCODE in the address.');
+else if (!key) keyForm();
+else {
+  $('next').onclick = () => activate(curIdx() + 1);
+  $('prev').onclick = () => activate(curIdx() - 1);
+  $('res').onclick = () => control({ action: S.showResults ? 'hide' : 'show' });
+  $('lobby').onclick = () => control({ action: 'activate', questionId: null });
+  $('list').onclick = e => { const b = e.target.closest('[data-q]'); if (b) control({ action: 'activate', questionId: b.dataset.q }); };
+  $('mod').onclick = e => { const b = e.target.closest('[data-r]'); if (b) control({ action: b.dataset.h === '1' ? 'hideResponse' : 'unhideResponse', responseId: b.dataset.r }); };
+  $('clear').onclick = async () => { const q = S.questions[curIdx()]; if (q && await confirmBox(`Delete all ${q.responses} responses to question ${q.number}? This cannot be undone. Export CSV first if you need them.`)) control({ action: 'clearQuestion', questionId: q.id }); };
+  $('close').onclick = async () => { if (S.status !== 'open') return control({ action: 'open' }); if (await confirmBox('End the session? Participants will see a thank-you screen and can no longer respond.')) control({ action: 'close' }); };
+  $('csv').onclick = async () => {
+    try {
+      const r = await api('/export.csv'); if (!r.ok) throw new Error();
+      const blob = await r.blob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `engage-${code}-${new Date().toLocaleDateString('en-CA')}.csv`; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('msg').textContent = 'CSV downloaded.';
+    } catch (e) { if (e.message !== 'auth') $('msg').textContent = 'Export failed. Try again.'; }
+  };
+  const toggleCtl = () => { document.body.classList.toggle('full'); $('hide').textContent = 'Hide controls'; };
+  $('hide').onclick = toggleCtl; $('peek').onclick = toggleCtl;
+  $('fs').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { $('msg').textContent = 'Full screen is not available here.'; } };
+  document.addEventListener('keydown', e => {
+    if (!S || e.target.matches('input,textarea') || $('dlg').open) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); activate(curIdx() + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); activate(curIdx() - 1); }
+    else if (e.key === 'r' || e.key === 'R') $('res').click();
+    else if (e.key === 'c' || e.key === 'C') toggleCtl();
+    else if (e.key === 'f' || e.key === 'F') $('fs').click();
+  });
+  refresh();
+}
+}
+</script>
+</body>
+</html>

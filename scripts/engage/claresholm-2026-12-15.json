@@ -1,0 +1,110 @@
+{
+  "title": "Claresholm Aviation & Aerospace — Shaping Our Economic Future",
+  "questions": [
+    {
+      "type": "wordcloud",
+      "prompt": "In three words, what should Claresholm be known for economically by 2035?"
+    },
+    {
+      "type": "choice",
+      "maxChoices": 3,
+      "prompt": "What are Claresholm’s strongest competitive advantages?",
+      "options": [
+        "Location on the CANAMEX Corridor (Hwy 2)",
+        "Claresholm Airport (CFQ2)",
+        "Lower land and operating costs",
+        "Skilled local workforce",
+        "Agriculture and agri-processing",
+        "Renewable energy",
+        "Housing affordability and quality of life",
+        "Proximity to Calgary and Lethbridge"
+      ]
+    },
+    {
+      "type": "choice",
+      "maxChoices": 3,
+      "prompt": "What are the biggest barriers to business growth in Claresholm?",
+      "options": [
+        "Access to skilled workers",
+        "Access to capital and financing",
+        "Serviced land and infrastructure",
+        "Housing availability",
+        "Permitting and regulatory processes",
+        "Market access and visibility",
+        "Broadband and digital connectivity",
+        "Business succession"
+      ]
+    },
+    {
+      "type": "open",
+      "prompt": "What would help existing local businesses grow or stay in Claresholm?"
+    },
+    {
+      "type": "choice",
+      "maxChoices": 3,
+      "prompt": "Which workforce development priorities matter most?",
+      "options": [
+        "Youth career pathways",
+        "Reskilling and career transitions",
+        "Trades and technical training",
+        "Employer–education partnerships",
+        "Attracting new talent to the region",
+        "Indigenous workforce participation",
+        "Apprenticeships and work-integrated learning"
+      ]
+    },
+    {
+      "type": "wordcloud",
+      "prompt": "What skills or competencies will Claresholm’s workforce need most by 2035?"
+    },
+    {
+      "type": "choice",
+      "maxChoices": 3,
+      "prompt": "Which emerging commercial opportunities show the most promise?",
+      "options": [
+        "Drone (RPAS) services and training",
+        "Airport-based aviation businesses",
+        "Agri-tech and precision agriculture",
+        "Renewable energy services",
+        "Logistics along the CANAMEX Corridor",
+        "Advanced manufacturing",
+        "Tourism and recreation"
+      ]
+    },
+    {
+      "type": "open",
+      "prompt": "What would make Claresholm more attractive to investors?"
+    },
+    {
+      "type": "choice",
+      "maxChoices": 3,
+      "prompt": "Which economic development priorities should Claresholm focus on?",
+      "options": [
+        "Business retention and expansion",
+        "Workforce development",
+        "Investment attraction",
+        "Commercial innovation",
+        "Airport infrastructure",
+        "Regional collaboration"
+      ]
+    },
+    {
+      "type": "choice",
+      "maxChoices": 2,
+      "prompt": "How should we measure economic impact?",
+      "options": [
+        "Jobs created and retained",
+        "New businesses started or attracted",
+        "Private investment secured",
+        "Local training completions",
+        "Airport activity and use",
+        "Population and housing growth",
+        "Growth in the municipal tax base"
+      ]
+    },
+    {
+      "type": "open",
+      "prompt": "What is one action we could take together in the next 90 days?"
+    }
+  ]
+}

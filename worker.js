@@ -2,6 +2,7 @@
 // Backed by D1 (see schema.sql) — accounts, ACIA results, program enrollment,
 // and audit history survive redeploys and cold starts.
 import { gatewayAnswer, ensureGatewayTables } from './src/acia-gateway.js';
+import { handleEngage } from './src/engage/engage-api.js';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const ACCESS_EXPIRES_SEC  = 15 * 60;
@@ -17897,6 +17898,9 @@ async function _routeRequest(request, env, ctx) {
     // ── RPAS Hub public routes (no auth) ──────────────────────────────────────
     if (path === '/rpas/apply'          && request.method === 'POST') return handleRpasApply(request, env, ctx);
     if (path === '/rpas/apply/status-request' && request.method === 'POST') return handleRpasApplicationStatusRequest(request, env);
+
+    // ── AACP™ Engage — anonymous live polls (own engage_* tables only) ────────
+    if (path.startsWith('/engage/api/')) return handleEngage(request, env, path);
 
     // ── EOI public routes ─────────────────────────────────────────────────────
     if (path === '/eoi/individual'      && request.method === 'POST') return handleEoiIndividual(request, env, ctx);

@@ -10,7 +10,7 @@
     {
       "name": "Worker (wrangler dev)",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:worker"],
+      "runtimeArgs": ["run", "dev:worker", "--", "--config", "wrangler.toml"],
       "port": 8787
     },
     {
