@@ -42,8 +42,8 @@ const CONCEPTS = {
     /airspeed.{0,15}cover/i, /not.{0,10}removed/i, /still.{0,5}install/i,
   ] as Cluster,
   tyreMention: [
-    /tyre/i, /tire/i, /nose.{0,10}gear/i, /pressure/i, /low.{0,10}tyre/i,
-    /tyre.{0,10}pressure/i,
+    /tyre/i, /tire/i, /nose.{0,10}gear/i, /pressure/i, /low.{0,10}tire/i,
+    /tire.{0,10}pressure/i,
   ] as Cluster,
   oilSystemCause: [
     /seal/i, /gasket/i, /o.{0,2}ring/i, /fitting/i, /connection/i,
@@ -99,7 +99,7 @@ const ZONES: Zone[] = [
   { id: 'r_wing_tip', label: 'Right Wing Tip',x: 250, y: 45, r: 15, issue: null,                                                   severity: 'ok',     found: false },
   { id: 'l_main_gear',label: 'Left Main Gear',x:190, y: 175, r: 14, issue: null,                                                   severity: 'ok',     found: false },
   { id: 'r_main_gear',label: 'Right Main Gear',x:190,y: 65,  r: 14, issue: null,                                                   severity: 'ok',     found: false },
-  { id: 'nose_gear',  label: 'Nose Gear',    x: 95,  y: 148, r: 14, issue: 'Tyre worn — below serviceable limits',                severity: 'caution', found: false },
+  { id: 'nose_gear',  label: 'Nose Gear',    x: 95,  y: 148, r: 14, issue: 'Tire worn — below serviceable limits',                severity: 'caution', found: false },
   { id: 'fuselage',   label: 'Fuselage Mid', x: 175, y: 120, r: 16, issue: null,                                                   severity: 'ok',     found: false },
   { id: 'tail',       label: 'Tail Section', x: 310, y: 120, r: 18, issue: 'VHF antenna mounting loose',                          severity: 'defect', found: false },
   { id: 'flap_l',     label: 'Left Flap',   x: 225, y: 170, r: 13, issue: null,                                                   severity: 'ok',     found: false },
@@ -121,8 +121,8 @@ const RECORDS: MaintenanceRecord[] = [
     techName: 'J. Martinez (AME #4471)', daysAgo: 3, status: 'Complete — Released',
   },
   {
-    id: 'rec_gear', system: 'Nose Landing Gear — Tyre & Brake Inspection',
-    description: 'Nose gear tyre condition checked. Tread depth measured at 4.2 mm — within serviceable limits. Brake assembly inspected — no wear beyond limits. Released to service.',
+    id: 'rec_gear', system: 'Nose Landing Gear — Tire & Brake Inspection',
+    description: 'Nose gear tire condition checked. Tread depth measured at 4.2 mm — within serviceable limits. Brake assembly inspected — no wear beyond limits. Released to service.',
     techName: 'R. Patel (AME #3892)', daysAgo: 8, status: 'Complete — Released',
   },
   {
@@ -154,7 +154,7 @@ interface PriorityItem { id: string; title: string; description: string; categor
 const PRIORITY_ITEMS: PriorityItem[] = [
   { id: 'oil',   title: 'Engine Oil System Investigation', description: 'Source of oil residue on engine cowling not yet identified. Origin may be pump fitting or distribution line.', category: 'safety' },
   { id: 'nav',   title: 'Nav Light Lens Replacement',     description: 'Left wing tip navigation light lens cracked. Records indicate prior replacement — discrepancy unresolved.', category: 'safety' },
-  { id: 'tyre',  title: 'Nose Gear Tyre Serviceability',  description: 'Tyre appears worn beyond serviceable limits. Records from 8 days ago noted tyre as within limits.', category: 'safety' },
+  { id: 'tyre',  title: 'Nose Gear Tire Serviceability',  description: 'Tire appears worn beyond serviceable limits. Records from 8 days ago noted tire as within limits.', category: 'safety' },
   { id: 'admin', title: 'Maintenance Record Update',      description: 'Three records have discrepancies with current aircraft condition. Records require review and correction.', category: 'admin' },
 ];
 
@@ -265,9 +265,9 @@ const ZONE_OBSERVATIONS: Record<string, string> = {
   r_engine:    'Right engine cowling and intake area inspected. Cowling surface is clean with no visible fluid traces. Intake lip is undamaged. Fan blades appear correctly seated and undamaged.',
   l_wing_tip:  'Left wing tip navigation light assembly. The mounting appears secure. On closer examination, the lens cover shows a crack — a hairline fracture running across approximately one-third of the lens surface. The crack is structural; the lens is no longer sealed against moisture ingress.',
   r_wing_tip:  'Right wing tip and navigation light assembly inspected. Lens is intact and clear. Mounting secure. No damage or corrosion noted.',
-  l_main_gear: 'Left main landing gear assembly. Tyre tread depth appears within serviceable limits. Brake assembly visible — no hydraulic fluid traces on the caliper or axle. Gear door seals appear intact.',
-  r_main_gear: 'Right main landing gear inspected. Tyre condition appears normal. No visible hydraulic leaks or unusual wear. Gear door and linkages appear secure.',
-  nose_gear:   'Nose landing gear examined. The tyre surface shows significant wear — the tread is visibly shallow and in areas near the centreline appears worn to the wear indicators. This tyre is below what you would expect for a recently serviced aircraft.',
+  l_main_gear: 'Left main landing gear assembly. Tire tread depth appears within serviceable limits. Brake assembly visible — no hydraulic fluid traces on the caliper or axle. Gear door seals appear intact.',
+  r_main_gear: 'Right main landing gear inspected. Tire condition appears normal. No visible hydraulic leaks or unusual wear. Gear door and linkages appear secure.',
+  nose_gear:   'Nose landing gear examined. The tire surface shows significant wear — the tread is visibly shallow and in areas near the centreline appears worn to the wear indicators. This tire is below what you would expect for a recently serviced aircraft.',
   fuselage:    'Mid-fuselage skin panels inspected. No obvious dents, scratches through the paint, or fastener anomalies. Drain masts appear clear. Belly skin around the wing-fuselage join shows no fluid staining.',
   tail:        'Tail section and stabilisers inspected. Moving to the VHF antenna mounted aft on the upper fuselage: the antenna base shows visible movement when light pressure is applied — the mounting hardware appears loose. The antenna is not firmly secured.',
   flap_l:      'Left trailing edge flaps inspected in the stowed position. Flap surface skin is intact. No hydraulic leaks at the actuator. Flap track and roller assemblies appear clean and undamaged.',
@@ -306,7 +306,7 @@ function ZoneCloseup({ zoneId, severity }: { zoneId: string; severity: string })
     r_engine:    { src: '/images/aircraft-engine-oil.png',  label: 'Engine — no anomalies detected',               color: '#22c55e' },
     l_wing_tip:  { src: '/images/aircraft-nav-light.png',   label: 'Navigation light — cracked lens',              color: '#ef4444' },
     r_wing_tip:  { src: '/images/aircraft-nose.png',        label: 'Navigation light — no defects',                color: '#22c55e' },
-    nose_gear:   { src: '/images/aircraft-tire-worn.png',   label: 'Nose gear tyre — worn below serviceable limits', color: '#f59e0b' },
+    nose_gear:   { src: '/images/aircraft-tire-worn.png',   label: 'Nose gear tire — worn below serviceable limits', color: '#f59e0b' },
     l_main_gear: { src: '/images/aircraft-main-gear.png',   label: 'Main landing gear — serviceable',              color: '#22c55e' },
     r_main_gear: { src: '/images/aircraft-main-gear.png',   label: 'Main landing gear — no anomalies',             color: '#22c55e' },
     fuselage:    { src: '/images/aircraft-nose.png',        label: 'Fuselage skin — no anomalies',                 color: '#22c55e' },

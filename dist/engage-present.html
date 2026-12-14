@@ -5,38 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>AACP™ Engage · Presenter</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#0b0f17;--stage:#0b0f17;--panel:#172031;--line:#283246;--ink:#f3efe6;--soft:#b3ad9f;--gold:#e2c286;--steel:#9fb5cf;--wine:#8c1530}
+:root{--bg:#08020a;--stage:#08020a;--panel:#100614;--line:#2e1035;--ink:#f0eef2;--soft:#9d98a8;--gold:#e05575;--steel:#cdc6d6;--wine:#80011f;--grad:linear-gradient(135deg,#80011f,#a8022a);--bar:linear-gradient(90deg,#80011f,#c2234a);--hot:linear-gradient(90deg,#c2234a,#f07090)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 360px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 360px;overflow:hidden}
 body.full{grid-template-columns:minmax(0,1fr)}
 body.full .ctl{display:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:8px 14px;font-weight:600}
 button:hover{border-color:var(--gold)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.go{background:var(--wine);border-color:var(--wine);color:#fff}
-button.on{background:var(--gold);border-color:var(--gold);color:#14110c}
+button.go{background:var(--grad);border-color:var(--wine);color:#fff}
+button.on{background:var(--wine);border-color:var(--gold);color:#fff}
 button:disabled{opacity:.4;cursor:default}
 /* stage */
 .stage{position:relative;display:flex;flex-direction:column;padding:clamp(24px,4vw,64px);gap:clamp(16px,2.5vw,32px);background:var(--stage);overflow:auto}
 .stage>*{flex-shrink:0}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:clamp(12px,1.4vw,20px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:12px}
-.logo i{font-style:normal;display:grid;place-items:center;width:clamp(44px,3.6vw,56px);height:clamp(44px,3.6vw,56px);border-radius:10px;background:var(--wine);color:#fff;font-weight:700;font-size:clamp(14px,1.2vw,18px)}
-.logo b{display:block;font-weight:700;font-size:clamp(15px,1.3vw,19px)}
+.logo i{font-style:normal;display:grid;place-items:center;width:clamp(44px,3.6vw,56px);height:clamp(44px,3.6vw,56px);border-radius:10px;background:var(--grad);color:#fff;font:900 clamp(12px,1vw,15px) "Fraunces",serif}
+.logo b{display:block;font:700 clamp(16px,1.4vw,21px) "Fraunces",serif;letter-spacing:-.3px}
 .logo span{display:block;color:var(--soft);font-size:clamp(13px,1.1vw,16px)}
 .right{display:flex;align-items:center;gap:18px}
 .live{background:#123a22;color:#3ddc84;font-weight:600;font-size:14px;padding:3px 12px;border-radius:12px}
 .head{text-align:center;display:grid;gap:clamp(6px,.8vw,12px);justify-items:center}
 .eyebrow{color:var(--soft);text-transform:uppercase;font-size:clamp(13px,1.05vw,16px);letter-spacing:.02em}
-.title{color:var(--gold);font-weight:600;font-size:clamp(28px,3vw,48px);line-height:1.1;margin:0}
+.title{font-family:"Fraunces",Georgia,serif;font-weight:700;letter-spacing:-.5px;font-size:clamp(28px,3vw,48px);line-height:1.1;margin:0;color:#e05575;background:linear-gradient(130deg,#f07090 0%,#e05575 55%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .join{display:flex;align-items:center;gap:14px;color:var(--soft);font-size:clamp(14px,1.2vw,18px)}
 .join strong{color:var(--ink);font-size:clamp(20px,2vw,30px);letter-spacing:.08em}
 .join svg{width:clamp(72px,7vw,110px);height:auto;background:#fff;border-radius:8px;padding:6px}
-.q{font:700 clamp(22px,2.3vw,38px)/1.2 "Open Sans","Segoe UI",Arial,sans-serif;max-width:40ch;margin:0}
+.q{font:600 clamp(22px,2.3vw,38px)/1.2 "Fraunces",Georgia,serif;letter-spacing:-.3px;max-width:40ch;margin:0}
 .showing .title{font-size:clamp(22px,2.2vw,34px)}
 .showing .bars{gap:clamp(6px,1vw,14px)}
 .qn{color:var(--gold);font-weight:600;font-size:clamp(15px,1.3vw,20px)}
@@ -47,30 +47,49 @@ button:disabled{opacity:.4;cursor:default}
 @media(max-width:900px){.bars.many{grid-template-columns:1fr}}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;font-size:clamp(17px,1.6vw,26px)}
 .bar s{grid-column:1/-1;display:block;height:clamp(12px,1.3vw,20px);border-radius:10px;background:var(--line);overflow:hidden;text-decoration:none}
-.bar s u{display:block;height:100%;background:var(--gold);transition:width .6s ease;text-decoration:none}
-.bar.top s u{background:linear-gradient(90deg,var(--wine),#b23a55)}
+.bar s u{display:block;height:100%;background:var(--bar);transition:width .6s ease;text-decoration:none}
+.bar.top s u{background:var(--hot)}
 .bar b{font-variant-numeric:tabular-nums}
 .cloud{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:center;max-width:1300px;margin:0 auto}
-.cloud span{font-weight:600;font-family:"Open Sans","Segoe UI",Arial,sans-serif;font-weight:700;line-height:1.05;animation:pop .5s ease-out both}
+.cloud span{font-weight:600;font-family:"DM Sans",system-ui,sans-serif;font-weight:700;line-height:1.05;animation:pop .5s ease-out both}
 .cloud span:nth-child(4n+1){color:var(--gold)}
 .cloud span:nth-child(4n+2){color:var(--steel)}
-.cloud span:nth-child(4n+3){color:#c9a46a}
+.cloud span:nth-child(4n+3){color:#f3a6b8}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 .quotes{columns:3 320px;column-gap:18px}
 .quotes div{break-inside:avoid;background:var(--panel);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:clamp(16px,1.4vw,21px);animation:pop .4s ease-out both}
+.rate{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end;max-width:1200px;margin-inline:auto;width:100%}
+.rate .avg{text-align:center}
+.rate .avg b{display:block;font:700 clamp(72px,9vw,150px)/1 "DM Sans",system-ui,sans-serif;letter-spacing:-.03em;color:var(--gold)}
+.rate .avg span{color:var(--soft);font-size:clamp(16px,1.4vw,22px)}
+.cols{display:flex;align-items:flex-end;gap:clamp(6px,1vw,16px);height:clamp(110px,calc(100vh - 580px),340px)}
+.stage.showing{padding-block:clamp(18px,2.6vw,44px);gap:clamp(12px,2vw,28px)}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:clamp(15px,1.3vw,22px)}
+.cols i{display:block;width:100%;background:linear-gradient(0deg,#80011f,#c2234a);border-radius:8px 8px 0 0;min-height:3px;transition:height .6s ease}
+.cols div.top i{background:linear-gradient(0deg,#c2234a,#f07090)}
+.cols em{font-style:normal;color:var(--soft)}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:clamp(14px,1.2vw,20px);margin-top:8px}
+.rank .bar{grid-template-columns:auto minmax(0,1.1fr) minmax(0,1fr) minmax(5.5em,auto);align-items:center;column-gap:clamp(12px,1.4vw,22px)}
+.rank .bar s{grid-column:auto;grid-row:1;grid-column-start:3}
+.rank .bar b{text-align:right}
+.rank.many .bar{grid-template-columns:auto minmax(0,1fr) auto}
+.rank.many .bar s{grid-column:1/-1;grid-row:auto}
+.rank .bar .pos{font-weight:700;color:var(--gold);min-width:1.6em}
+.rank .bar.top .pos{color:#f3a6b8}
+@media(max-width:900px){.rate{grid-template-columns:1fr}}
 .big{text-align:center}
-.big .n{font:700 clamp(80px,12vw,180px)/1 "Open Sans","Segoe UI",Arial,sans-serif;color:var(--gold)}
+.big .n{font:700 clamp(80px,12vw,180px)/1 "DM Sans",system-ui,sans-serif;letter-spacing:-.03em;color:var(--gold)}
 .big p{color:var(--soft);font-size:clamp(18px,1.6vw,24px);margin:8px 0 0}
 .welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,64px);align-items:center}
 .welcome svg{width:clamp(200px,24vw,360px);height:auto;background:#fff;border-radius:14px;padding:12px}
-.welcome h1{font:700 clamp(40px,5vw,76px)/1.05 "Open Sans","Segoe UI",Arial,sans-serif;margin:0 0 18px}
+.welcome h1{font:700 clamp(40px,5vw,76px)/1.05 "Fraunces",Georgia,serif;letter-spacing:-.5px;margin:0 0 18px}
 .welcome .code{font-size:clamp(36px,4vw,64px);font-weight:600;letter-spacing:.12em;color:var(--gold)}
 .welcome p{color:var(--soft);font-size:clamp(18px,1.6vw,24px);margin:0 0 6px}
 .foot{display:flex;justify-content:space-between;gap:16px;color:var(--soft);font-size:15px}
 /* controls */
 .ctl{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .ctl header{padding:16px;border-bottom:1px solid var(--line)}
-.ctl header h2{font:700 20px "Open Sans","Segoe UI",Arial,sans-serif;margin:0 0 4px}
+.ctl header h2{font:700 20px "Fraunces",Georgia,serif;margin:0 0 4px}
 .ctl .meta{color:var(--soft);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .ctl .row{padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -80,7 +99,7 @@ button:disabled{opacity:.4;cursor:default}
 .item .num{color:var(--gold);font-weight:600}
 .item .cnt{color:var(--soft);font-size:13px;white-space:nowrap}
 .item .typ{display:block;color:var(--soft);font-size:12px;margin-top:2px}
-.item.act{border-color:var(--gold);background:#211d17}
+.item.act{border-color:var(--gold);background:#23081a}
 .mod{padding:8px 16px 12px;border-top:1px solid var(--line);max-height:30vh;overflow:auto}
 .mod h3{font-size:14px;color:var(--gold);margin:6px 0}
 .mod div{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -116,6 +135,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button type="button" id="csv">Export CSV</button>
     <button type="button" id="fs">Full screen</button>
     <button type="button" id="hide">Hide controls</button>
+  </div>
+  <div class="row">
+    <button type="button" id="edit">Edit questions</button>
+    <button type="button" id="report">Results report</button>
   </div>
   <p class="msg" id="msg" role="status"></p>
   <div class="list" id="list"></div>
@@ -200,7 +223,7 @@ const QR = (() => {
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TYPE = { wordcloud: 'Word cloud', choice: 'Poll', open: 'Open-ended' };
+const TYPE = { wordcloud: 'Word cloud', choice: 'Poll', open: 'Open-ended', rating: 'Rating', ranking: 'Ranking' };
 const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const store = (() => { try { return sessionStorage; } catch { return null; } })();
 let key = '';
@@ -211,11 +234,13 @@ if (key) store?.setItem('engage-key-' + code, key);
 
 let S = null, timer = null, busy = false, lastStageKey = '';
 const setHtml = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
-const joinUrl = `${location.origin}/engage?c=${code}`;
-const joinShort = `${location.host}/engage`;
+// On the live site, QR codes and on-screen text use the short engage.… address.
+const SHORT = location.hostname.endsWith('aviationaerospacecompetency.com') ? 'engage.aviationaerospacecompetency.com' : '';
+const joinUrl = SHORT ? `https://${SHORT}/?c=${code}` : `${location.origin}/engage?c=${code}`;
+const joinShort = SHORT || `${location.host}/engage`;
 
 function keyForm(msg) {
-  document.body.innerHTML = `<div class="keyform"><form id="kf"><h1 style="font:700 36px 'Open Sans','Segoe UI',Arial,sans-serif;margin:0">Presenter sign-in</h1>
+  document.body.innerHTML = `<div class="keyform"><form id="kf"><h1 style="font:700 36px 'Fraunces',Georgia,serif;margin:0">Presenter sign-in</h1>
   <p style="color:var(--soft);margin:0">Paste the presenter key for session <b>${esc(code || '—')}</b>.</p>
   <input id="kk" type="password" autocomplete="off" aria-label="Presenter key" placeholder="Presenter key">
   <button class="go" type="submit">Open presenter screen</button><p style="color:#ff9fb0">${esc(msg || '')}</p></form></div>`;
@@ -255,6 +280,12 @@ function stageHtml() {
   } else if (q.type === 'choice') {
     const max = Math.max(1, ...r.tally), top = Math.max(...r.tally);
     area = `<div class="area"><div class="bars${q.options.length > 5 ? ' many' : ''}">${q.options.map((o, i) => `<div class="bar ${top > 0 && r.tally[i] === top ? 'top' : ''}"><span>${esc(o)}</span><b>${r.tally[i]}${r.count ? ` · ${Math.round(r.tally[i] / r.count * 100)}%` : ''}</b><s><u style="width:${r.tally[i] / max * 100}%"></u></s></div>`).join('')}</div></div>`;
+  } else if (q.type === 'rating') {
+    const max = Math.max(1, ...r.dist), top = Math.max(...r.dist);
+    area = `<div class="area"><div class="rate"><div class="avg"><b>${r.average ?? '–'}</b><span>average out of ${q.maxChoices}</span></div><div><div class="cols">${r.dist.map((n, i) => `<div class="${top > 0 && n === top ? 'top' : ''}"><span>${n}</span><i style="height:${n / max * 82}%"></i><em>${i + 1}</em></div>`).join('')}</div><div class="ends"><span>${esc(q.options[0])}</span><span>${esc(q.options[1])}</span></div></div></div></div>`;
+  } else if (q.type === 'ranking') {
+    const top = Math.max(1, r.items[0]?.points || 0);
+    area = `<div class="area"><div class="bars rank${r.items.length > 6 ? ' many' : ''}">${r.items.map((it, p) => `<div class="bar ${p === 0 && it.points > 0 ? 'top' : ''}"><span class="pos">${p + 1}</span><span>${esc(q.options[it.i])}</span><b>${it.points} pts${it.first ? ` · ${it.first}× first` : ''}</b><s><u style="width:${it.points / top * 100}%"></u></s></div>`).join('')}</div></div>`;
   } else if (q.type === 'wordcloud') {
     const max = r.words[0]?.n || 1;
     const mid = []; r.words.forEach((w, i) => i % 2 ? mid.push(w) : mid.unshift(w));
@@ -263,7 +294,7 @@ function stageHtml() {
     const vis = r.responses.filter(x => !x.hidden);
     area = `<div class="area">${vis.length ? `<div class="quotes">${vis.slice(0, 30).map(x => `<div>${esc(x.text)}</div>`).join('')}</div>` : '<div class="big"><p>Waiting for the first responses…</p></div>'}</div>`;
   }
-  return brand + head(`<h2 class="q">${esc(q.prompt)}</h2><p class="qn">Question ${q.number} of ${q.total}${q.type === 'choice' && q.maxChoices > 1 ? ` · choose up to ${q.maxChoices}` : ''}</p>`) + area +
+  return brand + head(`<h2 class="q">${esc(q.prompt)}</h2><p class="qn">Question ${q.number} of ${q.total}${q.type === 'choice' && q.maxChoices > 1 ? ` · choose up to ${q.maxChoices}` : q.type === 'rating' ? ` · rate 1 to ${q.maxChoices}` : q.type === 'ranking' ? (q.maxChoices < q.options.length ? ` · rank your top ${q.maxChoices}` : ' · rank in order of priority') : ''}</p>`) + area +
     `<div class="foot"><span>${r.count} ${r.count === 1 ? 'response' : 'responses'}</span><span>Anonymous · aviationaerospacecompetency.com</span></div>`;
 }
 
@@ -320,6 +351,10 @@ else {
       setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('msg').textContent = 'CSV downloaded.';
     } catch (e) { if (e.message !== 'auth') $('msg').textContent = 'Export failed. Try again.'; }
   };
+  // Builder and report open in a new tab; the key travels in the hash (never sent to the server).
+  const openTool = page => window.open(`/${page}?c=${code}#key=${encodeURIComponent(key)}`, '_blank');
+  $('edit').onclick = () => openTool('engage-builder');
+  $('report').onclick = () => openTool('engage-report');
   const toggleCtl = () => { document.body.classList.toggle('full'); $('hide').textContent = 'Hide controls'; };
   $('hide').onclick = toggleCtl; $('peek').onclick = toggleCtl;
   $('fs').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { $('msg').textContent = 'Full screen is not available here.'; } };
