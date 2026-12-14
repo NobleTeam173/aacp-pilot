@@ -36,7 +36,7 @@ function prefersReducedMotion() {
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-type Phase = 'welcome' | 'setup' | 's1' | 'wm' | 's3' | 's4' | 's5' | 'reflection' | 'done';
+type Phase = 'welcome' | 'setup' | 's1' | 'wm' | 's3' | 's4' | 's5' | 'sa1' | 'sa2' | 'sa3' | 'reflection' | 'done';
 
 interface Aircraft {
   id: string;
@@ -1666,6 +1666,242 @@ function Scenario5({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
   return null;
 }
 
+// ── ScenarioA1: Sequential Callsign Conflict ──────────────────────────────────
+
+function ScenarioA1({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[]) => void }) {
+  const [step, setStep] = useState<'intro' | 'msg1' | 'respond1' | 'msg2' | 'respond2' | 'done'>('intro');
+  const r1Ref = useRef('');
+  const r2Ref = useRef('');
+  const aircraft: Aircraft[] = [
+    { id: 'can1', callsign: 'CANADA 11', x: 80, y: 100, status: 'Inbound', visible: true },
+    { id: 'can2', callsign: 'CANADA 12', x: 140, y: 80, status: 'Inbound', visible: true },
+  ];
+
+  async function finish() {
+    const token = localStorage.getItem('aacp_access_token');
+    const indicators: M7Indicator[] = [
+      { id: 'distinguishes_callsigns', label: 'Addresses each aircraft by distinct callsign', positive: true },
+      { id: 'confirms_identity', label: 'Verifies or requests confirmation of callsign to avoid error', positive: true },
+      { id: 'logical_sequence', label: 'Handles both transmissions in a logical, unambiguous sequence', positive: true },
+      { id: 'confuses_aircraft', label: 'Mixes up or conflates the two callsigns', positive: false },
+    ];
+    const keys = [
+      { id: 'distinguishes_callsigns', competency: 'systematic_reasoning' },
+      { id: 'confirms_identity', competency: 'analytical_reasoning' },
+      { id: 'logical_sequence', competency: 'systematic_reasoning' },
+      { id: 'confuses_aircraft', competency: 'analytical_reasoning' },
+    ];
+    const combined = `${r1Ref.current} | ${r2Ref.current}`;
+    const detected = await classifyM7Response(
+      'Two aircraft with similar callsigns (CANADA 11 and CANADA 12) check in almost simultaneously.',
+      'CANADA 11 and CANADA 12 have both called in rapid succession.',
+      combined, indicators, '/acia/chat', token,
+    );
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    if (detected.includes('distinguishes_callsigns') || detected.includes('logical_sequence'))
+      evidence.push({ key: 'systematic_reasoning', delta: 0.75 });
+    else evidence.push({ key: 'systematic_reasoning', delta: 0.25 });
+    if (detected.includes('confirms_identity'))
+      evidence.push({ key: 'analytical_reasoning', delta: 0.80 });
+    else if (!detected.includes('confuses_aircraft'))
+      evidence.push({ key: 'analytical_reasoning', delta: 0.35 });
+    else evidence.push({ key: 'analytical_reasoning', delta: -0.3 });
+    onComplete(evidence);
+  }
+
+  if (step === 'intro') return (
+    <ATCConsole aircraft={aircraft} aircraftInfoRows={[{ callsign: 'CANADA 11', status: 'Inbound' }, { callsign: 'CANADA 12', status: 'Inbound' }]}
+      scenarioNum={6} scenarioLabel="Callsign Conflict">
+      <SituationCard>
+        <p style={{ color: C.text, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+          Two aircraft with similar callsigns have just entered your sector.{' '}
+          <strong style={{ color: C.blueL }}>CANADA 11</strong> and{' '}
+          <strong style={{ color: C.blueL }}>CANADA 12</strong> are both inbound and will be calling in shortly.
+        </p>
+        <p style={{ color: C.dimM, fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+          Listen carefully and respond to each aircraft clearly and separately.
+        </p>
+      </SituationCard>
+      <ActionBtn onClick={() => setStep('msg1')}>Open Channel</ActionBtn>
+    </ATCConsole>
+  );
+
+  if (step === 'msg1') return (
+    <ATCConsole aircraft={aircraft} scenarioNum={6} scenarioLabel="Callsign Conflict">
+      <PilotMessage callsign="CANADA 11" message="Centre, Canada one one, with you at flight level three five zero." onReady={() => setStep('respond1')} />
+    </ATCConsole>
+  );
+
+  if (step === 'respond1') return (
+    <ATCConsole aircraft={aircraft} incomingMsg="Centre, Canada one one, with you at flight level three five zero." pilotCallsign="CANADA 11" pilotSpeaking={false} scenarioNum={6} scenarioLabel="Callsign Conflict">
+      <ResponseInput context="Acknowledge CANADA 11." onSubmit={async text => { r1Ref.current = text; setStep('msg2'); }} />
+    </ATCConsole>
+  );
+
+  if (step === 'msg2') return (
+    <ATCConsole aircraft={aircraft} scenarioNum={6} scenarioLabel="Callsign Conflict">
+      <PilotMessage callsign="CANADA 12" message="Centre, Canada one two, check-in at flight level three three zero." onReady={() => setStep('respond2')} />
+    </ATCConsole>
+  );
+
+  if (step === 'respond2') return (
+    <ATCConsole aircraft={aircraft} incomingMsg="Centre, Canada one two, check-in at flight level three three zero." pilotCallsign="CANADA 12" pilotSpeaking={false} scenarioNum={6} scenarioLabel="Callsign Conflict">
+      <ResponseInput context="Acknowledge CANADA 12 — make sure your response is clear and unambiguous given the similar callsigns." onSubmit={async text => { r2Ref.current = text; setStep('done'); finish(); }} />
+    </ATCConsole>
+  );
+
+  return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Scenario complete.</div>;
+}
+
+// ── ScenarioA2: MAYDAY Prioritisation ─────────────────────────────────────────
+
+function ScenarioA2({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[]) => void }) {
+  const [step, setStep] = useState<'intro' | 'mayday' | 'respond' | 'done'>('intro');
+  const aircraft: Aircraft[] = [
+    { id: 'alp', callsign: 'ALPINE 7', x: 100, y: 110, status: 'MAYDAY', visible: true, alert: true },
+    { id: 'pac', callsign: 'PACIFIC 33', x: 140, y: 85, status: 'Routine', visible: true },
+  ];
+
+  async function handleResponse(text: string) {
+    const token = localStorage.getItem('aacp_access_token');
+    const indicators: M7Indicator[] = [
+      { id: 'acknowledges_mayday', label: 'Immediately acknowledges the MAYDAY call', positive: true },
+      { id: 'clears_frequency', label: 'Clears or silences other traffic on the frequency', positive: true },
+      { id: 'requests_intentions', label: 'Requests pilot intentions or nature of emergency', positive: true },
+      { id: 'addresses_routine_first', label: 'Prioritises the routine aircraft over the emergency', positive: false },
+    ];
+    const keys = [
+      { id: 'acknowledges_mayday', competency: 'safety_mindset' },
+      { id: 'clears_frequency', competency: 'stress_response' },
+      { id: 'requests_intentions', competency: 'safety_mindset' },
+      { id: 'addresses_routine_first', competency: 'safety_mindset' },
+    ];
+    const detected = await classifyM7Response(
+      'ALPINE 7 declares MAYDAY. PACIFIC 33 is mid-routine call on frequency.',
+      'MAYDAY MAYDAY MAYDAY, Alpine seven, engine fire, maintaining flight level two eight zero.',
+      text, indicators, '/acia/chat', token,
+    );
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    const prioritisesEmergency = detected.includes('acknowledges_mayday') || detected.includes('requests_intentions');
+    if (prioritisesEmergency && !detected.includes('addresses_routine_first'))
+      evidence.push({ key: 'safety_mindset', delta: 0.85 });
+    else if (prioritisesEmergency)
+      evidence.push({ key: 'safety_mindset', delta: 0.50 });
+    else evidence.push({ key: 'safety_mindset', delta: detected.includes('addresses_routine_first') ? -0.4 : 0.20 });
+
+    if (detected.includes('clears_frequency'))
+      evidence.push({ key: 'stress_response', delta: 0.75 });
+    else evidence.push({ key: 'stress_response', delta: 0.30 });
+    onComplete(evidence);
+  }
+
+  if (step === 'intro') return (
+    <ATCConsole aircraft={aircraft} aircraftInfoRows={[{ callsign: 'ALPINE 7', status: 'MAYDAY — engine fire', alert: true }, { callsign: 'PACIFIC 33', status: 'Routine inbound' }]}
+      scenarioNum={7} scenarioLabel="Emergency Priority">
+      <SituationCard>
+        <p style={{ color: C.text, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+          <strong style={{ color: C.amber }}>ALPINE 7</strong> is about to declare a MAYDAY.{' '}
+          <strong style={{ color: C.blueL }}>PACIFIC 33</strong> is mid-transmission on a routine call.
+        </p>
+        <p style={{ color: C.dimM, fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+          Manage the frequency and respond appropriately.
+        </p>
+      </SituationCard>
+      <ActionBtn onClick={() => setStep('mayday')}>Open Channel</ActionBtn>
+    </ATCConsole>
+  );
+
+  if (step === 'mayday') return (
+    <ATCConsole aircraft={aircraft} scenarioNum={7} scenarioLabel="Emergency Priority">
+      <PilotMessage callsign="ALPINE 7" message="MAYDAY MAYDAY MAYDAY, Alpine seven, engine fire, maintaining flight level two eight zero." onReady={() => setStep('respond')} />
+    </ATCConsole>
+  );
+
+  if (step === 'respond') return (
+    <ATCConsole aircraft={aircraft}
+      incomingMsg="MAYDAY MAYDAY MAYDAY, Alpine seven, engine fire, maintaining flight level two eight zero."
+      pilotCallsign="ALPINE 7" pilotSpeaking={false}
+      scenarioNum={7} scenarioLabel="Emergency Priority">
+      <ResponseInput context="Respond to the MAYDAY. PACIFIC 33 is also waiting on frequency." onSubmit={async text => { setStep('done'); await handleResponse(text); }} />
+    </ATCConsole>
+  );
+
+  return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Scenario complete.</div>;
+}
+
+// ── ScenarioA3: Transposed Readback ───────────────────────────────────────────
+
+function ScenarioA3({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[]) => void }) {
+  const [step, setStep] = useState<'intro' | 'clearance' | 'readback' | 'respond' | 'done'>('intro');
+  const aircraft: Aircraft[] = [
+    { id: 'nord', callsign: 'NORDIC 88', x: 120, y: 95, status: 'Descending', visible: true },
+  ];
+
+  async function handleResponse(text: string) {
+    const token = localStorage.getItem('aacp_access_token');
+    const indicators: M7Indicator[] = [
+      { id: 'corrects_readback', label: 'Explicitly corrects the transposed altitude in the readback', positive: true },
+      { id: 'confirms_correct_clearance', label: 'Re-states the correct clearance clearly', positive: true },
+      { id: 'accepts_error', label: 'Accepts the erroneous readback without correction', positive: false },
+    ];
+    const detected = await classifyM7Response(
+      'Nordic 88 was cleared to FL240. Pilot read back FL420 (transposed digits). Controller must catch and correct this.',
+      'Nordic eight eight, descending flight level four two zero, wilco.',
+      text, indicators, '/acia/chat', token,
+    );
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    const corrects = detected.includes('corrects_readback') || detected.includes('confirms_correct_clearance');
+    if (corrects && !detected.includes('accepts_error'))
+      evidence.push({ key: 'procedural_compliance', delta: 0.85 });
+    else if (corrects)
+      evidence.push({ key: 'procedural_compliance', delta: 0.55 });
+    else evidence.push({ key: 'procedural_compliance', delta: detected.includes('accepts_error') ? -0.5 : 0.15 });
+
+    if (detected.includes('corrects_readback') && detected.includes('confirms_correct_clearance'))
+      evidence.push({ key: 'attention_to_detail', delta: 0.80 });
+    else if (corrects)
+      evidence.push({ key: 'attention_to_detail', delta: 0.50 });
+    else evidence.push({ key: 'attention_to_detail', delta: 0.15 });
+    onComplete(evidence);
+  }
+
+  if (step === 'intro') return (
+    <ATCConsole aircraft={aircraft} aircraftInfoRows={[{ callsign: 'NORDIC 88', status: 'Cleared FL240, descending' }]}
+      scenarioNum={8} scenarioLabel="Readback Check">
+      <SituationCard>
+        <p style={{ color: C.text, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+          You have cleared <strong style={{ color: C.blueL }}>NORDIC 88</strong> to descend to Flight Level 240.
+          The pilot's readback is coming in — listen carefully for accuracy.
+        </p>
+      </SituationCard>
+      <ActionBtn onClick={() => setStep('clearance')}>Issue Clearance</ActionBtn>
+    </ATCConsole>
+  );
+
+  if (step === 'clearance') return (
+    <ATCConsole aircraft={aircraft} scenarioNum={8} scenarioLabel="Readback Check">
+      <PilotMessage callsign="ATC" message="Nordic eight eight, descend and maintain flight level two four zero." onReady={() => setStep('readback')} />
+    </ATCConsole>
+  );
+
+  if (step === 'readback') return (
+    <ATCConsole aircraft={aircraft} scenarioNum={8} scenarioLabel="Readback Check">
+      <PilotMessage callsign="NORDIC 88" message="Nordic eight eight, descending flight level four two zero, wilco." onReady={() => setStep('respond')} />
+    </ATCConsole>
+  );
+
+  if (step === 'respond') return (
+    <ATCConsole aircraft={aircraft}
+      incomingMsg="Nordic eight eight, descending flight level four two zero, wilco."
+      pilotCallsign="NORDIC 88" pilotSpeaking={false}
+      scenarioNum={8} scenarioLabel="Readback Check">
+      <ResponseInput context="The pilot read back flight level four two zero. Your clearance was flight level two four zero. How do you respond?" onSubmit={async text => { setStep('done'); await handleResponse(text); }} />
+    </ATCConsole>
+  );
+
+  return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Scenario complete.</div>;
+}
+
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface Props {
   isRpas?: boolean;
@@ -1736,7 +1972,19 @@ function ATCMission7({ sessionId, onComplete }: { sessionId?: string; onComplete
   if (phase === 's4') return <Scenario4 onComplete={ev => { addEvidence(ev); setPhase('s5'); }} />;
 
   if (phase === 's5') return (
-    <Scenario5 onComplete={ev => {
+    <Scenario5 onComplete={ev => { addEvidence(ev); setPhase('sa1'); }} />
+  );
+
+  if (phase === 'sa1') return (
+    <ScenarioA1 onComplete={ev => { addEvidence(ev); setPhase('sa2'); }} />
+  );
+
+  if (phase === 'sa2') return (
+    <ScenarioA2 onComplete={ev => { addEvidence(ev); setPhase('sa3'); }} />
+  );
+
+  if (phase === 'sa3') return (
+    <ScenarioA3 onComplete={ev => {
       addEvidence(ev);
       pendingRef.current = [...wmEvidenceRef.current, ...evidenceRef.current, ...ev];
       setPhase('reflection');

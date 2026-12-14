@@ -877,6 +877,117 @@ function Scenario5({
   );
 }
 
+// ── Scenario 6: Interruption Triage (P1) ─────────────────────────────────────
+
+function Scenario6({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[], note: string) => void }) {
+  const [done, setDone] = useState(false);
+
+  function handleSubmit(val: string) {
+    const t = val.toLowerCase();
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    const methodical = /first|then|after|sequence|one.{0,8}at.{0,8}a.{0,8}time|prioriti|step/i.test(t);
+    const panics = /both.{0,15}same.{0,15}time|simultaneously.{0,15}both|answer.{0,15}both/i.test(t);
+    if (methodical && !panics) evidence.push(ev('stress_response', 0.75));
+    else if (!panics) evidence.push(ev('stress_response', 0.35));
+    else evidence.push(ev('stress_response', -0.3));
+    const handlesMedical = /medical|passenger|cabin|flight.{0,8}attend/i.test(t);
+    const handlesATC = /atc|frequency|freq|control|tower|radio/i.test(t);
+    const justifiesPriority = /because|since|safety|urgent|critical|time.{0,8}sensitive/i.test(t);
+    if ((handlesMedical || handlesATC) && justifiesPriority) evidence.push(ev('multitasking_ability', 0.80));
+    else if (handlesMedical || handlesATC) evidence.push(ev('multitasking_ability', 0.50));
+    else evidence.push(ev('multitasking_ability', 0.20));
+    onComplete(evidence, `S6: len=${val.length}`);
+    setDone(true);
+  }
+
+  if (done) return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Response recorded.</div>;
+
+  return (
+    <div>
+      <ACIABubble text="You are mid-way through the pre-departure checklist. Your flight attendant knocks on the cockpit door — a passenger has reported chest pain and is asking for assistance. At the same moment, ATC calls on the radio with a frequency change instruction." />
+      <div style={{ padding: '10px 14px', background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: 12, fontSize: 12, color: C.grey, lineHeight: 1.7 }}>
+        <strong style={{ color: C.white }}>Two things need your attention at the same time.</strong><br />
+        What do you do first, and why?
+      </div>
+      <FollowUpInput question="Describe how you handle both demands. What do you do first and why?" onSubmit={handleSubmit} />
+    </div>
+  );
+}
+
+// ── Scenario 7: Last-minute Route Change (P2) ─────────────────────────────────
+
+function Scenario7({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[], note: string) => void }) {
+  const [done, setDone] = useState(false);
+
+  function handleSubmit(val: string) {
+    const t = val.toLowerCase();
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    const recalculates = /fuel|performance|calculat|recalculat|weight|range|time.{0,10}enroute|endurance|check.{0,10}again|redo|review/i.test(t);
+    const accepts = /accept|no problem|fine|ok|just.{0,10}go/i.test(t) && !recalculates;
+    if (recalculates) evidence.push(ev('learning_agility', 0.80));
+    else if (!accepts) evidence.push(ev('learning_agility', 0.40));
+    else evidence.push(ev('learning_agility', 0.10));
+    const communicates = /brief|crew|co.{0,5}pilot|dispatch|confirm.{0,15}(dispatch|route|change)|notif/i.test(t);
+    if (communicates) evidence.push(ev('communication_quality', 0.75));
+    else evidence.push(ev('communication_quality', 0.25));
+    const seesDownstream = /time|schedule|connect|passenger|delay|slot|weather.{0,10}new|new.{0,10}weather/i.test(t);
+    if (seesDownstream && recalculates) evidence.push(ev('situational_awareness', 0.65));
+    onComplete(evidence, `S7: len=${val.length}`);
+    setDone(true);
+  }
+
+  if (done) return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Response recorded.</div>;
+
+  return (
+    <div>
+      <ACIABubble text="Fifteen minutes before departure, dispatch sends a revised routing. The new route adds 40 minutes of flight time. You and your co-pilot have already completed all fuel and performance calculations for the original route." />
+      <div style={{ padding: '10px 14px', background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: 12, fontSize: 12, color: C.grey, lineHeight: 1.7 }}>
+        <strong style={{ color: C.white }}>The route has changed with 15 minutes to departure.</strong><br />
+        What do you need to reconsider before accepting this change?
+      </div>
+      <FollowUpInput question="What do you need to reconsider before accepting the revised routing?" onSubmit={handleSubmit} />
+    </div>
+  );
+}
+
+// ── Scenario 8: Fuel Figure Discrepancy (P3) ──────────────────────────────────
+
+function Scenario8({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'mission'>[], note: string) => void }) {
+  const [done, setDone] = useState(false);
+
+  function handleSubmit(val: string) {
+    const t = val.toLowerCase();
+    const evidence: Omit<EvidenceItem, 'mission'>[] = [];
+    const doesNotDepart = /not.{0,10}depart|hold|delay|before.{0,15}depart|cannot.{0,10}go|stop|no.{0,8}go|ground/i.test(t);
+    const departsAnyway = /depart.{0,15}anyway|go.{0,8}anyway|probably.{0,8}fine|minor|just.{0,8}go/i.test(t);
+    if (doesNotDepart && !departsAnyway) evidence.push(ev('safety_mindset', 0.85));
+    else if (!departsAnyway) evidence.push(ev('safety_mindset', 0.45));
+    else evidence.push(ev('safety_mindset', -0.5));
+    const verifiesRecord = /receipt|record|document|log|fuell?er|refuel|ramp|maintenance|maint|check.{0,10}gauge/i.test(t);
+    const contactsSomeone = /contact|call|report|notif|mainten|supervisor|dispatch|fuell?er/i.test(t);
+    if (verifiesRecord && contactsSomeone) evidence.push(ev('decision_quality', 0.80));
+    else if (verifiesRecord || contactsSomeone) evidence.push(ev('decision_quality', 0.55));
+    else evidence.push(ev('decision_quality', 0.20));
+    const procedural = /procedure|protocol|must|required|cannot.{0,8}proceed|regulation|rule/i.test(t);
+    if (procedural) evidence.push(ev('procedural_compliance', 0.70));
+    onComplete(evidence, `S8: len=${val.length}`);
+    setDone(true);
+  }
+
+  if (done) return <div style={{ padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: `1px solid ${C.green}`, borderRadius: 8, fontSize: 12, color: C.green }}>Response recorded.</div>;
+
+  return (
+    <div>
+      <ACIABubble text="Fuelling is complete. The fuel receipt shows 4,200 kg uplift. When you check the fuel gauges, they show an increase of only 3,800 kg from the pre-fuelling level. The fueller has already left the ramp." />
+      <div style={{ padding: '10px 14px', background: C.bgCard, border: `1px solid ${C.amber}`, borderRadius: 8, marginBottom: 12, fontSize: 12, color: C.grey, lineHeight: 1.7 }}>
+        <strong style={{ color: C.amber }}>⚠ 400 kg discrepancy between receipt and fuel gauges.</strong><br />
+        How do you handle this before departure?
+      </div>
+      <FollowUpInput question="There is a 400 kg discrepancy between the fuel receipt and the gauges. How do you handle this before departure?" onSubmit={handleSubmit} />
+    </div>
+  );
+}
+
 // ── Main orchestrator ─────────────────────────────────────────────────────────
 
 interface Props {
@@ -884,7 +995,7 @@ interface Props {
   onComplete: (evidence: Omit<EvidenceItem, 'mission'>[], chatHistory?: never[]) => void;
 }
 
-const SCENARIO_LABELS = ['Pre-flight Prep', 'Changing Weather', 'Crew Comms', 'Priorities', 'Final Decision'];
+const SCENARIO_LABELS = ['Pre-flight Prep', 'Changing Weather', 'Crew Comms', 'Priorities', 'Final Decision', 'Dual Demand', 'Route Change', 'Fuel Check'];
 
 const SCENARIO_PANEL_IDS: string[][] = [
   ['checklist', 'briefing', 'aircraft', 'crew'],
@@ -892,6 +1003,9 @@ const SCENARIO_PANEL_IDS: string[][] = [
   ['briefing', 'weather', 'aircraft', 'crew'],
   ['briefing', 'weather', 'aircraft', 'crew'],
   ['aircraft', 'weather'],
+  [],
+  [],
+  [],
 ];
 
 export function FlightOpsAssessment({ onComplete }: Props) {
@@ -919,7 +1033,7 @@ export function FlightOpsAssessment({ onComplete }: Props) {
       const tagged = evItems.map(e => ({ ...e, _sc: scIdx }));
       const merged = [...prev, ...tagged];
 
-      if (scIdx === 4) {
+      if (scIdx === 7) {
         // Group by evidence key, preserving source scenario per item
         const grouped: Record<string, Array<{ delta: number; sc: number }>> = {};
         for (const item of merged) {
@@ -1037,7 +1151,7 @@ export function FlightOpsAssessment({ onComplete }: Props) {
       <div style={{ background: C.bgDeep, border: `1px solid ${C.border}`, borderRadius: '10px 10px 0 0', padding: '9px 14px' }}>
         <div style={{ fontSize: 10, color: C.greyDim, letterSpacing: '0.12em', fontWeight: 700 }}>REGIONAL 214 · CALGARY → LETHBRIDGE · 10:30 A.M.</div>
         <div style={{ fontSize: 12, color: C.white, marginTop: 2, fontWeight: 600 }}>
-          {scenario < 5 ? `Scenario ${scenario + 1} of 5 — ${SCENARIO_LABELS[scenario]}` : 'Mission Complete'}
+          {scenario < 8 ? `Scenario ${scenario + 1} of 8 — ${SCENARIO_LABELS[scenario]}` : 'Mission Complete'}
         </div>
       </div>
 
@@ -1052,7 +1166,7 @@ export function FlightOpsAssessment({ onComplete }: Props) {
       </div>
 
       {/* Interactive cockpit */}
-      {scenario < 5 && (
+      {scenario < 5 && activePanelIds.length > 0 && (
         <CockpitEnvironment
           availableIds={activePanelIds}
           openId={openId}
@@ -1074,7 +1188,10 @@ export function FlightOpsAssessment({ onComplete }: Props) {
         {scenario === 2 && <Scenario3 reviewedIds={reviewedIds} onComplete={(e, n) => handleScenarioComplete(2, e, n)} />}
         {scenario === 3 && <Scenario4 onComplete={(e, n) => handleScenarioComplete(3, e, n)} />}
         {scenario === 4 && <Scenario5 reviewedIds={reviewedIds} onComplete={(e, n) => handleScenarioComplete(4, e, n)} />}
-        {scenario >= 5 && (
+        {scenario === 5 && <Scenario6 onComplete={(e, n) => handleScenarioComplete(5, e, n)} />}
+        {scenario === 6 && <Scenario7 onComplete={(e, n) => handleScenarioComplete(6, e, n)} />}
+        {scenario === 7 && <Scenario8 onComplete={(e, n) => handleScenarioComplete(7, e, n)} />}
+        {scenario >= 8 && (
           <div style={{ padding: '16px', textAlign: 'center' }}>
             <div style={{ fontSize: 14, color: C.green, fontWeight: 700, marginBottom: 8 }}>Mission 6 Complete</div>
             <div style={{ fontSize: 12, color: C.grey }}>All scenarios complete. Continuing to the next mission.</div>
