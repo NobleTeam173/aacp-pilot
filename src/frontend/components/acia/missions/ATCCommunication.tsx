@@ -750,7 +750,7 @@ function SetupScreen({ onReady }: { onReady: () => void }) {
   const [micStatus, setMicStatus] = useState<'idle' | 'granted' | 'denied' | 'unavailable'>('idle');
 
   function testAudio() {
-    speak('Communications centre ready. Maple 214, this is Clearfield Tower. Message received.');
+    speak('Communications centre ready. Maple two one four, this is Clearfield Tower. Message received.');
     setAudioTested(true);
   }
   async function testMic() {
@@ -947,7 +947,7 @@ function Scenario1({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
       <PilotMessage
         callsign="MAPLE 214"
         // Pilot reports EAST — display shows WEST. Participant must notice.
-        message="Tower, Maple 214. We're currently approximately five miles east of the airport. Just checking in and confirming our position."
+        message="Tower, Maple two one four. We're currently approximately five miles east of the airport. Just checking in and confirming our position."
         onReady={() => setStep('respond')}
       />
     </ATCConsole>
@@ -1007,12 +1007,12 @@ function Scenario3({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
   ];
   const aircraftBoth: Aircraft[] = [
     { id: 'maple', callsign: 'MAPLE 214', x: 158, y: 90, status: 'Position unresolved', visible: true },
-    { id: 'northern', callsign: 'NTH 305', x: 106, y: 145, status: 'Fuel — Urgent', visible: true, alert: true },
+    { id: 'northern', callsign: 'NTH 305', x: 112, y: 112, status: 'Departure — Urgent', visible: true, alert: true },
   ];
   const infoConflict = [{ callsign: 'MAPLE 214', status: 'Display shows east — pilot reports west' }];
   const infoPressure = [
     { callsign: 'MAPLE 214', status: 'Position unresolved' },
-    { callsign: 'NORTHERN 305', status: 'Fuel status — urgent', alert: true },
+    { callsign: 'NORTHERN 305', status: 'Departure window — urgent', alert: true },
   ];
   const infoResolved = [{ callsign: 'MAPLE 214', status: 'Position confirmed: East of airport' }];
 
@@ -1037,7 +1037,7 @@ function Scenario3({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
       selectedId={sel} onSelectAircraft={setSel} scenarioNum={3} scenarioLabel="Conflicting Information">
       <PilotMessage
         callsign="MAPLE 214"
-        message="Tower, Maple 214. We're approximately five miles west of the airport."
+        message="Tower, Maple two one four. We're approximately five miles west of the airport."
         onReady={() => setStep('respond')}
       />
     </ATCConsole>
@@ -1109,7 +1109,7 @@ function Scenario3({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
       selectedId={sel} onSelectAircraft={setSel} scenarioNum={3} scenarioLabel="Conflicting Information">
       <PilotMessage
         callsign="NORTHERN 305"
-        message="Tower, Northern 305. We have a fuel status concern. We need to know our departure window soon — this is time-sensitive."
+        message="Tower, Northern three zero five. We're ready for departure and have a tight connection window for our passengers. We need to know our departure clearance soon — this is time-sensitive."
         onReady={() => setStep('respond2')}
       />
     </ATCConsole>
@@ -1494,7 +1494,7 @@ function Scenario5({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
       scenarioNum={5} scenarioLabel="Unexpected Operational Event">
       <PilotMessage
         callsign="MAPLE 214"
-        message="Tower, Maple 214. We've experienced a technical issue and need assistance. Our arrival plans may change."
+        message="Tower, Maple two one four. We've experienced a technical issue and need assistance. Our arrival plans may change."
         onReady={() => setStep('northern')}
       />
     </ATCConsole>
@@ -1603,7 +1603,7 @@ function Scenario5({ onComplete }: { onComplete: (ev: Omit<EvidenceItem, 'missio
       selectedId={sel} onSelectAircraft={setSel} scenarioNum={5} scenarioLabel="Unexpected Operational Event">
       <PilotMessage
         callsign="MAPLE 214"
-        message="Tower, Maple 214. The technical issue may have cleared — our instruments are reading normally now. We believe we can proceed with our original approach. However, we're not entirely certain the issue is fully resolved."
+        message="Tower, Maple two one four. The technical issue may have cleared — our instruments are reading normally now. We believe we can proceed with our original approach. However, we're not entirely certain the issue is fully resolved."
         onReady={() => setStep('respond2')}
       />
     </ATCConsole>
