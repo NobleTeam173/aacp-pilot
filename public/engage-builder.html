@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AACP™ Engage · Session builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#08020a;--panel:#100614;--panel2:#0c040f;--line:#2e1035;--ink:#f0eef2;--soft:#9d98a8;--gold:#e05575;--wine:#80011f;--grad:linear-gradient(135deg,#80011f,#a8022a);--err:#ff9fb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--grad);border-color:var(--wine);color:#fff}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);font-size:16px}
+textarea{resize:vertical;min-height:72px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo i{font-style:normal;display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:var(--grad);color:#fff;font:900 12px "Fraunces",serif}
+.logo b{display:block;font:700 18px "Fraunces",serif;letter-spacing:-.3px}
+.logo span{display:block;color:var(--soft);font-size:14px}
+h1{color:var(--ink);font-family:"Fraunces",Georgia,serif;font-weight:700;letter-spacing:-.3px;font-size:30px;line-height:1.15;margin:24px 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.q{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start}
+.q .num{color:var(--gold);font-weight:700;font-size:20px}
+.q .typ{color:var(--soft);font-size:13px}
+.q .opts{color:var(--soft);font-size:14px;margin:6px 0 0;padding-left:18px}
+.q .cnt{color:var(--soft);font-size:13px;white-space:nowrap}
+.q .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.editor{border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.optrow{display:flex;gap:8px;margin-bottom:8px}
+.optrow input{flex:1}
+.msg{min-height:22px;font-size:15px;margin:10px 0 0}
+.msg.err{color:var(--err)}
+.msg.ok{color:#3ddc84}
+.locked{color:var(--gold);font-size:14px;margin:8px 0 0}
+.keybox{background:#23081a;border:1px solid var(--gold);border-radius:14px;padding:16px;margin-top:16px}
+.keybox code{display:block;word-break:break-all;background:var(--panel2);padding:10px;border-radius:8px;margin:8px 0;font-size:14px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:440px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.q{grid-template-columns:28px minmax(0,1fr)}.q .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<dialog id="dlg"><p id="dlgText"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" id="dlgNo">Cancel</button><button type="button" class="go" id="dlgYes">Confirm</button></div></dialog>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE = { wordcloud: 'Word cloud', choice: 'Multiple choice', open: 'Open-ended', rating: 'Rating scale', ranking: 'Ranking' };
+const HELP = {
+  wordcloud: 'Participants enter up to three words. Common words grow larger.',
+  choice: 'Participants pick from your options.',
+  open: 'Participants write a short answer (up to 500 characters). You can hide any answer from the screen.',
+  rating: 'Participants choose a number on a scale. The screen shows the average and spread.',
+  ranking: 'Participants tap options in order of priority. First place earns the most points.',
+};
+const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const store = (() => { try { return sessionStorage; } catch { return null; } })();
+let key = '';
+const hk = /^#key=([A-Za-z0-9_%-]+)$/.exec(location.hash);
+if (hk) { key = decodeURIComponent(hk[1]); history.replaceState(null, '', location.pathname + location.search); }
+if (!key) key = store?.getItem('engage-key-' + code) || '';
+if (key) store?.setItem('engage-key-' + code, key);
+
+const app = $('app');
+let S = null, editing = null; // editing: question id, 'new' or null
+
+function confirmBox(text) {
+  return new Promise(res => { $('dlgText').textContent = text; const d = $('dlg'); d.showModal(); $('dlgYes').onclick = () => { d.close(); res(true); }; $('dlgNo').onclick = () => { d.close(); res(false); }; });
+}
+function keyForm(msg) {
+  app.innerHTML = `<h1>Session builder</h1><p class="hint">Paste the presenter key for session <b>${esc(code || '—')}</b>.</p>
+  <form id="kf" class="card"><input id="kk" type="password" autocomplete="off" aria-label="Presenter key" placeholder="Presenter key"><div class="row" style="margin-top:12px"><button class="go" type="submit">Open builder</button></div><p class="msg err">${esc(msg || '')}</p></form>`;
+  $('kf').onsubmit = e => { e.preventDefault(); const v = $('kk').value.trim(); if (!v) return; store?.setItem('engage-key-' + code, v); location.reload(); };
+}
+async function api(path, opts = {}) {
+  const r = await fetch(`/engage/api/p/${code}${path}`, { cache: 'no-store', ...opts, headers: { 'X-Presenter-Key': key, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 403) { store?.removeItem('engage-key-' + code); keyForm('That key was not recognised.'); throw new Error('auth'); }
+  return r;
+}
+async function load() {
+  const r = await api('');
+  if (r.status === 404) return keyForm('No session found for this code.');
+  S = await r.json(); render();
+}
+let lastMsg = null;
+function say(text, ok) { lastMsg = { text, ok }; const m = $('msg'); if (m) { m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); } }
+async function change(body, okText) {
+  try {
+    const r = await api('/edit', { method: 'POST', body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return { error: d.error || 'Could not save. Try again.', status: r.status };
+    await load(); say(okText || 'Saved.', true); return { ok: true };
+  } catch (e) { if (e.message !== 'auth') return { error: 'Connection problem. Try again.' }; return { error: '' }; }
+}
+
+function optsSummary(q) {
+  if (q.type === 'choice') return `<ul class="opts">${q.options.map(o => `<li>${esc(o)}</li>`).join('')}</ul><p class="typ">${q.maxChoices > 1 ? `Up to ${q.maxChoices} choices` : 'One choice'}</p>`;
+  if (q.type === 'ranking') return `<ul class="opts">${q.options.map(o => `<li>${esc(o)}</li>`).join('')}</ul><p class="typ">${q.maxChoices < q.options.length ? `Rank top ${q.maxChoices}` : 'Rank all'}</p>`;
+  if (q.type === 'rating') return `<p class="typ">Scale 1–${q.maxChoices}: “${esc(q.options[0])}” to “${esc(q.options[1])}”</p>`;
+  return '';
+}
+
+function editorHtml(q) {
+  const t = q?.type || 'choice';
+  const opts = q && (t === 'choice' || t === 'ranking') ? q.options : ['', '', ''];
+  const locked = q && q.responses > 0;
+  return `<form class="card editor" id="ed">
+    <div class="grid2">
+      <div><label for="et">Question type</label><select id="et" ${locked ? 'disabled' : ''}>${Object.entries(TYPE).map(([v, l]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div id="maxWrap"></div>
+    </div>
+    <p class="hint" id="eh"></p>
+    <label for="ep">Question</label><textarea id="ep" maxlength="300" required>${esc(q?.prompt || '')}</textarea>
+    <div id="optWrap"></div>
+    ${locked ? `<p class="locked">This question has ${q.responses} answers, so only its wording can change. Clear its answers on the presenter screen to change anything else.</p>` : ''}
+    <div class="row" style="margin-top:14px"><button class="go" type="submit">${q ? 'Save question' : 'Add question'}</button><button type="button" id="ec">Cancel</button></div>
+    <p class="msg err" id="eerr" role="alert"></p>
+  </form>`;
+  // options/max drawn by wireEditor so the type select can redraw them
+}
+
+function wireEditor(q) {
+  const locked = q && q.responses > 0;
+  let options = q && (q.type === 'choice' || q.type === 'ranking') ? [...q.options] : ['', '', ''];
+  let labels = q?.type === 'rating' ? [...q.options] : ['Not important', 'Very important'];
+  const dis = locked ? 'disabled' : '';
+  const draw = () => {
+    const t = $('et').value;
+    $('eh').textContent = HELP[t];
+    // Keep the presenter's current pick when options are added or removed.
+    const cur = $('em') && $('em').dataset.t === t ? +$('em').value : null;
+    const wasAll = t === 'ranking' && $('em') && $('em').dataset.t === t && $('em').selectedIndex === $('em').options.length - 1;
+    const mx = wasAll ? Math.max(2, options.length) : cur ?? (q?.type === t ? q.maxChoices : null);
+    if (t === 'choice' || t === 'ranking') {
+      $('optWrap').innerHTML = `<label>Options</label>${options.map((o, i) => `<div class="optrow"><input data-o="${i}" maxlength="120" value="${esc(o)}" placeholder="Option ${i + 1}" aria-label="Option ${i + 1}" ${dis}><button type="button" class="sm" data-del="${i}" aria-label="Remove option ${i + 1}" ${dis || options.length <= 2 ? 'disabled' : ''}>Remove</button></div>`).join('')}
+        <button type="button" class="sm" id="addOpt" ${dis || options.length >= 12 ? 'disabled' : ''}>+ Add option</button>`;
+      const n = Math.max(2, options.length);
+      $('maxWrap').innerHTML = t === 'choice'
+        ? `<label for="em">Participants may choose</label><select id="em" ${dis}>${Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${(mx ?? 1) === i + 1 ? 'selected' : ''}>${i === 0 ? 'One option' : `Up to ${i + 1}`}</option>`).join('')}</select>`
+        : `<label for="em">Participants rank</label><select id="em" ${dis}>${Array.from({ length: n - 1 }, (_, i) => i + 2).map(k => `<option value="${k}" ${(mx ?? n) === k ? 'selected' : ''}>${k === n ? 'All options' : `Their top ${k}`}</option>`).join('')}</select>`;
+    } else if (t === 'rating') {
+      $('optWrap').innerHTML = `<div class="grid2"><div><label for="l0">Label for 1</label><input id="l0" maxlength="40" value="${esc(labels[0])}" ${dis}></div><div><label for="l1">Label for the top score</label><input id="l1" maxlength="40" value="${esc(labels[1])}" ${dis}></div></div>`;
+      $('maxWrap').innerHTML = `<label for="em">Scale</label><select id="em" ${dis}>${[3, 4, 5, 7, 10].map(k => `<option value="${k}" ${(mx ?? 5) === k ? 'selected' : ''}>1 to ${k}</option>`).join('')}</select>`;
+    } else { $('optWrap').innerHTML = ''; $('maxWrap').innerHTML = ''; }
+    if ($('em')) {
+      const n = $('em').options.length, want = mx ?? null;
+      if (want && ![...$('em').options].some(o => +o.value === want)) $('em').value = $('em').options[n - 1].value;
+      $('em').dataset.t = t;
+    }
+  };
+  const ed = $('ed');
+  ed.addEventListener('input', e => {
+    if (e.target.dataset.o !== undefined) options[+e.target.dataset.o] = e.target.value;
+    if (e.target.id === 'l0') labels[0] = e.target.value;
+    if (e.target.id === 'l1') labels[1] = e.target.value;
+  });
+  ed.addEventListener('click', e => {
+    if (e.target.id === 'addOpt') { options.push(''); draw(); ed.querySelector(`[data-o="${options.length - 1}"]`)?.focus(); }
+    const d = e.target.closest('[data-del]'); if (d) { options.splice(+d.dataset.del, 1); draw(); }
+  });
+  $('et').onchange = draw;
+  $('ec').onclick = () => { editing = null; render(); };
+  ed.onsubmit = async e => {
+    e.preventDefault();
+    const t = $('et').value;
+    const question = { type: t, prompt: $('ep').value, maxChoices: $('em') ? +$('em').value : 1,
+      options: t === 'rating' ? labels : (t === 'choice' || t === 'ranking') ? options.map(o => o.trim()).filter(Boolean) : null };
+    const btn = ed.querySelector('button[type=submit]'); btn.disabled = true;
+    const r = q ? await change({ op: 'update', questionId: q.id, question }, 'Question saved.') : await change({ op: 'add', question }, 'Question added.');
+    if (r.ok) { editing = null; render(); } else { btn.disabled = false; $('eerr').textContent = r.error; }
+  };
+  draw();
+}
+
+function render() {
+  const live = S.activeQuestionId;
+  app.innerHTML = `<div class="top"><div class="logo"><i>AACP</i><div><b>Session builder</b><span>AACP™ Engage · code ${esc(S.code)}</span></div></div>
+    <div class="row"><button type="button" id="toPresenter">Presenter screen</button><button type="button" id="dup">Duplicate as new session</button></div></div>
+    <form id="tf" class="card"><label for="tt" style="margin-top:0">Session title</label>
+      <div class="row"><input id="tt" maxlength="160" value="${esc(S.title)}" style="flex:1"><button type="submit">Save title</button></div>
+      <p class="hint">Use “Organisation — Theme” to show the first part as a small heading above a gold title on the big screen.</p></form>
+    <p class="msg" id="msg" role="status"></p>
+    <h1 style="font-size:24px">Questions (${S.questions.length})</h1>
+    <p class="hint">Changes reach the presenter screen and phones within two seconds.${S.participants ? ` ${S.participants} people have answered so far.` : ''}</p>
+    <div id="qs">${S.questions.map((q, i) => editing === q.id ? `<div data-slot="${esc(q.id)}"></div>` : `
+      <div class="card q"><span class="num">${q.number}</span>
+        <div><div class="typ">${TYPE[q.type]}${q.id === live ? ' · <b style="color:#3ddc84">live now</b>' : ''}</div><div>${esc(q.prompt)}</div>${optsSummary(q)}<span class="cnt">${q.responses} ${q.responses === 1 ? 'answer' : 'answers'}</span></div>
+        <div class="acts">
+          <button type="button" class="sm" data-act="up" data-q="${esc(q.id)}" aria-label="Move question ${q.number} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="sm" data-act="down" data-q="${esc(q.id)}" aria-label="Move question ${q.number} down" ${i === S.questions.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="sm" data-act="edit" data-q="${esc(q.id)}">Edit</button>
+          <button type="button" class="sm" data-act="del" data-q="${esc(q.id)}" ${S.questions.length <= 1 ? 'disabled' : ''}>Delete</button>
+        </div></div>`).join('')}</div>
+    ${editing === 'new' ? '<div data-slot="new"></div>' : `<div class="row" style="margin-top:16px"><button type="button" class="go" id="add" ${S.questions.length >= 40 ? 'disabled' : ''}>+ Add question</button></div>`}
+    <div id="keyout"></div>`;
+  // presenter link keeps the key in this tab's session storage
+  $('toPresenter').onclick = () => { location.href = `/engage-present?c=${S.code}#key=${encodeURIComponent(key)}`; };
+  if (editing) {
+    const slot = app.querySelector(`[data-slot="${editing === 'new' ? 'new' : CSS.escape(editing)}"]`);
+    const q = editing === 'new' ? null : S.questions.find(x => x.id === editing);
+    if (slot && (q || editing === 'new')) { slot.outerHTML = editorHtml(q); wireEditor(q); $('ep').focus(); }
+    else editing = null;
+  }
+  if (lastMsg) say(lastMsg.text, lastMsg.ok);
+  $('tf').onsubmit = async e => { e.preventDefault(); const r = await change({ op: 'title', title: $('tt').value }, 'Title saved.'); if (r.error) say(r.error); };
+  if ($('add')) $('add').onclick = () => { editing = 'new'; render(); };
+  $('qs').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const q = S.questions.find(x => x.id === b.dataset.q); if (!q) return;
+    if (b.dataset.act === 'edit') { editing = q.id; render(); return; }
+    if (b.dataset.act === 'up' || b.dataset.act === 'down') { const r = await change({ op: 'move', questionId: q.id, dir: b.dataset.act === 'up' ? -1 : 1 }, 'Order saved.'); if (r.error) say(r.error); return; }
+    if (b.dataset.act === 'del') {
+      const text = q.responses ? `Delete question ${q.number} and its ${q.responses} answers? This cannot be undone. Export CSV first if you need them.` : `Delete question ${q.number}?`;
+      if (!(await confirmBox(text))) return;
+      const r = await change({ op: 'delete', questionId: q.id, confirm: true }, 'Question deleted.'); if (r.error) say(r.error);
+    }
+  };
+  $('dup').onclick = async () => {
+    if (!(await confirmBox('Create a new session with these questions and no answers? It gets its own code and presenter key.'))) return;
+    try {
+      const r = await api('/duplicate', { method: 'POST', body: JSON.stringify({}) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return say(d.error || 'Could not duplicate.');
+      store?.setItem('engage-key-' + d.code, d.key);
+      const builder = `${location.origin}/engage-builder?c=${d.code}#key=${encodeURIComponent(d.key)}`;
+      const presenter = `${location.origin}/engage-present?c=${d.code}#key=${encodeURIComponent(d.key)}`;
+      $('keyout').innerHTML = `<div class="keybox" role="status"><b>New session created: code ${esc(d.code)}</b>
+        <p class="hint">Save the presenter link somewhere safe now. It is shown only once and works like a password: anyone with it can run the session.</p>
+        <code>${esc(presenter)}</code>
+        <div class="row"><button type="button" id="copyP">Copy presenter link</button><button type="button" class="go" id="goNew">Edit the new session</button></div></div>`;
+      $('goNew').onclick = () => { location.href = builder; };
+      $('copyP').onclick = async () => { try { await navigator.clipboard.writeText(presenter); say('Presenter link copied.', true); } catch { say('Copy failed. Select the link and copy it.'); } };
+      $('keyout').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { if (e.message !== 'auth') say('Connection problem. Try again.'); }
+  };
+}
+
+if (!code) keyForm('Open this page with ?c=SESSIONCODE in the address.');
+else if (!key) keyForm();
+else load().catch(e => { if (e.message !== 'auth') app.innerHTML = '<p class="msg err">Could not load the session. Refresh to try again.</p>'; });
+}
+</script>
+</body>
+</html>

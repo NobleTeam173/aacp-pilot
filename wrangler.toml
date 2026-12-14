@@ -7,12 +7,17 @@ preview_urls = false
 routes = [
   { pattern = "aviationaerospacecompetency.com/*", zone_name = "aviationaerospacecompetency.com" },
   { pattern = "www.aviationaerospacecompetency.com/*", zone_name = "aviationaerospacecompetency.com" },
-  { pattern = "api.aviationaerospacecompetency.com/*", zone_name = "aviationaerospacecompetency.com" }
+  { pattern = "api.aviationaerospacecompetency.com/*", zone_name = "aviationaerospacecompetency.com" },
+  # AACP™ Engage short join address (proxied by the zone's wildcard DNS record)
+  { pattern = "engage.aviationaerospacecompetency.com/*", zone_name = "aviationaerospacecompetency.com" }
 ]
 
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Only "/" reaches the Worker before static files, so engage.… can redirect its
+# root to the join page. Every other host gets dist/index.html exactly as before.
+run_worker_first = ["/"]
 
 # [vars] intentionally empty.
 # AACP_AUTH_TEST_MODE must be set via: npx wrangler secret put AACP_AUTH_TEST_MODE

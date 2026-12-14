@@ -3,6 +3,7 @@
 // and audit history survive redeploys and cold starts.
 import { gatewayAnswer, ensureGatewayTables } from './src/acia-gateway.js';
 import { handleEngage } from './src/engage/engage-api.js';
+const ENGAGE_HOST = 'engage.aviationaerospacecompetency.com';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const ACCESS_EXPIRES_SEC  = 15 * 60;
@@ -17846,6 +17847,10 @@ async function handleAdminNotifyRetryFailed(request, user, env) {
 
 export default {
   async fetch(request, env, ctx) {
+    // run_worker_first sends "/" here only so engage.… can redirect; every other
+    // host gets the static home page untouched, exactly as before.
+    const _u = new URL(request.url);
+    if (_u.pathname === '/' && _u.hostname !== ENGAGE_HOST) return env.ASSETS.fetch(request);
     const _resp = await _routeRequest(request, env, ctx);
     return _applyResponsePolicies(request, _resp);
   }
@@ -17868,6 +17873,11 @@ async function _routeRequest(request, env, ctx) {
     }
 
     if (path === '/health') return json({ status: 'ok' });
+
+    // ── AACP™ Engage short address: engage.…/?c=CODE → join page ──────────────
+    if (url.hostname === ENGAGE_HOST && path === '/') {
+      return Response.redirect(`https://${ENGAGE_HOST}/engage${url.search}`, 302);
+    }
 
     // ── Consent audit log (no auth, no PII) ───────────────────────────────────
     if (path === '/consent/record' && request.method === 'POST') return handleConsentRecord(request, env);

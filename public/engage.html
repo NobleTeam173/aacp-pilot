@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>AACP™ Engage</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#0b0f17;--panel:#1a1f2b;--line:#2c3342;--ink:#f3efe6;--soft:#b9b3a6;--gold:#e2c286;--wine:#8c1530;--ok:#3f8f63}
+:root{--bg:#08020a;--panel:#100614;--line:#2e1035;--ink:#f0eef2;--soft:#9d98a8;--gold:#e05575;--wine:#80011f;--grad:linear-gradient(135deg,#80011f,#a8022a);--ok:#3f8f63}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "DM Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 header{display:flex;align-items:center;gap:10px;padding:14px max(16px,4vw);border-bottom:1px solid var(--line)}
 header{justify-content:space-between}
-header b{font-weight:600;font-size:22px;color:var(--gold)}
+.lg{display:flex;align-items:center;gap:10px}
+.lg i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--grad);color:#fff;font:900 10px "Fraunces",serif}
+.lg b{font:700 19px "Fraunces",serif;letter-spacing:-.3px;color:var(--ink)}
 header span{color:var(--soft);font-size:15px}
 .prog{height:4px;border-radius:2px;background:var(--line);margin:0 0 18px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#80011f,#e05575);transition:width .4s}
 main{max-width:620px;margin:0 auto;padding:24px max(16px,4vw) 48px}
-h1{font:700 clamp(22px,5.6vw,32px)/1.2 "Open Sans","Segoe UI",Arial,sans-serif;margin:6px 0 12px}
+h1{font:700 clamp(22px,5.6vw,32px)/1.2 "Fraunces",Georgia,serif;letter-spacing:-.3px;margin:6px 0 12px}
 .eyebrow{color:var(--gold);font-weight:600;font-size:15px}
 .session{color:var(--soft);font-size:15px;margin:0 0 4px}
 p{margin:0 0 12px}
@@ -28,12 +30,20 @@ textarea{min-height:140px;resize:vertical}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stack{display:grid;gap:10px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-size:18px}
-.opt i{flex:none;width:22px;height:22px;border-radius:50%;background:#9a9ea8;border:2px solid #9a9ea8;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
-.opt.on{border-color:var(--gold);background:#231f1a}
-.opt.on i{background:var(--gold);border-color:var(--gold);color:#0b0f17}
-.primary{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:26px;background:var(--wine);color:#fff;font-weight:600;font-size:18px;cursor:pointer}
-.primary:disabled{background:#1f2430;color:#8d919b;cursor:default}
+.opt i{flex:none;width:22px;height:22px;border-radius:50%;background:transparent;border:2px solid #6b5a70;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.opt.on{border-color:var(--gold);background:#23081a}
+.opt.on i{background:var(--wine);border-color:var(--gold);color:#fff}
+.primary{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:26px;background:var(--grad);color:#fff;font-weight:600;font-size:18px;cursor:pointer}
+.primary:disabled{background:#1a0c1d;color:#7a7582;cursor:default}
 .hint{color:var(--soft);font-size:15px}
+.scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.scale button{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-size:20px;font-weight:600;cursor:pointer;padding:0}
+.scale button.on{background:var(--wine);border-color:var(--gold);color:#fff}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px;margin-top:8px}
+.opt .rk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #6b5a70;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--soft)}
+.opt.on .rk{background:var(--wine);border-color:var(--gold);color:#fff}
+.link{background:none;border:0;color:var(--gold);font-weight:600;padding:8px 0;cursor:pointer;min-height:44px}
+.avg{font:700 44px "DM Sans",system-ui,sans-serif;color:var(--gold);line-height:1}
 .err{color:#ff9fb0;font-size:15px;min-height:22px;margin-top:8px}
 .done{border:1.5px solid var(--ok);background:#14251c;border-radius:14px;padding:16px 18px}
 .done b{display:block;color:#9fe0bb;font-size:18px;margin-bottom:4px}
@@ -41,14 +51,15 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .wait .dot{width:12px;height:12px;border-radius:50%;background:var(--gold);margin:0 auto 18px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
 .res{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.res h2{font:600 15px "Open Sans",sans-serif;color:var(--gold);margin:0 0 12px}
+.res h2{font:600 15px "DM Sans",system-ui,sans-serif;color:var(--gold);margin:0 0 12px}
 .bar{margin-bottom:12px}
 .bar div{display:flex;justify-content:space-between;gap:12px;font-size:16px}
 .bar s{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden;text-decoration:none}
-.bar s u{display:block;height:100%;background:var(--gold);text-decoration:none}
+.bar s u{display:block;height:100%;background:linear-gradient(90deg,#80011f,#e05575);text-decoration:none}
 .cloud{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center}
-.cloud span{font-family:"Open Sans","Segoe UI",Arial,sans-serif;font-weight:700;line-height:1.1}
-.cloud span:nth-child(2n){color:var(--gold)}
+.cloud span{font-family:"DM Sans",system-ui,sans-serif;font-weight:700;line-height:1.1}
+.cloud span:nth-child(3n+1){color:var(--gold)}
+.cloud span:nth-child(3n+2){color:#f3a6b8}
 .quote{background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:16px}
 .net{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#3a2a10;color:#ffd99a;padding:8px 14px;border-radius:20px;font-size:14px}
 .net[hidden]{display:none}
@@ -57,7 +68,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
 </style>
 </head>
 <body>
-<header><b>AACP™ Engage</b><span id="qnum">Anonymous</span></header>
+<header><div class="lg"><i aria-hidden="true">AACP</i><b>AACP™ Engage</b></div><span id="qnum">Anonymous</span></header>
 <main id="app">
   <noscript>Please turn on JavaScript to take part.</noscript>
 </main>
@@ -95,6 +106,13 @@ function renderResults(q, r) {
     const max = Math.max(1, ...r.tally), tot = r.count || 0;
     body = q.options.map((o, i) => `<div class="bar"><div><span>${esc(o)}</span><b>${r.tally[i]}</b></div><s><u style="width:${r.tally[i] / max * 100}%"></u></s></div>`).join('');
     body += `<p class="hint">${tot} ${tot === 1 ? 'response' : 'responses'}</p>`;
+  } else if (q.type === 'rating') {
+    const max = Math.max(1, ...r.dist);
+    body = `<p><span class="avg">${r.average ?? '–'}</span> <span class="hint">average of ${q.maxChoices} · ${r.count} ${r.count === 1 ? 'response' : 'responses'}</span></p>` +
+      r.dist.map((n, i) => `<div class="bar"><div><span>${i + 1}${i === 0 ? ` · ${esc(q.options[0])}` : i === r.dist.length - 1 ? ` · ${esc(q.options[1])}` : ''}</span><b>${n}</b></div><s><u style="width:${n / max * 100}%"></u></s></div>`).join('');
+  } else if (q.type === 'ranking') {
+    const top = Math.max(1, r.items[0]?.points || 0);
+    body = r.items.map((it, p) => `<div class="bar"><div><span>${p + 1}. ${esc(q.options[it.i])}</span><b>${it.points} pts</b></div><s><u style="width:${it.points / top * 100}%"></u></s></div>`).join('') + `<p class="hint">${r.count} ${r.count === 1 ? 'ranking' : 'rankings'} · 1st place earns the most points</p>`;
   } else if (q.type === 'wordcloud') {
     const max = r.words[0]?.n || 1;
     body = r.words.length ? `<div class="cloud">${r.words.slice(0, 40).map(w => `<span style="font-size:${Math.round(18 + 26 * w.n / max)}px">${esc(w.word)}</span>`).join('')}</div>` : '<p class="hint">No words yet.</p>';
@@ -108,6 +126,8 @@ function answerText(q, v) {
   try {
     if (q.type === 'choice') return JSON.parse(v).map(i => q.options[i]).join(', ');
     if (q.type === 'wordcloud') return JSON.parse(v).join(', ');
+    if (q.type === 'rating') return `${JSON.parse(v)} of ${q.maxChoices}`;
+    if (q.type === 'ranking') return JSON.parse(v).map((i, p) => `${p + 1}. ${q.options[i]}`).join('\n');
   } catch {}
   return v;
 }
@@ -120,13 +140,20 @@ function renderQuestion() {
   if (!q) { app.innerHTML = head + `<div class="wait"><div class="dot"></div><h1>You’re in</h1><p>Waiting for the presenter to open the next question.</p></div>`; return; }
   const top = `<div class="prog" aria-hidden="true"><i style="width:${q.number / q.total * 100}%"></i></div>` + head + `<h1>${esc(q.prompt)}</h1>`;
   if (s.answered != null) {
-    app.innerHTML = top + `<div class="done"><b>Response received</b>${esc(answerText(q, s.answered))}</div><div id="res"></div>`;
+    app.innerHTML = top + `<div class="done"><b>Response received</b><span style="white-space:pre-line">${esc(answerText(q, s.answered))}</span></div><div id="res"></div>`;
     return;
   }
   let form = '';
   if (q.type === 'choice') {
     picks = [];
     form = `<p class="hint">${q.maxChoices > 1 ? `Select up to ${['', 'one', 'two', 'three', 'four', 'five'][q.maxChoices] || q.maxChoices}.` : 'Select one.'}</p><div class="stack" id="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false"><i aria-hidden="true"></i><span>${esc(o)}</span></button>`).join('')}</div>`;
+  } else if (q.type === 'rating') {
+    picks = [];
+    form = `<p class="hint">Choose a number from 1 to ${q.maxChoices}.</p><div class="scale" id="opts" style="--n:${q.maxChoices > 7 ? Math.ceil(q.maxChoices / 2) : q.maxChoices}">${Array.from({ length: q.maxChoices }, (_, i) => `<button type="button" data-i="${i}" aria-pressed="false" aria-label="${i + 1} of ${q.maxChoices}">${i + 1}</button>`).join('')}</div><div class="ends"><span>1 · ${esc(q.options[0])}</span><span>${q.maxChoices} · ${esc(q.options[1])}</span></div>`;
+  } else if (q.type === 'ranking') {
+    picks = [];
+    const k = Math.min(q.maxChoices, q.options.length);
+    form = `<p class="hint">${k === q.options.length ? 'Tap the options in order of priority, most important first.' : `Tap your top ${k} in order, most important first.`}</p><div class="stack" id="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false"><b class="rk" aria-hidden="true"></b><span>${esc(o)}</span></button>`).join('')}</div><button type="button" class="link" id="rst">Start over</button>`;
   } else if (q.type === 'wordcloud') {
     form = `<p class="hint">Up to three words or short phrases.</p><div class="stack">${[1, 2, 3].map(n => `<input class="w" id="w${n}" maxlength="30" autocomplete="off" placeholder="Word ${n}" aria-label="Word ${n}">`).join('')}</div>`;
   } else {
@@ -136,6 +163,8 @@ function renderQuestion() {
   const sb = document.getElementById('sb');
   const sync = () => {
     if (q.type === 'choice') { sb.textContent = `Submit response (${picks.length}/${q.maxChoices})`; sb.disabled = !picks.length; }
+    else if (q.type === 'rating') sb.disabled = !picks.length;
+    else if (q.type === 'ranking') { const k = Math.min(q.maxChoices, q.options.length); sb.textContent = `Submit ranking (${picks.length}/${k})`; sb.disabled = picks.length !== k; }
     else if (q.type === 'wordcloud') sb.disabled = ![...app.querySelectorAll('.w')].some(x => x.value.trim());
     else { const t = document.getElementById('t'); document.getElementById('tc').textContent = `${t.value.length} / 500`; sb.disabled = !t.value.trim(); }
   };
@@ -148,11 +177,28 @@ function renderQuestion() {
     app.querySelectorAll('.opt').forEach(x => { const on = picks.includes(+x.dataset.i); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.querySelector('i').textContent = on ? '✓' : ''; });
     sync();
   };
+  if (q.type === 'rating') document.getElementById('opts').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    picks = [+b.dataset.i];
+    app.querySelectorAll('.scale button').forEach(x => { const on = +x.dataset.i === picks[0]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    sync();
+  };
+  if (q.type === 'ranking') {
+    const k = Math.min(q.maxChoices, q.options.length);
+    const paint = () => { app.querySelectorAll('.opt').forEach(x => { const at = picks.indexOf(+x.dataset.i); x.classList.toggle('on', at > -1); x.setAttribute('aria-pressed', at > -1); x.setAttribute('aria-label', `${x.textContent.trim()}${at > -1 ? `, ranked ${at + 1}` : ''}`); x.querySelector('.rk').textContent = at > -1 ? at + 1 : ''; }); sync(); };
+    document.getElementById('opts').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b) return;
+      const i = +b.dataset.i, at = picks.indexOf(i);
+      if (at > -1) picks.splice(at, 1); else if (picks.length < k) picks.push(i);
+      paint();
+    };
+    document.getElementById('rst').onclick = () => { picks = []; paint(); };
+  }
   app.querySelector('#af').addEventListener('input', sync);
   sync();
   document.getElementById('af').onsubmit = async e => {
     e.preventDefault(); if (sending) return;
-    const value = q.type === 'choice' ? picks : q.type === 'wordcloud' ? [...app.querySelectorAll('.w')].map(x => x.value.trim()).filter(Boolean) : document.getElementById('t').value;
+    const value = q.type === 'choice' || q.type === 'ranking' ? picks : q.type === 'rating' ? picks[0] + 1 : q.type === 'wordcloud' ? [...app.querySelectorAll('.w')].map(x => x.value.trim()).filter(Boolean) : document.getElementById('t').value;
     sending = true; sb.disabled = true; sb.textContent = 'Sending…';
     try {
       const r = await fetch(`/engage/api/s/${code}/respond`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid, questionId: q.id, value }) });
