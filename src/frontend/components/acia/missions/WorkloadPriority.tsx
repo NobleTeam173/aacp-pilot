@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import type { EvidenceItem } from '../types';
 import { MissionReasoningResponse, type ReasoningQuestion } from './MissionReasoningResponse';
+import { TermGlossary } from '../TermTip';
 
 const M8_REASONING_QUESTIONS: ReasoningQuestion[] = [
   {
@@ -260,6 +261,20 @@ function WorkloadPriorityCore({ rounds, onComplete }: { rounds: Round[]; onCompl
   const urgencyColor = (u: string) =>
     u === 'immediate' ? C.red : u === 'soon' ? C.amber : '#8a9ab0';
 
+  const glossaryEntries = round === 0 ? [
+    { term: 'TCAS RA', def: 'Traffic Collision Avoidance System Resolution Advisory — an automated warning that tells pilots to climb or descend immediately to avoid a collision with another aircraft.' },
+    { term: 'METAR', def: 'Meteorological Aerodrome Report — a standardised weather observation for a specific airport, including wind, visibility, cloud cover and temperature.' },
+    { term: 'ATIS', def: 'Automatic Terminal Information Service — a recorded broadcast of current weather, runway and operational information for an airport, identified by a letter (e.g. Information Alpha).' },
+    { term: 'Fuel imbalance', def: 'A condition where more fuel is in one wing tank than the other, which can affect aircraft handling. Pilots must correct this within prescribed limits.' },
+    { term: 'Dispatch', def: 'The airline operations team that monitors flights, provides weather updates and communicates with the flight crew during the flight.' },
+  ] : [
+    { term: 'AD (Airworthiness Directive)', def: 'A mandatory safety instruction issued by the aviation authority requiring inspection or repair of an aircraft within a specified number of flight hours.' },
+    { term: 'MEL (Minimum Equipment List)', def: 'An approved document that lists aircraft systems or components that may be deferred for repair while still allowing the aircraft to fly under defined conditions.' },
+    { term: 'Pitot cover', def: 'A protective cover placed over the pitot tube (which measures airspeed) when the aircraft is parked. If left installed, airspeed instruments will not read correctly during flight.' },
+    { term: 'Squawk', def: 'A written record of a defect or discrepancy reported by the flight crew, entered into the aircraft technical log for maintenance to review and action.' },
+    { term: 'Maintenance release', def: 'A formal sign-off in the aircraft technical log by a licensed engineer certifying that maintenance work has been completed and the aircraft is airworthy.' },
+  ];
+
   return (
     <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Round indicator */}
@@ -281,6 +296,8 @@ function WorkloadPriorityCore({ rounds, onComplete }: { rounds: Round[]; onCompl
           {currentRound.context}
         </div>
       </div>
+
+      <TermGlossary entries={glossaryEntries} />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {items.map((task, idx) => {

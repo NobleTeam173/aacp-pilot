@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { EvidenceItem } from '../types';
+import { TermGlossary } from '../TermTip';
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 const C = {
@@ -233,6 +234,15 @@ export function MaintenanceInvestigation({ onComplete }: Props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 20 }}>
+      {/* Terminology glossary */}
+      <TermGlossary entries={[
+        { term: 'AME (Aircraft Maintenance Engineer)', def: 'A licensed professional authorized to certify that an aircraft is airworthy after inspection or repair. AMEs are licensed by Transport Canada and sign the aircraft maintenance release.' },
+        { term: 'Squawk / defect entry', def: 'A written record of a defect entered into the aircraft\'s technical log by a pilot or engineer. Each squawk must be assessed and either deferred (using the MEL) or repaired before the next flight.' },
+        { term: 'MEL (Minimum Equipment List)', def: 'An approved document that lists aircraft systems or items that may be deferred for repair — allowing the aircraft to continue operating under defined conditions.' },
+        { term: 'Cowling', def: 'The removable panel or cover that encloses an aircraft engine. Oil or fluid streaks on a cowling are a common sign of a developing leak.' },
+        { term: 'AD (Airworthiness Directive)', def: 'A mandatory inspection or repair order issued by Transport Canada or the aircraft manufacturer to address a known safety deficiency.' },
+      ]} />
+
       {/* Progress indicator */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {phases.map((p, i) => (

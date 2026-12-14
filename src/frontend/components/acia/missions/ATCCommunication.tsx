@@ -3,6 +3,7 @@ import type { EvidenceItem } from '../types';
 import { MissionReasoningResponse, type ReasoningQuestion } from './MissionReasoningResponse';
 import { ATCBriefing, type WMEvidence } from './ATCBriefing';
 import { interpretWMEvidence } from '../wmInterpreter';
+import { TermGlossary } from '../TermTip';
 
 // ── Color palette — aviation workstation ──────────────────────────────────────
 const C = {
@@ -820,6 +821,18 @@ function SetupScreen({ onReady }: { onReady: () => void }) {
           {micStatus === 'denied' && <div style={{ color: C.amberL, fontSize: 12, fontFamily: 'monospace' }}>MICROPHONE DENIED — TEXT MODE ONLY</div>}
           {micStatus === 'unavailable' && <div style={{ color: C.dim, fontSize: 12, fontFamily: 'monospace' }}>VOICE NOT SUPPORTED — TEXT MODE ONLY</div>}
         </div>
+
+        <TermGlossary
+          label="Aviation terminology — tap to expand"
+          entries={[
+            { term: 'ATC (Air Traffic Control)', def: 'The service that separates and sequences aircraft and provides safety information. Controllers work in towers, terminal control units (TCUs), and area control centres.' },
+            { term: 'TCU (Terminal Control Unit)', def: 'A radar facility that manages aircraft flying into and out of a busy terminal area — typically covering the area above and around a major airport up to cruise altitude.' },
+            { term: 'Squawk code', def: 'A four-digit code set on an aircraft\'s transponder so ATC radar can identify it. "Squawk 7700" is the universal emergency code.' },
+            { term: 'ATIS', def: 'Automatic Terminal Information Service — a recorded broadcast updated hourly with current weather and operational information for an airport, identified by a letter (e.g. Information Alpha).' },
+            { term: 'IFR / VFR', def: 'Instrument Flight Rules / Visual Flight Rules. IFR aircraft fly using instruments and are under positive radar control; VFR pilots navigate by sight and have more flexibility in uncontrolled airspace.' },
+            { term: 'Handoff', def: 'The process of transferring responsibility for an aircraft from one ATC sector or facility to another. The receiving controller accepts the aircraft and may issue a new frequency.' },
+          ]}
+        />
 
         <button onClick={onReady} style={{
           background: `linear-gradient(135deg, ${C.action}, ${C.actionH})`,

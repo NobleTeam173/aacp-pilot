@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { EvidenceItem } from '../types';
+import { TermGlossary } from '../TermTip';
 
 const C = {
   crimson: '#8F0909',
@@ -1021,6 +1022,14 @@ export function FlightOpsAssessment({ onComplete }: Props) {
 
   const panelContent = getPanelContent();
 
+  const flightGlossary = [
+    { term: 'METAR', def: 'Meteorological Aerodrome Report — a standardised weather observation for an airport, including wind speed, visibility, cloud cover and temperature.' },
+    { term: 'VMC / VFR', def: 'Visual Meteorological Conditions / Visual Flight Rules — weather conditions clear enough to allow pilots to navigate by sight rather than instruments alone.' },
+    { term: 'Dispatch', def: 'The airline operations team that monitors flights, provides updated weather and communicates time-sensitive information to the flight crew.' },
+    { term: 'Scheduled departure vs. block time', def: 'Scheduled departure is the published time the flight should leave the gate. Block time covers the full period from pushing back from the gate to arriving at destination.' },
+    { term: 'Operating minimum', def: 'The lowest weather conditions (visibility, cloud height) under which an aircraft is permitted to depart or land at a specific airport.' },
+  ];
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
 
@@ -1052,6 +1061,11 @@ export function FlightOpsAssessment({ onComplete }: Props) {
           reviewedIds={reviewedIds}
         />
       )}
+
+      {/* Terminology glossary */}
+      <div style={{ padding: '8px 14px 0', background: C.bg, borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` }}>
+        <TermGlossary entries={flightGlossary} />
+      </div>
 
       {/* Scenario interaction panel */}
       <div style={{ border: `1px solid ${C.border}`, borderTop: 'none', borderRadius: '0 0 10px 10px', background: C.bg, overflowY: 'auto', maxHeight: 460, padding: '14px 14px 10px' }}>

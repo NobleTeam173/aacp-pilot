@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import type { EvidenceItem } from '../types';
 import { MissionReasoningResponse, type ReasoningQuestion, type ReasoningResponses } from './MissionReasoningResponse';
+import { TermGlossary } from '../TermTip';
 
 // ── Color palette — engine / MRO facility ────────────────────────────────────
 const C = {
@@ -484,6 +485,15 @@ export function EngineIntelligence({ onComplete }: EngineIntelligenceProps) {
         label={currentScenario.label}
       />
       <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {scenarioIndex === 0 && (
+          <TermGlossary entries={[
+            { term: 'Gas turbine engine', def: 'The type of engine used in most commercial and military aircraft. It burns fuel to spin a turbine, which powers the compressor and generates thrust. Also called a jet engine or turbofan.' },
+            { term: 'Engine run-up', def: 'A ground test where the engine is run at various power settings after maintenance to verify correct operation before returning the aircraft to service.' },
+            { term: 'Borescope inspection', def: 'A visual inspection inside the engine using a small flexible camera (borescope) inserted through access ports. Used to check internal components for damage without fully disassembling the engine.' },
+            { term: 'Hot section', def: 'The part of the gas turbine engine that operates at the highest temperatures — includes the combustion chamber, turbine blades and nozzle. Subject to the most wear and strictest inspection limits.' },
+            { term: 'Torque check', def: 'Verifying that fasteners (bolts, nuts) are tightened to the correct specification using a calibrated torque wrench. Essential to prevent loosening under vibration.' },
+          ]} />
+        )}
         <ScenarioBrief>
           <p style={{ color: C.dimM, fontSize: 12, lineHeight: 1.6, margin: 0 }}>
             Scenario {scenarioIndex + 1} of {SCENARIOS.length} — Engine & Gas Turbine Systems facility. Read the situation carefully and respond in your own words.

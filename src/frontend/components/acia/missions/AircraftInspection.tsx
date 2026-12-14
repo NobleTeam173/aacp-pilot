@@ -1,6 +1,7 @@
 // v2 — Aircraft 214 overview
 import { useState, useRef, useCallback, lazy, Suspense } from 'react';
 import type { EvidenceItem } from '../types';
+import { TermGlossary } from '../TermTip';
 import { AircraftAssembly } from './AircraftAssembly';
 import {
   IMG_OVERVIEW,
@@ -389,6 +390,14 @@ function AircraftInspectionGeneral({ sessionId, onComplete }: { sessionId?: stri
           <div style={{ background: '#0f1a0f', border: '1px solid #1a3a1a', borderRadius: 12, padding: '10px 16px', color: '#86efac', fontSize: 13 }}>
             Tap each zone on the aircraft to inspect it. Report all findings before departure. A thorough walkaround covers every zone — you may submit once 8 or more zones are checked.
           </div>
+
+          <TermGlossary entries={[
+            { term: 'Pre-flight walkaround', def: 'A visual inspection pilots and engineers do before every flight, walking around the aircraft to check for visible damage, leaks, unsecured panels, and correct fluid levels.' },
+            { term: 'Pitot tube', def: 'A small probe on the aircraft that measures airspeed by sensing air pressure. If blocked (by ice, insects or a cover left on), the airspeed indicator will give a dangerously wrong reading.' },
+            { term: 'Control surfaces', def: 'The moveable parts of the wings and tail (ailerons, elevators, rudder) that control the aircraft\'s direction. They must move freely and lock at neutral before flight.' },
+            { term: 'Tire condition', def: 'Tires are checked for correct pressure and visible wear or damage. Under-inflated or damaged tires can fail on takeoff or landing.' },
+            { term: 'FOD (Foreign Object Debris)', def: 'Any object on the apron, taxiway or runway that could be ingested by an engine or damage the aircraft. Engineers check for FOD around and under the aircraft before departure.' },
+          ]} />
 
           {/* View mode toggle */}
           <div style={{ display: 'flex', gap: 8, alignSelf: 'flex-start' }}>
