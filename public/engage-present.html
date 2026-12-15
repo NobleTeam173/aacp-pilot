@@ -135,7 +135,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* slides (deck mode) */
 .slide{grid-column:1;grid-row:1;z-index:2;position:relative;background:#000;display:grid;place-items:center;overflow:hidden}
 .slide[hidden]{display:none}
-.slide img{width:100%;height:100%;object-fit:contain;display:block}
+.slide img,.slide video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.slide img[hidden],.slide video[hidden]{display:none}
+.vhint{position:absolute;left:50%;bottom:clamp(14px,2vw,30px);transform:translateX(-50%);background:rgba(8,2,10,.85);border:1px solid #80011f;border-radius:999px;padding:8px 18px;font-weight:600;font-size:clamp(13px,1vw,16px);pointer-events:none}
+.vhint[hidden]{display:none}
 .sjoin{position:absolute;top:clamp(10px,1.6vw,26px);right:clamp(10px,1.6vw,26px);display:flex;align-items:center;gap:12px;background:rgba(8,2,10,.9);border:1px solid #80011f;border-radius:14px;padding:10px 14px 10px 10px;color:var(--ink);font-size:clamp(13px,1vw,17px);line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sjoin svg{width:clamp(64px,5.4vw,96px);height:auto;background:#fff;border-radius:6px;padding:4px}
 .sjoin b{display:block;font-family:Fraunces,serif;font-size:1.15em}
@@ -154,7 +157,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </head>
 <body>
 <section class="stage" id="stage" aria-live="polite"></section>
-<section class="slide" id="slide" hidden aria-label="Slide"><img id="slideImg" alt=""><div class="sjoin" id="sjoin" hidden></div></section>
+<section class="slide" id="slide" hidden aria-label="Slide"><img id="slideImg" alt=""><video id="slideVid" playsinline preload="auto" hidden></video><div class="vhint" id="vhint" hidden>Press P or click to play the video</div><div class="sjoin" id="sjoin" hidden></div></section>
 <aside class="ctl" id="ctl" aria-label="Presenter controls">
   <header><h2 id="ttl">AACP™ Engage</h2><div class="meta" id="meta">Connecting…</div></header>
   <div class="row">
@@ -513,6 +516,7 @@ async function loadDeck() {
   $('thumbs').innerHTML = D.slides.map((sl, i) => `<button type="button" data-s="${i}" class="${sl.q ? 'q' : ''}" title="Slide ${i + 1}${sl.q ? ' · audience question' : ''}"><img loading="lazy" src="${src(i)}" alt=""><span>${i + 1}</span></button>`).join('');
   // Fetch every slide up front so changes are instant even on a slow venue network.
   D.slides.forEach((_, i) => { const im = new Image(); im.src = src(i); });
+  const v = D.slides.find(sl => sl.video); if (v) { $('slideVid').src = `/engage-slides/${deckId}/${encodeURIComponent(v.video)}`; $('slideVid').load(); }
 }
 // The question linked to a slide: matched by its wording, else by its number.
 function qForSlide(i) {
@@ -523,7 +527,13 @@ function goSlide(i) {
   if (!D || !S) return;
   slideIdx = Math.max(0, Math.min(D.slides.length - 1, i)); showJoin = false;
   local?.setItem(slideStore, String(slideIdx));
+  const vid = $('slideVid');
+  if (D.slides[slideIdx].video) { vid.currentTime = 0; vid.play().catch(() => {}); } else vid.pause();
   render();
+}
+function toggleVideo() {
+  const vid = $('slideVid'); if (!D?.slides[slideIdx]?.video) return;
+  vid.paused ? vid.play().catch(() => {}) : vid.pause();
 }
 // Show the slide image unless this slide's live question is on screen (or the join screen is up).
 function renderSlide() {
@@ -534,6 +544,10 @@ function renderSlide() {
   $('slide').hidden = !show;
   if (show) {
     const src = D.src(slideIdx); if ($('slideImg').getAttribute('src') !== src) $('slideImg').src = src;
+    const isVid = !!sl.video, vid = $('slideVid');
+    $('slideImg').hidden = isVid; vid.hidden = !isVid;
+    if (isVid && vid.getAttribute('poster') !== src) vid.poster = src;
+    $('vhint').hidden = !(isVid && vid.paused && vid.currentTime === 0);
     $('slideImg').alt = `Slide ${slideIdx + 1} of ${D.slides.length}`;
     const sj = $('sjoin'); sj.hidden = !(q && live);
     if (q && live) setHtml(sj, `${QR.svg(joinUrl)}<div><b>Share your thoughts</b>${esc(joinShort)} · Code <strong>${esc(code)}</strong><br>${plural(q.responses, 'response', 'responses')}</div>`);
@@ -554,6 +568,8 @@ else {
   const step = d => D ? goSlide(slideIdx + d) : activate(curIdx() + d);
   $('next').onclick = () => step(1);
   $('prev').onclick = () => step(-1);
+  $('slideVid').onclick = toggleVideo;
+  ['play', 'pause', 'ended'].forEach(ev => $('slideVid').addEventListener(ev, () => { if (D) $('vhint').hidden = !($('slideVid').paused && $('slideVid').currentTime === 0); }));
   $('thumbs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) goSlide(+b.dataset.s); };
   $('res').onclick = () => control({ action: S.showResults ? 'hide' : 'show' });
   $('lobby').onclick = () => { showJoin = true; control({ action: 'activate', questionId: null }); };
@@ -586,6 +602,7 @@ else {
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || (D && e.key === ' ')) { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
     else if (e.key === 'r' || e.key === 'R') $('res').click();
+    else if (D && (e.key === 'p' || e.key === 'P')) toggleVideo();
     else if (e.key === 'c' || e.key === 'C') toggleCtl();
     else if (e.key === 'f' || e.key === 'F') $('fs').click();
   });
