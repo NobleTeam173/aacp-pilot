@@ -130,12 +130,31 @@ button:disabled{opacity:.4;cursor:default}
 body.full .peek{display:block}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto;height:auto}.stage{min-height:100vh}.ctl{border-left:0;border-top:1px solid var(--line)}.welcome{grid-template-columns:1fr}}
+.stage{grid-column:1;grid-row:1}
+.ctl{grid-column:2;grid-row:1}
+/* slides (deck mode) */
+.slide{grid-column:1;grid-row:1;z-index:2;position:relative;background:#000;display:grid;place-items:center;overflow:hidden}
+.slide[hidden]{display:none}
+.slide img{width:100%;height:100%;object-fit:contain;display:block}
+.sjoin{position:absolute;top:clamp(10px,1.6vw,26px);right:clamp(10px,1.6vw,26px);display:flex;align-items:center;gap:12px;background:rgba(8,2,10,.9);border:1px solid #80011f;border-radius:14px;padding:10px 14px 10px 10px;color:var(--ink);font-size:clamp(13px,1vw,17px);line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sjoin svg{width:clamp(64px,5.4vw,96px);height:auto;background:#fff;border-radius:6px;padding:4px}
+.sjoin b{display:block;font-family:Fraunces,serif;font-size:1.15em}
+.sjoin strong{color:var(--gold);letter-spacing:.06em}
+.sjoin[hidden]{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;max-height:200px;overflow:auto;border-bottom:1px solid var(--line)}
+.thumbs[hidden]{display:none}
+.thumbs button{position:relative;padding:0;min-height:0;border-radius:6px;overflow:hidden;border:2px solid transparent;background:#000;aspect-ratio:16/9}
+.thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button.cur{border-color:var(--gold)}
+.thumbs button.q::after{content:"";position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#e05575;box-shadow:0 0 0 2px #000}
+.thumbs button span{position:absolute;left:3px;bottom:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+@media(max-width:900px){.ctl{grid-column:1;grid-row:auto}.slide{min-height:56vw}body{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto;height:auto}.stage{min-height:100vh}.ctl{border-left:0;border-top:1px solid var(--line)}.welcome{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <section class="stage" id="stage" aria-live="polite"></section>
+<section class="slide" id="slide" hidden aria-label="Slide"><img id="slideImg" alt=""><div class="sjoin" id="sjoin" hidden></div></section>
 <aside class="ctl" id="ctl" aria-label="Presenter controls">
   <header><h2 id="ttl">AACP™ Engage</h2><div class="meta" id="meta">Connecting…</div></header>
   <div class="row">
@@ -156,6 +175,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button type="button" id="report">Results report</button>
   </div>
   <p class="msg" id="msg" role="status"></p>
+  <div class="thumbs" id="thumbs" hidden aria-label="Slides"></div>
   <div class="list" id="list"></div>
   <div class="mod" id="mod" hidden></div>
   <div class="row">
@@ -248,6 +268,11 @@ if (!key) key = store?.getItem('engage-key-' + code) || '';
 if (key) store?.setItem('engage-key-' + code, key);
 
 let S = null, timer = null, busy = false, lastStageKey = '';
+// Deck mode (?deck=ID): slide images from /engage-slides/ID/, with questions linked to slides.
+const deckId = (new URLSearchParams(location.search).get('deck') || '').replace(/[^A-Za-z0-9_-]/g, '');
+let D = null, slideIdx = 0, showJoin = false;
+const local = (() => { try { return localStorage; } catch { return null; } })();
+const slideStore = `engage-slide-${code}-${deckId}`;
 const setHtml = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
 // On the live site, QR codes and on-screen text use the short engage.… address.
 // Use the short engage.… address only when the presenter screen itself was opened
@@ -461,6 +486,7 @@ function render() {
     mod.hidden = false;
     setHtml(mod, `<h3>Moderate responses (only you see this list)</h3>` + S.results.responses.slice(0, 60).map(x => `<div class="${x.hidden ? 'off' : ''}"><span>${esc(x.text)}</span><button type="button" data-r="${esc(x.id)}" data-h="${x.hidden ? 0 : 1}">${x.hidden ? 'Restore' : 'Hide'}</button></div>`).join(''));
   } else mod.hidden = true;
+  if (D) renderSlide();
 }
 
 async function refresh() {
@@ -472,17 +498,71 @@ async function refresh() {
   timer = setTimeout(refresh, 2000);
 }
 
+async function loadDeck() {
+  if (!deckId) return;
+  try {
+    const r = await fetch(`/engage-slides/${deckId}/deck.json`, { cache: 'no-cache' });
+    if (!r.ok) throw new Error();
+    D = await r.json();
+    if (!Array.isArray(D.slides) || !D.slides.length) throw new Error();
+  } catch { D = null; $('msg').textContent = 'The slides could not be loaded. Questions still work.'; return; }
+  slideIdx = Math.max(0, Math.min(D.slides.length - 1, parseInt(local?.getItem(slideStore), 10) || 0));
+  const src = i => `/engage-slides/${deckId}/${encodeURIComponent(D.slides[i].src)}`;
+  D.src = src;
+  $('thumbs').hidden = false;
+  $('thumbs').innerHTML = D.slides.map((sl, i) => `<button type="button" data-s="${i}" class="${sl.q ? 'q' : ''}" title="Slide ${i + 1}${sl.q ? ' · audience question' : ''}"><img loading="lazy" src="${src(i)}" alt=""><span>${i + 1}</span></button>`).join('');
+  // Fetch every slide up front so changes are instant even on a slow venue network.
+  D.slides.forEach((_, i) => { const im = new Image(); im.src = src(i); });
+}
+// The question linked to a slide: matched by its wording, else by its number.
+function qForSlide(i) {
+  const sl = D?.slides[i]; if (!sl?.q || !S) return null;
+  return S.questions.find(x => x.prompt === sl.q.prompt) || S.questions[sl.q.n - 1] || null;
+}
+function goSlide(i) {
+  if (!D || !S) return;
+  slideIdx = Math.max(0, Math.min(D.slides.length - 1, i)); showJoin = false;
+  local?.setItem(slideStore, String(slideIdx));
+  render();
+}
+// Show the slide image unless this slide's live question is on screen (or the join screen is up).
+function renderSlide() {
+  const sl = D.slides[slideIdx], q = qForSlide(slideIdx), live = !!q && q.id === S.activeQuestionId;
+  // Keep the linked question open for the room whenever its slide is up.
+  if (q && !live && !showJoin && S.status === 'open' && !busy) control({ action: 'activate', questionId: q.id });
+  const show = !showJoin && S.status === 'open' && (!q || (sl.show === 'slide' && !(live && S.showResults)));
+  $('slide').hidden = !show;
+  if (show) {
+    const src = D.src(slideIdx); if ($('slideImg').getAttribute('src') !== src) $('slideImg').src = src;
+    $('slideImg').alt = `Slide ${slideIdx + 1} of ${D.slides.length}`;
+    const sj = $('sjoin'); sj.hidden = !(q && live);
+    if (q && live) setHtml(sj, `${QR.svg(joinUrl)}<div><b>Share your thoughts</b>${esc(joinShort)} · Code <strong>${esc(code)}</strong><br>${plural(q.responses, 'response', 'responses')}</div>`);
+  }
+  $('thumbs').querySelectorAll('[data-s]').forEach(b => b.classList.toggle('cur', +b.dataset.s === slideIdx));
+  $('thumbs').querySelector('.cur')?.scrollIntoView({ block: 'nearest' });
+  $('prev').disabled = slideIdx === 0; $('next').disabled = slideIdx === D.slides.length - 1;
+  $('prev').textContent = '← Previous slide'; $('next').textContent = 'Next slide →';
+  $('meta').textContent += ` · slide ${slideIdx + 1} of ${D.slides.length}`;
+}
+
 function activate(i) { const q = S.questions[i]; if (q) control({ action: 'activate', questionId: q.id }); }
 function curIdx() { return S ? S.questions.findIndex(x => x.id === S.activeQuestionId) : -1; }
 
 if (!code) keyForm('Open this page with ?c=SESSIONCODE in the address.');
 else if (!key) keyForm();
 else {
-  $('next').onclick = () => activate(curIdx() + 1);
-  $('prev').onclick = () => activate(curIdx() - 1);
+  const step = d => D ? goSlide(slideIdx + d) : activate(curIdx() + d);
+  $('next').onclick = () => step(1);
+  $('prev').onclick = () => step(-1);
+  $('thumbs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) goSlide(+b.dataset.s); };
   $('res').onclick = () => control({ action: S.showResults ? 'hide' : 'show' });
-  $('lobby').onclick = () => control({ action: 'activate', questionId: null });
-  $('list').onclick = e => { const b = e.target.closest('[data-q]'); if (b) control({ action: 'activate', questionId: b.dataset.q }); };
+  $('lobby').onclick = () => { showJoin = true; control({ action: 'activate', questionId: null }); };
+  $('list').onclick = e => {
+    const b = e.target.closest('[data-q]'); if (!b) return;
+    const at = D ? D.slides.findIndex((_, i) => qForSlide(i)?.id === b.dataset.q) : -1;
+    if (at >= 0) { slideIdx = at; local?.setItem(slideStore, String(at)); showJoin = false; }
+    control({ action: 'activate', questionId: b.dataset.q });
+  };
   $('mod').onclick = e => { const b = e.target.closest('[data-r]'); if (b) control({ action: b.dataset.h === '1' ? 'hideResponse' : 'unhideResponse', responseId: b.dataset.r }); };
   $('clear').onclick = async () => { const q = S.questions[curIdx()]; if (q && await confirmBox(`Delete all ${q.responses} responses to question ${q.number}? This cannot be undone. Export CSV first if you need them.`)) control({ action: 'clearQuestion', questionId: q.id }); };
   $('close').onclick = async () => { if (S.status !== 'open') return control({ action: 'open' }); if (await confirmBox('End the session? Participants will see a thank-you screen and can no longer respond.')) control({ action: 'close' }); };
@@ -503,13 +583,13 @@ else {
   $('fs').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch { $('msg').textContent = 'Full screen is not available here.'; } };
   document.addEventListener('keydown', e => {
     if (!S || e.target.matches('input,textarea') || $('dlg').open) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); activate(curIdx() + 1); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); activate(curIdx() - 1); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (D && e.key === ' ')) { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
     else if (e.key === 'r' || e.key === 'R') $('res').click();
     else if (e.key === 'c' || e.key === 'C') toggleCtl();
     else if (e.key === 'f' || e.key === 'F') $('fs').click();
   });
-  refresh();
+  loadDeck().finally(refresh);
 }
 }
 </script>
