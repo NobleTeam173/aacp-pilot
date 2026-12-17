@@ -146,7 +146,7 @@ const SECURITY_HEADERS = {
 // super_admin: invite/remove admins, view admin audit activity, initiate MFA resets
 // admin: approve registrations, view all participants, manage assessments
 // New registrations for non-admin roles start with status 'pending' until admin approves
-const MFA_ENFORCED_ROLES  = new Set(['super_admin', 'admin', 'employer', 'postsecondary']);
+const MFA_ENFORCED_ROLES  = new Set(['super_admin', 'admin', 'coach', 'employer', 'postsecondary']);
 const VALID_ROLES = new Set(['youth', 'participant', 'employer', 'postsecondary', 'admin', 'super_admin']);
 const ADMIN_ROLES = new Set(['admin', 'super_admin']); // roles with dashboard access
 
