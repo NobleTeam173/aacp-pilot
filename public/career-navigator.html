@@ -3944,6 +3944,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   <div style="margin-top:28px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)" id="pilotBox">
     <p style="font-size:13px;font-weight:600;margin-bottom:4px">Have an access code?</p>
     <p style="font-size:12px;color:var(--fg3);line-height:1.6;margin-bottom:14px">If you have an access code from your school, a program or AACP™, enter it here to add complimentary Premium access to your account — no credit card required. You’ll need to be signed in.</p>
+    <div id="pilotNote" role="status" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--crimson);border-radius:var(--radius-sm);background:var(--surface);font-size:12px;line-height:1.6;color:var(--fg2)"></div>
     <div id="pilotForm" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;gap:8px">
         <input id="pilotCode" type="text" placeholder="Access code" autocomplete="off" spellcheck="false"
@@ -5442,7 +5443,74 @@ function ntHandleUrl() {
   if (n && navShareToken()) setTimeout(function () { if (n === 'prefs') ntOpenPrefs(); else ntToggle(true); }, 900);
   if (un || n) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 }
-function ntAfterLogin() { ntLoad(); npLoad(); ntHandleUrl(); }
+function ntAfterLogin() { ntLoad(); npLoad(); ntHandleUrl(); acShowPending(); }
+
+// ── Share links for access codes: careers…/career-navigator.html?code=AACP-TRY14 ──
+// The code is kept on this device (up to 7 days) so it survives sign-up and email
+// verification, then fills in the access-code box. Students still press Activate themselves.
+var AC_KEY = 'cnPendingAccessCode';
+function acClean(v) { v = String(v || '').trim().toUpperCase(); return /^[A-Z0-9][A-Z0-9-]{2,63}$/.test(v) ? v : ''; }
+function acPending() {
+  try {
+    var o = JSON.parse(localStorage.getItem(AC_KEY) || 'null');
+    if (o && acClean(o.code) && Date.now() - o.at < 7 * 864e5) return o.code;
+    localStorage.removeItem(AC_KEY);
+  } catch (e) {}
+  return '';
+}
+function acClear() { try { localStorage.removeItem(AC_KEY); } catch (e) {} }
+function acCaptureFromUrl() {
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { return ''; }
+  var raw = q.get('code'); if (raw === null) return '';
+  var code = acClean(raw);
+  if (code) { try { localStorage.setItem(AC_KEY, JSON.stringify({ code: code, at: Date.now() })); } catch (e) {} }
+  q.delete('code');
+  try { var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) {}
+  return code;
+}
+function acShowPending(tries) {
+  var code = acPending(); if (!code) return;
+  var picker = document.getElementById('rolePicker');
+  if (picker && picker.style.display === 'block') { if ((tries || 0) < 300) setTimeout(function () { acShowPending((tries || 0) + 1); }, 1000); return; }
+  var box = document.getElementById('pilotBox'), input = document.getElementById('pilotCode'), note = document.getElementById('pilotNote');
+  if (!box || !input || !note) return;
+  if (document.getElementById('pilotForm').style.display === 'none') return;
+  var signedIn = !!navShareToken();
+  showTab('subscribe');
+  input.value = code;
+  note.textContent = '';
+  var b = document.createElement('strong'); b.textContent = code;
+  if (signedIn) {
+    note.append('Your access code ', b, ' is ready. Press Activate to add complimentary Premium access to your account.');
+  } else {
+    note.append('Your access code ', b, ' is saved. ');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = 'Create a free account or sign in';
+    btn.style.cssText = 'background:none;border:none;padding:0;color:var(--crimson);font-weight:600;font-size:12px;cursor:pointer;text-decoration:underline';
+    btn.onclick = function () { showAuthGate('welcome'); };
+    note.append(btn, ' and it will be waiting here for you.');
+  }
+  note.style.display = '';
+  if (!signedIn) acGateNote(code);
+  setTimeout(function () { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); } }, 300);
+}
+// The sign-in screen covers the page for signed-out visitors, so say there too that the code is saved.
+function acGateNote(code) {
+  var sub = document.getElementById('authGateSub'); if (!sub) return;
+  var el = document.getElementById('acGateNote');
+  if (!el) {
+    el = document.createElement('p'); el.id = 'acGateNote'; el.setAttribute('role', 'status');
+    el.style.cssText = 'margin:14px auto 0;max-width:340px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--crimson);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;line-height:1.55;color:var(--fg2);text-align:left';
+    sub.insertAdjacentElement('afterend', el);
+  }
+  el.textContent = '';
+  var b = document.createElement('strong'); b.textContent = code;
+  el.append('Your access code ', b, ' is saved. Create a free account or sign in, and it will be ready for you to activate.');
+}
+var acFresh = acCaptureFromUrl();   // read the link right away, before sign-in finishes
+window.addEventListener('DOMContentLoaded', function () {
+  if (acFresh && !navShareToken()) setTimeout(function () { acShowPending(); }, 600);
+});
 // Unsubscribe links work without signing in.
 window.addEventListener('DOMContentLoaded', function () { if (/[?&]unsubscribe=/.test(location.search) && !navShareToken()) ntHandleUrl(); });
 
@@ -7714,10 +7782,13 @@ async function redeemPilotCode() {
         ? 'Please sign in to your Career Navigator account first, then enter your code.'
         : (data.error || 'Could not activate code. Please try again.');
       errEl.style.display = '';
+      if (res.status === 400 || res.status === 409) acClear();
       btn.disabled = false; btn.textContent = 'Activate';
       return;
     }
     navigatorPlan = data.plan || 'premium_student';
+    acClear();
+    var pn = document.getElementById('pilotNote'); if (pn) pn.style.display = 'none';
     document.getElementById('pilotForm').style.display = 'none';
     const ends = data.accessEnds ? new Date(data.accessEnds) : null;
     if (ends && !isNaN(ends)) {
