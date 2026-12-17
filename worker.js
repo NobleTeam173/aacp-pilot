@@ -4449,7 +4449,10 @@ async function handleLogin(request, env) {
   const accessSecret  = requireSecret(env, 'AACP_ACCESS_TOKEN_SECRET');
   const refreshSecret = requireSecret(env, 'AACP_REFRESH_TOKEN_SECRET');
 
-  const basePayload = { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId };
+  // mfa/authAt: marks a sign-in completed with two-step verification (Career Navigator admin requires it).
+  const mfaVerified = !!user.mfaEnabled && !testMode && !isPilotAccount;
+  const basePayload = { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId,
+    ...(mfaVerified ? { mfa: true, authAt: Math.floor(Date.now() / 1000) } : {}) };
   const accessToken  = await createJwt({ ...basePayload, tokenType: 'access'  }, accessSecret,  ACCESS_EXPIRES_SEC);
 
   _step = 'jwt-refresh';
@@ -4501,13 +4504,14 @@ async function handleRefresh(request, env) {
 
   const accessSecret   = requireSecret(env, 'AACP_ACCESS_TOKEN_SECRET');
   const refreshSecret2 = requireSecret(env, 'AACP_REFRESH_TOKEN_SECRET');
+  const mfaClaims = payload.mfa === true && payload.authAt ? { mfa: true, authAt: payload.authAt } : {};
   const accessToken = await createJwt(
-    { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId, tokenType: 'access' },
+    { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId, ...mfaClaims, tokenType: 'access' },
     accessSecret, ACCESS_EXPIRES_SEC,
   );
 
   // Rotate refresh token — revoke old, issue new; store only hash of new token
-  const basePayload2 = { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId };
+  const basePayload2 = { sub: user.id, email: user.email, role: user.role, cohortId: user.cohortId, ...mfaClaims };
   const newRefreshToken = await createJwt({ ...basePayload2, tokenType: 'refresh' }, refreshSecret2, REFRESH_EXPIRES_SEC);
   const newRefreshHash = await hashTokenForStorage(newRefreshToken);
   const newExpiresAt = Math.floor(Date.now() / 1000) + REFRESH_EXPIRES_SEC;
@@ -10823,7 +10827,9 @@ async function handleAuditLogs(request, user, env) {
   const action     = url.searchParams.get('action');
   const entityType = url.searchParams.get('entityType');
 
-  let query = 'SELECT * FROM audit_log WHERE 1=1';
+  // System boundary: Career Navigator activity (navigator_* actions, Career Navigator accounts) is not shown here.
+  let query = `SELECT * FROM audit_log WHERE action NOT LIKE 'navigator%' AND action NOT LIKE 'admin_view_navigator%' AND action NOT LIKE 'admin_gateway%'
+    AND (user_id IS NULL OR user_id NOT IN (SELECT id FROM users WHERE role IN (${NAVIGATOR_ROLES_SQL})))`;
   const params = [];
   if (userId)     { query += ' AND user_id = ?';     params.push(userId); }
   if (action)     { query += ' AND action = ?';      params.push(action); }
@@ -16312,10 +16318,14 @@ async function handleConsentStore(request, env, sub) {
 
 // GET /admin/navigator-consent?user_id= — super-admin only, on AWS (restricted administrative access).
 async function handleAdminNavigatorConsent(request, user, env) {
-  const g = requireRole(user, 'super_admin'); if (g) return g;
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
   if (env.CONSENT_STORE_ROLE !== 'store') return err('Consent records are only available on the AWS Canada backend.', 404);
-  const userId = new URL(request.url).searchParams.get('user_id');
+  const cu = new URL(request.url);
+  const userId = cu.searchParams.get('user_id');
   if (!userId) return err('user_id required');
+  const preq = await ensureNavAdminTables(env.DB).then(() => env.DB.prepare(`SELECT reference FROM navigator_privacy_requests WHERE target_user_id = ? AND status IN ('open','identity_verified')`).bind(userId).first()).catch(() => null);
+  if (!preq) return err('Consent history is only available for an open privacy request on this account.', 403);
+  await navAdminAudit(env, user, 'consent_history_view', { purpose: 'privacy_request', ticket: preq.reference, outcome: 'viewed', target: userId });
   await ensureConsentStore(env.DB);
   const [hist, reqs, pol] = await Promise.all([
     env.DB.prepare(`SELECT consent_type, status, policy_version, source, details, recorded_at FROM consent_records WHERE user_id = ? ORDER BY recorded_at ASC`).bind(userId).all(),
@@ -16610,6 +16620,15 @@ async function handleNavigatorAccountDelete(request, user, env, ctx) {
   const pw = await verifyPassword(String(body.password), row.password_hash);
   if (!pw.valid) return err('That password is incorrect. If you never set one, use “Forgot password” on the sign-in screen first.', 401);
 
+  const fail = await eraseNavigatorAccount(env, row, ctx, 'self');
+  if (fail) return fail;
+  return json({ deleted: true });
+}
+
+// Erases a Career Navigator account (self-service deletion, or a verified privacy request).
+// Returns null when done, or an error Response if billing could not be stopped (nothing erased).
+async function eraseNavigatorAccount(env, row, ctx, by) {
+  const db = env.DB;
   // Stop billing before erasing anything.
   const sub = await db.prepare(`SELECT stripe_subscription_id, status FROM navigator_subscriptions WHERE user_id = ?`).bind(row.id).first().catch(() => null);
   if (sub?.stripe_subscription_id && !['canceled', 'cancelled'].includes(sub.status)) {
@@ -16658,10 +16677,10 @@ async function handleNavigatorAccountDelete(request, user, env, ctx) {
 
   // Keep the audit trail, minus personal details.
   await run(`UPDATE audit_log SET details = ? WHERE user_id = ?`, JSON.stringify({ redacted: 'account_deleted' }), row.id);
-  await audit(db, 'navigator_account_delete', row.id, 'user', { by: 'self' });
+  await audit(db, 'navigator_account_delete', row.id, 'user', { by });
 
   if (ctx) fireEmail(ctx, emailNavigatorAccountDeleted(env, { email: originalEmail }), 'navigator_account_deleted');
-  return json({ deleted: true });
+  return null;
 }
 
 // POST /navigator/auth/login — navigator-specific login with email verification enforcement
@@ -16686,6 +16705,13 @@ async function handleNavigatorAuthLogin(request, env) {
   if (pwResult.needsRehash) {
     const newHash = await hashPassword(body.password);
     await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, user.id).run().catch(() => {});
+  }
+  // Career Navigator sign-in is for Career Navigator accounts only. Admin and AACP Main accounts get the
+  // same answer as a wrong password: no password-only admin session, no cross-product account discovery.
+  if (!NAVIGATOR_ROLES.has(user.role)) {
+    await recordAttempt(env.DB, `nav_login:${email}`, false);
+    await recordAttempt(env.DB, `nav_login_ip:${clientIp}`, false);
+    return err('Invalid email or password.', 401);
   }
   if (user.status !== 'active') return err('Your account is not active. Please contact AACP for assistance.', 403);
 
@@ -16727,7 +16753,7 @@ async function handleNavigatorVerifyEmail(request, env) {
      WHERE ev.code_hash = ? AND ev.expires_at > ? AND ev.verified_at IS NULL`
   ).bind(tokenHash, now).first();
 
-  if (!row) return err('Invalid or expired verification link. Please request a new one.', 400);
+  if (!row || !NAVIGATOR_ROLES.has(row.role)) return err('Invalid or expired verification link. Please request a new one.', 400);
 
   await env.DB.prepare(`UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?`).bind(now, row.user_id).run();
   await env.DB.prepare(`UPDATE email_verifications SET verified_at = ? WHERE id = ?`).bind(now, row.id).run();
@@ -16881,72 +16907,429 @@ async function handleAdminNavigatorDashboard(request, user, env) {
     `).all(),
   ]);
 
-  return json({ plans: plans.results, pilotCodes: pilotCodes.results });
+  return json({ plans: (plans.results || []).map(r => ({ ...r, count: navSup(r.count) })), pilotCodes: pilotCodes.results, suppressBelow: NAV_SUPPRESS_BELOW });
 }
 
-// GET /admin/navigator/lookup?q=<exact email or AACP Student ID> — support lookup (admin only).
-// One account at a time, exact match only, Career Navigator accounts only, and every lookup is
-// audited. Returns account status only — never career plans, interests, ACIA activity or sharing.
-async function handleAdminNavigatorLookup(request, user, env) {
-  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
-  const q = String(new URL(request.url).searchParams.get('q') ?? '').trim();
-  if (!q || q.length > 254) return err('Enter an exact email address or AACP™ Student ID.');
-  const key = `nav_admin_lookup:${user.sub}`;
-  if (await countAllAttempts(env.DB, key, 60 * 60 * 1000) >= 60) return err('Too many lookups. Please try again later.', 429);
-  await recordAttempt(env.DB, key, true);
+// ── Career Navigator administration: least privilege, two-step sign-in, audit ──────────────
+// Career Navigator serves children and minors. Admins see aggregated figures only; one account
+// at a time through Account Support Lookup (exact match, documented reason, audited). No user
+// lists, exports, activity feeds or impersonation. See docs/career-navigator-admin-privacy.md.
+const NAV_ADMIN_PERMISSIONS = ['dashboard', 'support_lookup', 'privacy_requests', 'owner'];
+const NAV_ADMIN_GRANT_DAYS = 90;          // permissions lapse unless an owner re-confirms them
+const NAV_ADMIN_SESSION_MAX_SEC = 12 * 60 * 60; // a two-step sign-in is good for 12 hours at most
+const NAV_SUPPRESS_BELOW = 10;            // student-population counts 1–9 are shown as "<10"
+const NAV_SUPPORT_REASONS = {
+  account_activation: 'Account activation', subscription: 'Subscription', access_code: 'Discount or invitation code',
+  email_verification: 'Email verification', parental_approval: 'Parental approval', sign_in: 'Sign-in / authentication',
+  privacy_inquiry: 'Privacy inquiry', deletion_request: 'Account deletion request',
+};
+const NAV_PRIVACY_TYPES = { access: 'Access to personal information', correction: 'Correction', consent_withdrawal: 'Consent withdrawal', deletion: 'Account deletion' };
+const NAV_PRIVACY_ID_METHODS = {
+  registered_email: 'Reply from the registered email address', signed_in: 'Request made while signed in to the account',
+  guardian_form: 'Parent/guardian on file confirmed through the authorization process', documented_other: 'Other documented verification',
+};
+const NAV_LOOKUP_LIMITS = { perHour: 60, perDay: 200, missesPerHour: 10 };
+let navAdminTablesReady = false;
+async function ensureNavAdminTables(db) {
+  if (navAdminTablesReady) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_admin_permissions (
+      user_id TEXT NOT NULL, permission TEXT NOT NULL, granted_by TEXT NOT NULL, granted_at TEXT NOT NULL,
+      reviewed_at TEXT NOT NULL, expires_at TEXT NOT NULL, revoked_at TEXT, revoked_by TEXT,
+      PRIMARY KEY (user_id, permission))`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_admin_audit (
+      id TEXT PRIMARY KEY, at TEXT NOT NULL, admin_user_id TEXT NOT NULL, action TEXT NOT NULL,
+      purpose TEXT, ticket_ref TEXT, outcome TEXT, target_user_id TEXT, details TEXT, sig TEXT NOT NULL)`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_admin_audit_admin_at ON navigator_admin_audit (admin_user_id, at)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_privacy_requests (
+      id TEXT PRIMARY KEY, reference TEXT NOT NULL, request_type TEXT NOT NULL, target_user_id TEXT NOT NULL,
+      channel TEXT, ticket_ref TEXT, status TEXT NOT NULL, identity_method TEXT, identity_verified_by TEXT,
+      identity_verified_at TEXT, outcome TEXT, created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL, closed_by TEXT, closed_at TEXT)`).run();
+  navAdminTablesReady = true;
+}
+const navSup = n => { n = Number(n) || 0; return n === 0 ? 0 : n < NAV_SUPPRESS_BELOW ? `<${NAV_SUPPRESS_BELOW}` : n; };
+const navMaskEmail = e => String(e || '').replace(/^(.{1,2})([^@]*)(@.+)$/, (m, a, b, c) => a + '•'.repeat(Math.min(6, Math.max(2, b.length))) + c);
+// Free text from admins: keep it short and drop anything that looks like an email or phone number.
+const navCleanNote = (t, max = 200) => String(t ?? '').replace(/[^\S\n]+/g, ' ').trim()
+  .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email removed]').replace(/\+?\d[\d ().-]{7,}\d/g, '[number removed]').slice(0, max);
+const navCleanTicket = t => { const v = String(t ?? '').trim(); return /^[A-Za-z0-9#._-]{2,40}$/.test(v) ? v : null; };
 
+// Each audit row is signed (HMAC) so any later alteration shows up in the integrity check.
+async function navAuditSig(env, r) {
+  const key = await importHmacKey((env.AACP_ACCESS_TOKEN_SECRET || '') + ':navigator-admin-audit', 'sign');
+  const data = JSON.stringify([r.id, r.at, r.admin_user_id, r.action, r.purpose ?? null, r.ticket_ref ?? null, r.outcome ?? null, r.target_user_id ?? null, r.details ?? null]);
+  return bytesToHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data)));
+}
+async function navAdminAudit(env, user, action, { purpose = null, ticket = null, outcome = null, target = null, details = null } = {}) {
+  await ensureNavAdminTables(env.DB);
+  const r = { id: crypto.randomUUID(), at: new Date().toISOString(), admin_user_id: user.sub, action, purpose, ticket_ref: ticket,
+    outcome, target_user_id: target, details: details ? JSON.stringify(details) : null };
+  r.sig = await navAuditSig(env, r);
+  await env.DB.prepare(`INSERT INTO navigator_admin_audit (id, at, admin_user_id, action, purpose, ticket_ref, outcome, target_user_id, details, sig) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(r.id, r.at, r.admin_user_id, r.action, r.purpose, r.ticket_ref, r.outcome, r.target_user_id, r.details, r.sig).run();
+}
+
+async function navAdminPermissions(env, user) {
+  if (!user || !ADMIN_ROLES.has(user.role)) return { perms: new Set(), bootstrap: false };
+  await ensureNavAdminTables(env.DB);
+  const now = new Date().toISOString();
+  const rows = (await env.DB.prepare(`SELECT permission FROM navigator_admin_permissions WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?`).bind(user.sub, now).all()).results || [];
+  const perms = new Set(rows.map(r => r.permission));
+  let bootstrap = false;
+  if (!perms.has('owner') && user.role === 'super_admin') {
+    // Until an owner is named, a super admin acts as owner so access can be set up.
+    const anyOwner = await env.DB.prepare(`SELECT 1 AS ok FROM navigator_admin_permissions WHERE permission = 'owner' AND revoked_at IS NULL AND expires_at > ?`).bind(now).first();
+    if (!anyOwner) { perms.add('owner'); bootstrap = true; }
+  }
+  if (perms.has('owner')) for (const p of NAV_ADMIN_PERMISSIONS) perms.add(p);
+  return { perms, bootstrap };
+}
+function navAdminRequiredPermission(path) {
+  if (path === '/admin/navigator/me') return null;
+  if (path === '/admin/navigator/lookup') return 'support_lookup';
+  if (path.startsWith('/admin/navigator/privacy-requests') || path === '/admin/navigator-consent') return 'privacy_requests';
+  if (path.startsWith('/admin/navigator/access') || path === '/admin/navigator/monitoring' || path === '/admin/navigator/audit' || path.startsWith('/admin/navigator-gateway/')) return 'owner';
+  return 'dashboard';
+}
+// Gate for every Career Navigator admin route. Returns a Response to send, or null when allowed.
+async function navigatorAdminGate(user, env, path) {
+  if (env.CONSENT_STORE_ROLE !== 'store') return json({ error: 'Not found' }, 404); // Career Navigator data lives only on AWS Canada
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const testMode = (env.AACP_AUTH_TEST_MODE ?? 'false') === 'true';
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!testMode && (user.mfa !== true || !(nowSec - Number(user.authAt) <= NAV_ADMIN_SESSION_MAX_SEC)))
+    return json({ error: 'Please sign in again with two-step verification.', code: 'mfa_required' }, 401);
+  if (user.tokenType !== 'access' || !(Number(user.exp) - Number(user.iat) <= ACCESS_EXPIRES_SEC))
+    return json({ error: 'Please sign in again.', code: 'session' }, 401);
+  const need = navAdminRequiredPermission(path);
+  if (need) {
+    const { perms } = await navAdminPermissions(env, user);
+    if (!perms.has(need)) return json({ error: 'You don’t have permission for this part of Career Navigator admin.', code: 'permission' }, 403);
+  }
+  return null;
+}
+
+// AACP Main admin routes must never act on a Career Navigator account (system boundary).
+async function mainAdminTargetsNavigatorAccount(request, env, path) {
+  // Any ID-like path segment (account IDs are not always UUIDs); unknown values simply match nothing.
+  const ids = path.split('/').filter(x => /^[A-Za-z0-9_-]{8,64}$/.test(x));
+  if (['POST', 'PATCH', 'PUT'].includes(request.method)) {
+    const b = await request.clone().json().catch(() => null);
+    for (const k of ['userId', 'user_id', 'participantId', 'participant_id', 'targetUserId']) if (typeof b?.[k] === 'string') ids.push(b[k]);
+  }
+  for (const id of ids.slice(0, 6)) {
+    const u = await env.DB.prepare(`SELECT role FROM users WHERE id = ?`).bind(id).first().catch(() => null);
+    if (u && NAVIGATOR_ROLES.has(u.role)) return true;
+    const na = await env.DB.prepare(`SELECT 1 AS ok FROM navigator_accounts WHERE user_id = ?`).bind(id).first().catch(() => null);
+    if (na) return true;
+  }
+  return false;
+}
+
+// Exact-match resolution of one Career Navigator account (email or AACP™ Student ID). AACP Main → null.
+async function navResolveAccount(env, q) {
+  q = String(q ?? '').trim();
   const byId = /^AACP-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(q);
-  if (!byId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  if (!q || q.length > 254 || (!byId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q))) return { invalid: true };
   await ensureStudentCodeTable(env.DB);
   const row = byId
-    ? await env.DB.prepare(
-        `SELECT u.id, u.role, u.status, u.email_verified, u.created_at FROM navigator_student_codes c JOIN users u ON u.id = c.user_id WHERE c.code = ?`
-      ).bind(q.toUpperCase()).first()
-    : await env.DB.prepare(
-        `SELECT id, role, status, email_verified, created_at FROM users WHERE email = ?`
-      ).bind(q.toLowerCase()).first();
-  // AACP Main accounts are never shown here (system boundary) — reported the same as "not found".
-  const target = row && NAVIGATOR_ROLES.has(row.role) ? row : null;
-  await audit(env.DB, 'navigator_admin_lookup', user.sub, 'user', { by: byId ? 'student_id' : 'email', found: !!target, targetUserId: target?.id ?? null });
+    ? await env.DB.prepare(`SELECT u.id, u.email, u.role, u.status, u.email_verified, u.mfa_enabled, u.created_at FROM navigator_student_codes c JOIN users u ON u.id = c.user_id WHERE c.code = ?`).bind(q.toUpperCase()).first()
+    : await env.DB.prepare(`SELECT id, email, role, status, email_verified, mfa_enabled, created_at FROM users WHERE email = ?`).bind(q.toLowerCase()).first();
+  return { by: byId ? 'student_id' : 'email', row: row && NAVIGATOR_ROLES.has(row.role) && row.status !== 'deleted' ? row : null };
+}
+const navStudentId = (env, userId) => env.DB.prepare(`SELECT code FROM navigator_student_codes WHERE user_id = ?`).bind(userId).first().then(r => r?.code ?? null).catch(() => null);
+
+// GET /admin/navigator/me — the signed-in admin's Career Navigator permissions.
+// All Career Navigator admin routes (reached only through navigatorAdminGate).
+async function routeNavigatorAdmin(request, user, env, ctx, path) {
+  const m = request.method;
+  if (path === '/admin/navigator/me'                          && m === 'GET')  return handleAdminNavigatorMe(request, user, env);
+  if (path === '/admin/navigator'                             && m === 'GET')  return handleAdminNavigatorDashboard(request, user, env);
+  if (path === '/admin/navigator/stats'                       && m === 'GET')  return handleAdminNavigatorStats(request, user, env);
+  if (path === '/admin/navigator/lookup'                      && m === 'GET')  return handleAdminNavigatorLookup(request, user, env);
+  if (path === '/admin/navigator/privacy-requests'            && m === 'GET')  return handleAdminNavPrivacyList(request, user, env);
+  if (path === '/admin/navigator/privacy-requests'            && m === 'POST') return handleAdminNavPrivacyCreate(request, user, env);
+  { const pm = path.match(/^\/admin\/navigator\/privacy-requests\/([0-9a-f-]{36})\/(verify|complete|reject)$/);
+    if (pm && m === 'POST') return handleAdminNavPrivacyAction(request, user, env, ctx, pm[1], pm[2]); }
+  if (path === '/admin/navigator/access'                      && m === 'GET')  return handleAdminNavAccessList(request, user, env);
+  { const am = path.match(/^\/admin\/navigator\/access\/(grant|review|revoke)$/);
+    if (am && m === 'POST') return handleAdminNavAccessChange(request, user, env, am[1]); }
+  if (path === '/admin/navigator/monitoring'                  && m === 'GET')  return handleAdminNavMonitoring(request, user, env);
+  if (path === '/admin/navigator/audit'                       && m === 'GET')  return handleAdminNavAudit(request, user, env);
+  if (path === '/admin/navigator/notifications'               && m === 'GET')  return handleAdminNotifyOverview(request, user, env);
+  if (path === '/admin/navigator/notifications/announcements' && m === 'POST') return handleAdminNotifyAnnouncementCreate(request, user, env);
+  if (path === '/admin/navigator/notifications/rules'         && m === 'PUT')  return handleAdminNotifyRulesUpdate(request, user, env);
+  if (path === '/admin/navigator/notifications/digest-preview' && m === 'POST') return handleAdminNotifyDigestPreview(request, user, env);
+  if (path === '/admin/navigator/notifications/retry-failed'  && m === 'POST') return handleAdminNotifyRetryFailed(request, user, env);
+  { const wm = path.match(/^\/admin\/navigator\/notifications\/announcements\/([0-9a-f-]{36})\/withdraw$/);
+    if (wm && m === 'POST') return handleAdminNotifyAnnouncementWithdraw(request, user, env, wm[1]); }
+  if (path === '/admin/navigator/pilot-codes'                 && m === 'POST') return handleAdminNavigatorPilotCodesCreate(request, user, env);
+  { const cm = path.match(/^\/admin\/navigator\/pilot-codes\/([^/]+)\/revoke$/);
+    if (cm && m === 'POST') return handleAdminNavigatorPilotCodeRevoke(request, user, env, cm[1]); }
+  if (path === '/admin/navigator-consent'                     && m === 'GET')  return handleAdminNavigatorConsent(request, user, env);
+  if (path === '/admin/navigator-gateway/answers'             && m === 'GET')  return handleAdminGatewayAnswers(request, user, env);
+  if (path === '/admin/navigator-gateway/answers/block'       && m === 'POST') return handleAdminGatewayAnswerStatus(request, user, env, 'block');
+  if (path === '/admin/navigator-gateway/answers/unblock'     && m === 'POST') return handleAdminGatewayAnswerStatus(request, user, env, 'unblock');
+  return json({ error: 'Not found' }, 404);
+}
+
+async function handleAdminNavigatorMe(request, user, env) {
+  const { perms, bootstrap } = await navAdminPermissions(env, user);
+  return json({ permissions: NAV_ADMIN_PERMISSIONS.filter(p => perms.has(p)), bootstrapOwner: bootstrap,
+    supportReasons: NAV_SUPPORT_REASONS, privacyTypes: NAV_PRIVACY_TYPES, identityMethods: NAV_PRIVACY_ID_METHODS, suppressBelow: NAV_SUPPRESS_BELOW });
+}
+
+// GET /admin/navigator/lookup?q=&reason=&ticket=&note= — Account Support Lookup.
+// One account, exact email or AACP™ Student ID, documented reason, every attempt audited.
+// Returns account status only: never plans, interests, ACIA™ activity, sharing, payment or parent contact details.
+async function handleAdminNavigatorLookup(request, user, env) {
+  const url = new URL(request.url);
+  const reason = String(url.searchParams.get('reason') ?? '');
+  const ticket = navCleanTicket(url.searchParams.get('ticket'));
+  const note = navCleanNote(url.searchParams.get('note'));
+  if (!NAV_SUPPORT_REASONS[reason]) return err('Choose the reason for this lookup.');
+  if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters) describing the request.');
+
+  const hourKey = `nav_admin_lookup:${user.sub}`, missKey = `nav_admin_lookup_miss:${user.sub}`;
+  const [hour, day, misses] = await Promise.all([
+    countAllAttempts(env.DB, hourKey, 60 * 60 * 1000), countAllAttempts(env.DB, hourKey, 24 * 60 * 60 * 1000), countAllAttempts(env.DB, missKey, 60 * 60 * 1000)]);
+  if (hour >= NAV_LOOKUP_LIMITS.perHour || day >= NAV_LOOKUP_LIMITS.perDay || misses >= NAV_LOOKUP_LIMITS.missesPerHour) {
+    await navAdminAudit(env, user, 'lookup_blocked', { purpose: reason, ticket, outcome: misses >= NAV_LOOKUP_LIMITS.missesPerHour ? 'too_many_not_found' : 'rate_limit' });
+    return err(misses >= NAV_LOOKUP_LIMITS.missesPerHour
+      ? 'Lookups are paused for an hour after several searches found no account. This is recorded for review.'
+      : 'Too many lookups. Please try again later.', 429);
+  }
+  const r = await navResolveAccount(env, url.searchParams.get('q'));
+  if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  await recordAttempt(env.DB, hourKey, true);
+  const target = r.row;
+  if (!target) await recordAttempt(env.DB, missKey, false);
+  // Audited before anything is returned; the typed email itself is never stored.
+  await navAdminAudit(env, user, 'support_lookup', { purpose: `${reason}${note ? ': ' + note : ''}`, ticket, outcome: target ? 'found' : 'not_found', target: target?.id ?? null, details: { by: r.by } });
   if (!target) return json({ found: false });
 
   const [profile, sub, studentId] = await Promise.all([
     env.DB.prepare(`SELECT navigator_role FROM navigator_profiles WHERE user_id = ?`).bind(target.id).first().catch(() => null),
-    env.DB.prepare(`SELECT plan, status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_subscription_id FROM navigator_subscriptions WHERE user_id = ?`).bind(target.id).first(),
-    // Read only: a lookup never creates a Student ID.
-    env.DB.prepare(`SELECT code FROM navigator_student_codes WHERE user_id = ?`).bind(target.id).first().then(r => r?.code ?? null),
+    env.DB.prepare(`SELECT plan, status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_subscription_id FROM navigator_subscriptions WHERE user_id = ?`).bind(target.id).first().catch(() => null),
+    navStudentId(env, target.id), // read only: a lookup never creates a Student ID
   ]);
-  let consent = null;
+  let consent;
   try {
     const c = await navigatorConsentState(env, target.id);
+    const docState = d => !d ? 'not recorded' : d.current ? `accepted (version ${d.acceptedVersion})` : d.acceptedVersion ? `older version accepted (${d.acceptedVersion}); current is ${d.version}` : d.status === 'withdrawn' ? 'withdrawn' : 'not accepted';
     consent = {
-      complete: c.missing.length === 0,
-      missing: c.missing,
-      ageBand: c.ageBand ?? null,
+      privacyPolicy: docState(c.documents?.privacy_policy), terms: docState(c.documents?.terms),
+      requiredComplete: c.missing.length === 0, missing: c.missing, ageBand: c.ageBand ?? null,
       parentApproval: !c.needsGuardian ? 'not needed' : ({
         approved: 'approved', none: 'needed — not requested yet', pending: 'requested — waiting for the parent',
         sent: 'requested — waiting for the parent', expired: 'request expired — ask again', declined: 'declined by the parent',
         withdrawn: 'withdrawn by the parent', renewal_needed: 'needs renewing',
       }[c.guardianStatus] || String(c.guardianStatus || 'needed')),
     };
-  } catch (e) { consent = { unavailable: true }; }
+  } catch { consent = { unavailable: true }; }
   return json({
     found: true,
     account: {
-      studentId,
-      accountType: profile?.navigator_role || 'not chosen yet',
-      status: target.status,
-      emailVerified: !!Number(target.email_verified),
+      accountId: studentId, studentId, emailMasked: navMaskEmail(target.email),
+      accountType: profile?.navigator_role || 'not chosen yet', status: target.status,
+      emailVerified: !!Number(target.email_verified), twoStepVerification: !!Number(target.mfa_enabled),
       createdAt: target.created_at,
-      plan: navigatorEffectivePlan(sub),
-      planStatus: sub?.status ?? null,
+      plan: navigatorEffectivePlan(sub), planStatus: sub?.status ?? null,
       planEnds: sub ? (sub.stripe_subscription_id ? sub.current_period_end : sub.trial_ends_at) : null,
-      paid: !!sub?.stripe_subscription_id,
-      cancelsAtPeriodEnd: !!Number(sub?.cancel_at_period_end || 0),
+      paid: !!sub?.stripe_subscription_id, cancelsAtPeriodEnd: !!Number(sub?.cancel_at_period_end || 0),
       consent,
     },
   });
 }
+
+// GET /admin/navigator/stats — aggregated figures only, with small-number suppression.
+async function handleAdminNavigatorStats(request, user, env) {
+  const db = env.DB, R = NAVIGATOR_ROLES_SQL;
+  const q = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results || []).catch(() => []);
+  const one = (sql, ...a) => db.prepare(sql).bind(...a).first().then(r => Number(r?.n || 0)).catch(() => 0);
+  const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [total, new30, verified, byType, plans, paid, canceled30, shares, reviews, interests] = await Promise.all([
+    one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted'`),
+    one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted' AND created_at > ?`, since30),
+    one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted' AND email_verified = 1`),
+    q(`SELECT COALESCE(p.navigator_role, 'not_chosen') AS k, COUNT(*) AS n FROM users u LEFT JOIN navigator_profiles p ON p.user_id = u.id WHERE u.role IN (${R}) AND u.status <> 'deleted' GROUP BY COALESCE(p.navigator_role, 'not_chosen')`),
+    q(`SELECT s.plan AS k, s.status AS st, COUNT(*) AS n FROM navigator_subscriptions s JOIN users u ON u.id = s.user_id WHERE u.status <> 'deleted' GROUP BY s.plan, s.status`),
+    one(`SELECT COUNT(*) AS n FROM navigator_subscriptions WHERE stripe_subscription_id IS NOT NULL AND status IN ('active','trialing','past_due')`),
+    one(`SELECT COUNT(*) AS n FROM navigator_subscriptions WHERE stripe_subscription_id IS NOT NULL AND status IN ('canceled','cancelled') AND updated_at > ?`, since30),
+    one(`SELECT COUNT(*) AS n FROM navigator_plan_shares WHERE status = 'active'`),
+    q(`SELECT status AS k, COUNT(*) AS n FROM navigator_pathway_reviews GROUP BY status`),
+    q(`SELECT data FROM navigator_acia_interests i JOIN users u ON u.id = i.user_id WHERE u.status <> 'deleted' LIMIT 20000`),
+  ]);
+  // Career interest trends: number of students per career; careers under the threshold are left out entirely.
+  const counts = {};
+  for (const r of interests) for (const c of Object.keys(aciaInterestData(r.data).careers)) counts[c] = (counts[c] || 0) + 1;
+  const trends = Object.entries(counts).filter(([, n]) => n >= NAV_SUPPRESS_BELOW).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([career, n]) => ({ career, students: n }));
+  const plansOut = plans.map(r => ({ plan: r.k, status: r.st, accounts: navSup(r.n) }));
+  return json({
+    suppressBelow: NAV_SUPPRESS_BELOW,
+    accounts: { total: navSup(total), newLast30Days: navSup(new30), emailVerified: navSup(verified),
+      byType: byType.map(r => ({ type: r.k, accounts: navSup(r.n) })) },
+    subscriptions: { byPlan: plansOut, paidActive: navSup(paid), paidCanceledLast30Days: navSup(canceled30) },
+    institutions: { activePlanShares: navSup(shares), pathwayReviews: reviews.map(r => ({ status: r.k, count: navSup(r.n) })) },
+    careerInterestTrends: trends,
+  });
+}
+
+// ── Privacy requests (access, correction, consent withdrawal, deletion) ──────────────────────
+async function navPrivacyRequestView(env, r) {
+  const u = await env.DB.prepare(`SELECT email, status FROM users WHERE id = ?`).bind(r.target_user_id).first().catch(() => null);
+  return { id: r.id, reference: r.reference, type: r.request_type, status: r.status, channel: r.channel, ticket: r.ticket_ref,
+    studentId: await navStudentId(env, r.target_user_id), emailMasked: u && u.status !== 'deleted' ? navMaskEmail(u.email) : null,
+    accountDeleted: !u || u.status === 'deleted', identityMethod: r.identity_method, identityVerifiedAt: r.identity_verified_at,
+    outcome: r.outcome, createdAt: r.created_at, closedAt: r.closed_at };
+}
+// GET /admin/navigator/privacy-requests
+async function handleAdminNavPrivacyList(request, user, env) {
+  await ensureNavAdminTables(env.DB);
+  const rows = (await env.DB.prepare(`SELECT * FROM navigator_privacy_requests ORDER BY CASE WHEN status IN ('open','identity_verified') THEN 0 ELSE 1 END, created_at DESC LIMIT 100`).all()).results || [];
+  await navAdminAudit(env, user, 'privacy_requests_view', { outcome: `${rows.length} requests` });
+  return json({ requests: await Promise.all(rows.map(r => navPrivacyRequestView(env, r))) });
+}
+// POST /admin/navigator/privacy-requests — { q, type, channel?, ticket?, note? }
+async function handleAdminNavPrivacyCreate(request, user, env) {
+  await ensureNavAdminTables(env.DB);
+  const b = await request.json().catch(() => ({}));
+  if (!NAV_PRIVACY_TYPES[b.type]) return err('Choose the request type.');
+  const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
+  const r = await navResolveAccount(env, b.q);
+  if (r.invalid) return err('Enter the exact email address or AACP™ Student ID of the account.');
+  await navAdminAudit(env, user, 'privacy_request_create', { purpose: `privacy_${b.type}${note ? ': ' + note : ''}`, ticket, outcome: r.row ? 'created' : 'not_found', target: r.row?.id ?? null, details: { by: r.by } });
+  if (!r.row) return json({ found: false });
+  const now = new Date().toISOString(), id = crypto.randomUUID();
+  const reference = `PR-${now.slice(0, 10).replace(/-/g, '')}-${randomHex(2).toUpperCase()}`;
+  await env.DB.prepare(`INSERT INTO navigator_privacy_requests (id, reference, request_type, target_user_id, channel, ticket_ref, status, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?)`)
+    .bind(id, reference, b.type, r.row.id, navCleanNote(b.channel, 40) || null, ticket, user.sub, now, now).run();
+  return json({ found: true, request: await navPrivacyRequestView(env, await env.DB.prepare(`SELECT * FROM navigator_privacy_requests WHERE id = ?`).bind(id).first()) }, 201);
+}
+// POST /admin/navigator/privacy-requests/:id/(verify|complete|reject)
+async function handleAdminNavPrivacyAction(request, user, env, ctx, id, action) {
+  await ensureNavAdminTables(env.DB);
+  const b = await request.json().catch(() => ({}));
+  const pr = await env.DB.prepare(`SELECT * FROM navigator_privacy_requests WHERE id = ?`).bind(id).first();
+  if (!pr) return err('Request not found.', 404);
+  if (['completed', 'rejected'].includes(pr.status)) return err('This request is already closed.', 409);
+  const now = new Date().toISOString(), outcomeNote = navCleanNote(b.outcome, 300);
+  const log = (act, outcome, details) => navAdminAudit(env, user, act, { purpose: `privacy_${pr.request_type}`, ticket: pr.ticket_ref, outcome, target: pr.target_user_id, details: { reference: pr.reference, ...(details || {}) } });
+
+  if (action === 'verify') {
+    if (!NAV_PRIVACY_ID_METHODS[b.method]) return err('Choose how the requester’s identity and authority were verified.');
+    await env.DB.prepare(`UPDATE navigator_privacy_requests SET status = 'identity_verified', identity_method = ?, identity_verified_by = ?, identity_verified_at = ?, updated_at = ? WHERE id = ?`)
+      .bind(b.method, user.sub, now, now, id).run();
+    await log('privacy_request_identity_verified', b.method);
+  } else if (action === 'reject') {
+    if (outcomeNote.length < 5) return err('Add a short reason for closing the request.');
+    await env.DB.prepare(`UPDATE navigator_privacy_requests SET status = 'rejected', outcome = ?, closed_by = ?, closed_at = ?, updated_at = ? WHERE id = ?`).bind(outcomeNote, user.sub, now, now, id).run();
+    await log('privacy_request_rejected', 'rejected');
+  } else {
+    if (pr.status !== 'identity_verified') return err('Verify the requester’s identity and authority before completing this request.', 409);
+    const row = await env.DB.prepare(`SELECT id, email, name, role, status FROM users WHERE id = ?`).bind(pr.target_user_id).first();
+    if (pr.request_type === 'deletion') {
+      if (String(b.confirm ?? '').trim().toUpperCase() !== pr.reference) return err(`Type the request reference (${pr.reference}) to confirm deletion.`);
+      if (!row || row.status === 'deleted' || !NAVIGATOR_ROLES.has(row.role)) return err('This Career Navigator account no longer exists.', 409);
+      const fail = await eraseNavigatorAccount(env, row, ctx, 'privacy_request');
+      if (fail) { await log('privacy_request_deletion_failed', 'billing_not_stopped'); return fail; }
+    } else if (pr.request_type === 'consent_withdrawal') {
+      const types = (Array.isArray(b.consents) ? b.consents : []).filter(t => CONSENT_WITHDRAWABLE.includes(t) || t === 'notification_email');
+      if (!types.length) return err('Choose which optional consent to withdraw.');
+      await consentStore(env, 'POST', '/record', { user_id: pr.target_user_id, records: types.map(t => ({ type: t, status: 'withdrawn', version: CONSENT_POLICIES[t].version, source: 'privacy_request', details: { reference: pr.reference } })) });
+      if (types.includes('notification_email')) await env.DB.prepare(`UPDATE navigator_notification_prefs SET delivery = 'off', updated_at = ? WHERE user_id = ?`).bind(now, pr.target_user_id).run().catch(() => null);
+      await log('privacy_request_consent_withdrawn', types.join(','));
+    } else if (outcomeNote.length < 5) return err('Describe what was provided or corrected (no personal details).');
+    await env.DB.prepare(`UPDATE navigator_privacy_requests SET status = 'completed', outcome = ?, closed_by = ?, closed_at = ?, updated_at = ? WHERE id = ?`)
+      .bind(outcomeNote || (pr.request_type === 'deletion' ? 'Account erased' : 'Completed'), user.sub, now, now, id).run();
+    await log('privacy_request_completed', pr.request_type === 'deletion' ? 'account_erased' : 'completed');
+  }
+  return json({ request: await navPrivacyRequestView(env, await env.DB.prepare(`SELECT * FROM navigator_privacy_requests WHERE id = ?`).bind(id).first()) });
+}
+
+// ── Owner: admin access, periodic review, monitoring, audit integrity ───────────────────────
+// GET /admin/navigator/access
+async function handleAdminNavAccessList(request, user, env) {
+  await ensureNavAdminTables(env.DB);
+  const now = new Date().toISOString();
+  const rows = (await env.DB.prepare(`SELECT p.user_id, p.permission, p.granted_at, p.reviewed_at, p.expires_at, p.revoked_at, u.email, u.role, u.mfa_enabled
+      FROM navigator_admin_permissions p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.revoked_at IS NOT NULL, u.email, p.permission`).all()).results || [];
+  const { bootstrap } = await navAdminPermissions(env, user);
+  return json({ bootstrapOwner: bootstrap, grantDays: NAV_ADMIN_GRANT_DAYS, grants: rows.map(r => ({
+    userId: r.user_id, admin: navMaskEmail(r.email), role: r.role, twoStep: !!Number(r.mfa_enabled), permission: r.permission,
+    grantedAt: r.granted_at, reviewedAt: r.reviewed_at, expiresAt: r.expires_at,
+    state: r.revoked_at ? 'removed' : r.expires_at <= now ? 'lapsed' : (Date.parse(r.expires_at) - Date.now() < 14 * 864e5 ? 'review_due' : 'active') })) });
+}
+// POST /admin/navigator/access/(grant|review|revoke)
+async function handleAdminNavAccessChange(request, user, env, action) {
+  await ensureNavAdminTables(env.DB);
+  const b = await request.json().catch(() => ({}));
+  if (!NAV_ADMIN_PERMISSIONS.includes(b.permission)) return err('Choose a permission.');
+  const now = new Date(), nowIso = now.toISOString(), exp = new Date(now.getTime() + NAV_ADMIN_GRANT_DAYS * 864e5).toISOString();
+  let target;
+  if (action === 'grant') {
+    const email = String(b.email ?? '').trim().toLowerCase();
+    target = email && await env.DB.prepare(`SELECT id, role, status, mfa_enabled FROM users WHERE email = ?`).bind(email).first();
+    if (!target || !ADMIN_ROLES.has(target.role) || target.status !== 'active') return err('No active admin account has that exact email.', 404);
+    if (!Number(target.mfa_enabled)) return err('That admin must turn on two-step verification before being given Career Navigator access.', 409);
+    await env.DB.prepare(`INSERT INTO navigator_admin_permissions (user_id, permission, granted_by, granted_at, reviewed_at, expires_at, revoked_at, revoked_by)
+        VALUES (?, ?, ?, ?, ?, ?, NULL, NULL)
+        ON CONFLICT (user_id, permission) DO UPDATE SET granted_by = excluded.granted_by, granted_at = excluded.granted_at, reviewed_at = excluded.reviewed_at, expires_at = excluded.expires_at, revoked_at = NULL, revoked_by = NULL`)
+      .bind(target.id, b.permission, user.sub, nowIso, nowIso, exp).run();
+  } else {
+    target = await env.DB.prepare(`SELECT user_id AS id FROM navigator_admin_permissions WHERE user_id = ? AND permission = ?`).bind(String(b.userId ?? ''), b.permission).first();
+    if (!target) return err('Permission not found.', 404);
+    if (action === 'review') await env.DB.prepare(`UPDATE navigator_admin_permissions SET reviewed_at = ?, expires_at = ?, revoked_at = NULL, revoked_by = NULL WHERE user_id = ? AND permission = ? AND revoked_at IS NULL`).bind(nowIso, exp, target.id, b.permission).run();
+    else await env.DB.prepare(`UPDATE navigator_admin_permissions SET revoked_at = ?, revoked_by = ? WHERE user_id = ? AND permission = ?`).bind(nowIso, user.sub, target.id, b.permission).run();
+  }
+  await navAdminAudit(env, user, `access_${action}`, { outcome: b.permission, details: { adminUserId: target.id } });
+  return handleAdminNavAccessList(request, user, env);
+}
+const navCalgaryHour = iso => Number(new Intl.DateTimeFormat('en-CA', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Edmonton' }).format(new Date(iso)));
+async function navAuditIntegrity(env, limit = 1000) {
+  const rows = (await env.DB.prepare(`SELECT * FROM navigator_admin_audit ORDER BY at DESC LIMIT ?`).bind(limit).all()).results || [];
+  let bad = 0;
+  for (const r of rows) if (r.sig !== await navAuditSig(env, r)) bad++;
+  return { checked: rows.length, altered: bad };
+}
+// GET /admin/navigator/monitoring — unusual-access signals per admin over the last 7 days.
+async function handleAdminNavMonitoring(request, user, env) {
+  await ensureNavAdminTables(env.DB);
+  const since = new Date(Date.now() - 7 * 864e5).toISOString(), day = Date.now() - 864e5;
+  const rows = (await env.DB.prepare(`SELECT a.admin_user_id, a.action, a.outcome, a.at, u.email FROM navigator_admin_audit a LEFT JOIN users u ON u.id = a.admin_user_id WHERE a.at > ? ORDER BY a.at`).bind(since).all()).results || [];
+  const by = {};
+  for (const r of rows) {
+    const m = by[r.admin_user_id] ||= { admin: navMaskEmail(r.email), lookups7d: 0, lookups24h: 0, notFound7d: 0, blocked7d: 0, afterHours7d: 0, privacyActions7d: 0, last: null };
+    if (r.action === 'support_lookup') {
+      m.lookups7d++; if (Date.parse(r.at) > day) m.lookups24h++;
+      if (r.outcome === 'not_found') m.notFound7d++;
+      const h = navCalgaryHour(r.at); if (h < 7 || h >= 20) m.afterHours7d++;
+    }
+    if (r.action === 'lookup_blocked') m.blocked7d++;
+    if (r.action.startsWith('privacy_request')) m.privacyActions7d++;
+    m.last = r.at;
+  }
+  const admins = Object.values(by).map(m => ({ ...m, flags: [
+    m.lookups24h > 30 && 'Many lookups in the last 24 hours',
+    m.lookups7d >= 5 && m.notFound7d / m.lookups7d > 0.5 && 'Most lookups found no account (possible guessing)',
+    m.blocked7d > 0 && 'Lookups were paused by the safety limit',
+    m.afterHours7d >= 3 && 'Several lookups outside 7 am–8 pm Calgary time',
+  ].filter(Boolean) }));
+  const integrity = await navAuditIntegrity(env);
+  await navAdminAudit(env, user, 'monitoring_view');
+  return json({ windowDays: 7, admins, integrity });
+}
+// GET /admin/navigator/audit — recent admin audit entries (owner only). Accounts appear as short references.
+async function handleAdminNavAudit(request, user, env) {
+  await ensureNavAdminTables(env.DB);
+  const rows = (await env.DB.prepare(`SELECT a.*, u.email FROM navigator_admin_audit a LEFT JOIN users u ON u.id = a.admin_user_id ORDER BY a.at DESC LIMIT 200`).all()).results || [];
+  const out = [];
+  for (const r of rows) out.push({ at: r.at, admin: navMaskEmail(r.email), action: r.action, purpose: r.purpose, ticket: r.ticket_ref, outcome: r.outcome,
+    account: r.target_user_id ? 'acct-' + (await sha256hex(r.target_user_id)).slice(0, 8) : null, intact: r.sig === await navAuditSig(env, r) });
+  await navAdminAudit(env, user, 'audit_view');
+  return json({ entries: out, retention: env.NAVIGATOR_ADMIN_AUDIT_RETENTION_DAYS ? `${env.NAVIGATOR_ADMIN_AUDIT_RETENTION_DAYS} days` : 'not set — kept until a retention schedule is approved' });
+}
+
 
 // POST /admin/navigator/pilot-codes — generate pilot access codes (admin only)
 async function handleAdminNavigatorPilotCodesCreate(request, user, env) {
@@ -17102,7 +17485,7 @@ async function handleGatewayAsk(request, env) {
 
 // GET /admin/navigator-gateway/answers — super admin review of AI-generated (template) answers.
 async function handleAdminGatewayAnswers(request, user, env) {
-  const g = requireRole(user, 'super_admin'); if (g) return g;
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
   if (env.CONSENT_STORE_ROLE !== 'store') return err('Only available on the AWS Canada backend.', 404);
   await ensureGatewayTables(env.DB);
   const [answers, events] = await Promise.all([
@@ -17113,7 +17496,7 @@ async function handleAdminGatewayAnswers(request, user, env) {
 }
 // POST /admin/navigator-gateway/answers/{block|unblock} — body { cache_key }
 async function handleAdminGatewayAnswerStatus(request, user, env, action) {
-  const g = requireRole(user, 'super_admin'); if (g) return g;
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
   if (env.CONSENT_STORE_ROLE !== 'store') return err('Only available on the AWS Canada backend.', 404);
   await ensureGatewayTables(env.DB);
   const body = await request.json().catch(() => ({}));
@@ -17921,7 +18304,9 @@ async function handleAdminNotifyOverview(request, user, env) {
     emailEnabled: env.NAVIGATOR_NOTIFY_EMAIL === 'on' && !!env.SEND_EMAIL_CANADA,
     rules: await notifyRules(db), ruleDefaults: NOTIFY_RULE_DEFAULTS,
     categories: NOTIFY_CATEGORIES, announcementTypes: NOTIFY_ANN_TYPES,
-    announcements: anns, report: { byCategory: byCat, byKind: byStatus, deliveries, deliveryPrefs: delivery, failedDeliveries: failed },
+    announcements: anns, report: { byCategory: byCat.map(r => ({ ...r, n: navSup(r.n) })), byKind: byStatus.map(r => ({ ...r, n: navSup(r.n) })),
+      deliveries: deliveries.map(r => ({ ...r, n: navSup(r.n), items: navSup(r.items) })), deliveryPrefs: delivery.map(r => ({ ...r, n: navSup(r.n) })),
+      failedDeliveries: failed.map(r => ({ ...r, error: navCleanNote(r.error, 200), n: navSup(r.n) })) },
   });
 }
 // POST /admin/navigator/notifications/announcements
@@ -18095,6 +18480,16 @@ async function _routeRequest(request, env, ctx) {
 
     // Admin-only: user management
     if (path === '/admin/users/pending'       && request.method === 'GET')  return handleAdminPendingUsers(request, user, env);
+    // Career Navigator admin: one gate (AWS Canada only, two-step sign-in, least-privilege permissions), every change audited.
+    if (path === '/admin/navigator' || path.startsWith('/admin/navigator/') || path.startsWith('/admin/navigator-')) {
+      const gate = await navigatorAdminGate(user, env, path); if (gate) return gate;
+      const res = await routeNavigatorAdmin(request, user, env, ctx, path);
+      if (request.method !== 'GET' && !/\/(privacy-requests|access)(\/|$)/.test(path))
+        await navAdminAudit(env, user, 'admin_action', { outcome: String(res.status), details: { route: `${request.method} ${path.replace(/[0-9a-f-]{16,40}/gi, ':id')}` } }).catch(e => console.error('navigator admin audit failed', e?.message));
+      return res;
+    }
+    // System boundary: AACP Main admin routes never act on a Career Navigator account.
+    if (path.startsWith('/admin/') && user && await mainAdminTargetsNavigatorAccount(request, env, path)) return json({ error: 'Not found' }, 404);
     if (path === '/admin/users/all'           && request.method === 'GET')  return handleAdminAllUsers(request, user, env);
     if (path === '/admin/users/action'        && request.method === 'POST') return handleAdminUserAction(request, user, env, ctx);
     if (path.startsWith('/admin/users/') && path.endsWith('/acia-payment') && request.method === 'PATCH') return handleAdminAciaPayment(request, user, env, ctx);
@@ -18362,15 +18757,6 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/notifications/snooze'      && request.method === 'POST') return handleNavigatorNotificationsUpdate(request, user, env, 'snooze');
     if (path === '/navigator/notifications/preferences' && request.method === 'GET')  return handleNavigatorNotifyPrefsGet(request, user, env);
     if (path === '/navigator/notifications/preferences' && request.method === 'PUT')  return handleNavigatorNotifyPrefsUpdate(request, user, env);
-    if (path === '/admin/navigator/notifications'                && request.method === 'GET')  return handleAdminNotifyOverview(request, user, env);
-    if (path === '/admin/navigator/notifications/announcements'  && request.method === 'POST') return handleAdminNotifyAnnouncementCreate(request, user, env);
-    if (path === '/admin/navigator/notifications/rules'          && request.method === 'PUT')  return handleAdminNotifyRulesUpdate(request, user, env);
-    if (path === '/admin/navigator/notifications/digest-preview' && request.method === 'POST') return handleAdminNotifyDigestPreview(request, user, env);
-    if (path === '/admin/navigator/notifications/retry-failed'   && request.method === 'POST') return handleAdminNotifyRetryFailed(request, user, env);
-    {
-      const am = path.match(/^\/admin\/navigator\/notifications\/announcements\/([0-9a-f-]{36})\/withdraw$/);
-      if (am && request.method === 'POST') return handleAdminNotifyAnnouncementWithdraw(request, user, env, am[1]);
-    }
     {
       const rm = path.match(/^\/navigator\/reviews\/([0-9a-f-]{36})\/(complete|cancel)$/);
       if (rm && request.method === 'POST') return handleNavigatorReviewAction(request, user, env, ctx, rm[1], rm[2]);
@@ -18379,17 +18765,6 @@ async function _routeRequest(request, env, ctx) {
       const m = path.match(/^\/navigator\/sharing\/([0-9a-f-]{36})\/(accept|decline|revoke|view)$/);
       if (m && m[2] === 'view' && request.method === 'GET') return handleNavigatorSharingView(request, user, env, m[1]);
       if (m && m[2] !== 'view' && request.method === 'POST') return handleNavigatorSharingAction(request, user, env, m[1], m[2]);
-    }
-    if (path === '/admin/navigator'                                     && request.method === 'GET')    return handleAdminNavigatorDashboard(request, user, env);
-    if (path === '/admin/navigator/lookup'                              && request.method === 'GET')    return handleAdminNavigatorLookup(request, user, env);
-    if (path === '/admin/navigator-consent'                             && request.method === 'GET')    return handleAdminNavigatorConsent(request, user, env);
-    if (path === '/admin/navigator-gateway/answers'                     && request.method === 'GET')    return handleAdminGatewayAnswers(request, user, env);
-    if (path === '/admin/navigator-gateway/answers/block'               && request.method === 'POST')   return handleAdminGatewayAnswerStatus(request, user, env, 'block');
-    if (path === '/admin/navigator-gateway/answers/unblock'             && request.method === 'POST')   return handleAdminGatewayAnswerStatus(request, user, env, 'unblock');
-    if (path === '/admin/navigator/pilot-codes'                         && request.method === 'POST')   return handleAdminNavigatorPilotCodesCreate(request, user, env);
-    if (path.startsWith('/admin/navigator/pilot-codes/') && path.endsWith('/revoke') && request.method === 'POST') {
-      const codeId = path.split('/')[4];
-      return handleAdminNavigatorPilotCodeRevoke(request, user, env, codeId);
     }
 
     // Stubs — authenticated

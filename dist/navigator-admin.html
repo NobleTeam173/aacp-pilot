@@ -70,6 +70,11 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 .login-wrap { max-width:380px; margin:80px auto; }
 .auth-err { font-size:13px; color:#e55; margin-top:10px; display:none; }
 #mainContent { display:none; }
+.muted { font-size:13px; color:var(--fg3); }
+.note { font-size:13px; color:var(--fg2); line-height:1.6; margin-bottom:12px; }
+.flag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; background:color-mix(in srgb,#d08a00 16%,transparent); color:#b07400; margin:2px 4px 2px 0; }
+.ok { color:#2a9c5c; } .bad { color:#e55; }
+[data-perm] { display:none; }
 .copy-code { background:none; border:none; cursor:pointer; color:var(--accent); font-size:12px; padding:0 4px; }
 </style>
 </head>
@@ -122,25 +127,62 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     <button class="btn btn-sm" style="margin-left:auto;background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="signOut()">Sign Out</button>
   </div>
 
-  <!-- Subscriber stats -->
-  <div class="card">
-    <div class="card-title">Subscriber Summary</div>
-    <div class="stat-grid" id="statGrid"><p style="color:var(--fg3);font-size:13px">Loading…</p></div>
+  <div class="card" id="noPermCard" style="display:none">
+    <div class="card-title">No Career Navigator access yet</div>
+    <p class="note">Your admin account is signed in, but it hasn’t been given any Career Navigator permissions. Ask the Career Navigator owner to grant only what your role needs.</p>
   </div>
 
-  <!-- Support lookup: one account, exact match, audited -->
-  <div class="card" id="lookupCard">
-    <div class="card-title">Support lookup</div>
-    <p style="font-size:13px;color:var(--fg2);margin-bottom:12px;line-height:1.6">Look up one Career Navigator account when someone asks for help. Use their exact email address or AACP™ Student ID. You’ll see account status only — never career plans, interests, ACIA™ activity or sharing. Every lookup is recorded in the audit log.</p>
-    <form class="form-row" style="margin-bottom:0" onsubmit="event.preventDefault();doLookup()">
-      <div style="flex:3"><label for="lookupQ">Email or Student ID</label><input id="lookupQ" autocomplete="off" spellcheck="false" placeholder="student@example.com or AACP-XXXX-XXXX"></div>
-      <div style="flex:0 0 auto;align-self:flex-end;min-width:0"><button class="btn btn-primary" type="submit">Look up</button> <button class="btn btn-sm" type="button" style="background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="clearLookup()">Clear</button></div>
+  <!-- Aggregated overview: no individual records, small numbers suppressed -->
+  <div class="card" data-perm="dashboard">
+    <div class="card-title">Overview</div>
+    <p class="muted" style="margin:-8px 0 14px">Aggregated figures only. Counts from 1 to <span class="supN">9</span> show as “&lt;<span class="supN2">10</span>” to protect students’ privacy.</p>
+    <div class="stat-grid" id="statGrid"><p class="muted">Loading…</p></div>
+    <div class="form-row" style="margin-top:16px;gap:20px">
+      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Accounts by type</div><table><tbody id="ovTypes"></tbody></table></div>
+      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Plans</div><table><tbody id="ovPlans"></tbody></table></div>
+      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Career interest trends</div><table><tbody id="ovTrends"></tbody></table><p class="muted" style="margin-top:6px">Careers with fewer than <span class="supN2">10</span> interested students aren’t shown.</p></div>
+    </div>
+  </div>
+
+  <!-- Account Support Lookup: one account, exact match, documented reason, audited -->
+  <div class="card" id="lookupCard" data-perm="support_lookup">
+    <div class="card-title">Account Support Lookup</div>
+    <p class="note">Look up one Career Navigator account to resolve a support request. Use the exact email address or AACP™ Student ID, and record why. You’ll see account status only — never career plans, interests, ACIA™ activity, sharing or payment details. <strong>Confirm who you’re talking to before you share anything or change an account.</strong> Every lookup, including ones that find nothing, is recorded.</p>
+    <form onsubmit="event.preventDefault();doLookup()">
+      <div class="form-row">
+        <div style="flex:2"><label for="lookupQ">Exact email or Student ID</label><input id="lookupQ" autocomplete="off" spellcheck="false" placeholder="student@example.com or AACP-XXXX-XXXX"></div>
+        <div><label for="lookupReason">Reason</label><select id="lookupReason"><option value="">Choose…</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label for="lookupTicket">Ticket reference</label><input id="lookupTicket" autocomplete="off" maxlength="40" placeholder="e.g. SUP-1024"></div>
+        <div style="flex:2"><label for="lookupNote">Or a short note (no names, emails or phone numbers)</label><input id="lookupNote" autocomplete="off" maxlength="200" placeholder="e.g. Student can’t find verification email"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Look up</button> <button class="btn btn-sm" type="button" style="background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="clearLookup()">Clear</button>
     </form>
     <div id="lookupResult" role="status" style="margin-top:4px"></div>
   </div>
 
+  <!-- Privacy requests -->
+  <div class="card" id="privacyCard" data-perm="privacy_requests">
+    <div class="card-title">Privacy requests</div>
+    <p class="note">For access, correction, consent-withdrawal and deletion requests that students can’t complete themselves (they can delete their own account in Career Navigator at any time). Verify the requester’s identity and authority before completing a request. Every step is recorded.</p>
+    <form onsubmit="event.preventDefault();prCreate()">
+      <div class="form-row">
+        <div style="flex:2"><label for="prQ">Exact email or Student ID</label><input id="prQ" autocomplete="off" spellcheck="false" placeholder="student@example.com or AACP-XXXX-XXXX"></div>
+        <div><label for="prType">Request type</label><select id="prType"></select></div>
+      </div>
+      <div class="form-row">
+        <div><label for="prChannel">Received by</label><select id="prChannel"><option value="email">Email</option><option value="phone">Phone</option><option value="mail">Mail</option><option value="in_person">In person</option></select></div>
+        <div><label for="prTicket">Ticket reference</label><input id="prTicket" autocomplete="off" maxlength="40" placeholder="e.g. PRIV-12"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Open request</button>
+      <span id="prMsg" style="font-size:13px;margin-left:10px"></span>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Reference</th><th>Type</th><th>Account</th><th>Status</th><th>Opened</th><th></th></tr></thead><tbody id="prTbody"></tbody></table></div>
+  </div>
+
   <!-- Pilot codes list -->
-  <div class="card">
+  <div class="card" data-perm="dashboard">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <span class="card-title" style="margin:0">Pilot Access Codes</span>
       <button class="btn btn-sm btn-primary" onclick="document.getElementById('genForm').style.display=document.getElementById('genForm').style.display==='none'?'':'none'">+ Generate</button>
@@ -162,7 +204,7 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
         <div><label>Expires at (blank = no expiry)</label><input id="gExpiry" type="date"></div>
       </div>
       <button class="btn btn-primary" onclick="generateCodes()">Generate Codes</button>
-      <p id="genResult" style="font-size:13px;color:var(--gold);margin-top:10px;display:none"></p>
+      <p id="genResult" style="font-size:13px;color:#2a9c5c;margin-top:10px;display:none"></p>
     </div>
 
     <div style="overflow-x:auto">
@@ -176,7 +218,7 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
   </div>
 
   <!-- Career Journey Support & Notifications -->
-  <div class="card" id="ntCard">
+  <div class="card" id="ntCard" data-perm="dashboard">
     <div class="card-title">Notifications</div>
     <p style="font-size:13px;color:var(--fg3);margin:-8px 0 14px">Aggregate figures only — no individual activity. Email summaries: <strong id="ntEmailState">…</strong></p>
     <div class="stat-grid" id="ntStats"></div>
@@ -228,12 +270,53 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     </div>
     <pre id="ntPreviewOut" style="font-size:12px;color:var(--fg2);margin-top:10px;white-space:pre-wrap"></pre>
   </div>
+
+  <!-- Owner: who has access, periodic review, monitoring, audit -->
+  <div class="card" data-perm="owner">
+    <div class="card-title">Admin access &amp; accountability</div>
+    <p class="note" id="bootstrapNote" style="display:none;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)">You’re acting as owner because no Career Navigator owner has been named yet. To keep Career Navigator separate from AACP Main, give the owner permission to a dedicated Career Navigator admin account with two-step verification on.</p>
+    <p class="note">Give each admin only what their role needs. Permissions last <span id="grantDays">90</span> days and lapse unless you confirm they’re still needed.</p>
+    <div class="form-row">
+      <div style="flex:2"><label for="agEmail">Admin account email (must use two-step verification)</label><input id="agEmail" autocomplete="off" spellcheck="false"></div>
+      <div><label for="agPerm">Permission</label><select id="agPerm">
+        <option value="support_lookup">Account Support Lookup</option><option value="privacy_requests">Privacy requests</option>
+        <option value="dashboard">Overview, codes &amp; notifications</option><option value="owner">Owner (everything, incl. access)</option></select></div>
+      <div style="flex:0 0 auto;align-self:flex-end;min-width:0"><button class="btn btn-primary" onclick="accessGrant()">Grant</button></div>
+    </div>
+    <span id="agMsg" style="font-size:13px"></span>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Admin</th><th>Permission</th><th>Last reviewed</th><th>Lapses</th><th>State</th><th></th></tr></thead><tbody id="agTbody"></tbody></table></div>
+
+    <div class="card-title" style="margin-top:22px">Unusual-access monitoring (last 7 days)</div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Admin</th><th>Lookups 24 h</th><th>Lookups 7 d</th><th>Not found</th><th>After hours</th><th>Privacy steps</th><th>Signals</th></tr></thead><tbody id="monTbody"></tbody></table></div>
+    <p class="muted" id="integrityMsg" style="margin-top:8px"></p>
+
+    <div class="card-title" style="margin-top:22px">Admin audit log</div>
+    <p class="muted" style="margin:-8px 0 10px">Accounts appear as short references, not names or emails. Retention: <span id="auditRetention">—</span>.</p>
+    <button class="btn btn-sm" style="background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="loadAudit()">Show recent entries</button>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Reason</th><th>Ticket</th><th>Outcome</th><th>Account</th><th>Intact</th></tr></thead><tbody id="auditTbody"></tbody></table></div>
+  </div>
 </div>
 
 <script>
 // Career Navigator runs on AWS Canada: CloudFront routes /auth/* and /admin/* on this domain to the ca-central-1 servers.
 const API = /(^|\.)aviationaerospacecompetency\.com$/.test(location.hostname) ? location.origin : 'https://careers.aviationaerospacecompetency.com';
 let adminToken = null;
+let adminMe = null;
+// Admin sessions: kept for this browser tab only, and ended after 15 minutes without activity.
+const TOKEN_KEY = 'nav_admin_session';
+localStorage.removeItem('nav_admin_token'); // older versions kept the token across browser restarts
+let idleTimer = null;
+function touchSession() { clearTimeout(idleTimer); if (adminToken) idleTimer = setTimeout(() => signOut('You were signed out after 15 minutes without activity.'), 15 * 60 * 1000); }
+['click', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, touchSession, { passive: true }));
+const sup = v => typeof v === 'number' ? v.toLocaleString('en-CA') : String(v ?? '—');
+// Calls a Career Navigator admin route; signs out if the session ended.
+async function adminApi(path, method, body) {
+  const res = await fetch(`${API}${path}`, { method: method || 'GET', headers: Object.assign({ Authorization: `Bearer ${adminToken}` }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  const d = await res.json().catch(() => ({}));
+  if (res.status === 401) { signOut(d.code === 'mfa_required' ? 'Please sign in again with your two-step code.' : 'Your session ended. Please sign in again.'); throw new Error('signed out'); }
+  if (!res.ok) throw new Error(d.error || `Error ${res.status}`);
+  return d;
+}
 
 function loginError(msg) { const e = document.getElementById('loginErr'); e.textContent = msg; e.style.display = msg ? '' : 'none'; }
 
@@ -264,11 +347,11 @@ async function doLogin() {
     if (!res.ok || !data.accessToken) { loginError(data.error || data.message || 'Login failed.'); return; }
     if (!['admin','super_admin'].includes(data.role)) { loginError('Admin account required.'); return; }
     adminToken = data.accessToken;
-    localStorage.setItem('nav_admin_token', adminToken);
+    sessionStorage.setItem(TOKEN_KEY, adminToken);
     document.getElementById('loginPassword').value = '';
     document.getElementById('loginOtp').value = '';
     showApp(data.email || email);
-    loadDashboard();
+    await startApp();
   } catch {
     loginError('Connection error — please try again.');
   }
@@ -319,10 +402,12 @@ function showApp(label) {
   document.getElementById('adminLabel').textContent = label;
 }
 
-function signOut() {
-  adminToken = null;
-  localStorage.removeItem('nav_admin_token');
+function signOut(msg) {
+  adminToken = null; adminMe = null; clearTimeout(idleTimer);
+  sessionStorage.removeItem(TOKEN_KEY);
   if (typeof clearLookup === 'function') clearLookup();
+  ['prTbody', 'agTbody', 'monTbody', 'auditTbody'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+  loginError(typeof msg === 'string' ? msg : '');
   document.getElementById('mainContent').style.display = 'none';
   document.getElementById('loginWrap').style.display = '';
   document.getElementById('loginPassword').value = '';
@@ -332,6 +417,7 @@ function signOut() {
 let ntData = null;
 const ntEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function ntAdmin(path, method, body) {
+  touchSession();
   const res = await fetch(`${API}/admin/navigator/notifications${path}`, { method: method || 'GET', headers: Object.assign({ Authorization: `Bearer ${adminToken}` }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error || `Error ${res.status}`);
@@ -341,7 +427,8 @@ async function loadNotifications() {
   try { ntData = await ntAdmin(''); } catch (e) { document.getElementById('ntStats').innerHTML = `<p style="color:#e55;font-size:13px">${ntEsc(e.message)}</p>`; return; }
   const d = ntData, r = d.report;
   document.getElementById('ntEmailState').textContent = d.emailEnabled ? 'ON (SES Canada)' : 'OFF — waiting for privacy policy approval';
-  const sum = (rows, f) => rows.filter(f).reduce((a, x) => a + Number(x.n || 0), 0);
+  // Counts under the privacy threshold arrive as "<10"; a total that includes one is shown as "n+".
+  const sum = (rows, f) => { let n = 0, hidden = false; for (const x of rows.filter(f)) { if (typeof x.n === 'number') n += x.n; else if (x.n) hidden = true; } return hidden ? (n ? `${n}+` : String(rows.find(f)?.n ?? '')) : n; };
   const pref = k => sum(r.deliveryPrefs, x => x.delivery === k);
   const stats = [
     ['Created', sum(r.byKind, () => true)], ['Unread', sum(r.byKind, x => x.status === 'unread')], ['Read', sum(r.byKind, x => x.status === 'read')],
@@ -379,71 +466,156 @@ async function ntSaveRules() {
 async function ntPreview() { const o = document.getElementById('ntPreviewOut'); o.textContent = 'Checking…'; try { const d = await ntAdmin('/digest-preview', 'POST', {}); o.textContent = `Accounts with email summaries: ${d.considered}\nWould receive a summary now: ${d.due}\nSkipped: ${Object.entries(d.skipped).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}\nEmail sending is ${d.enabled ? 'ON' : 'OFF'}.`; } catch (e) { o.textContent = e.message; } }
 async function ntRetry() { try { const d = await ntAdmin('/retry-failed', 'POST', {}); alert(`${d.queued} failed record(s) marked for retry. Those accounts are tried again at the next hourly run.`); loadNotifications(); } catch (e) { alert(e.message); } }
 
+async function startApp() {
+  touchSession();
+  try { adminMe = await adminApi('/admin/navigator/me'); } catch (e) { if (adminToken) loginError(e.message); return; }
+  const perms = new Set(adminMe.permissions);
+  document.querySelectorAll('[data-perm]').forEach(el => { el.style.display = perms.has(el.dataset.perm) ? 'block' : 'none'; });
+  document.getElementById('noPermCard').style.display = perms.size ? 'none' : 'block';
+  document.querySelectorAll('.supN').forEach(e => e.textContent = adminMe.suppressBelow - 1);
+  document.querySelectorAll('.supN2').forEach(e => e.textContent = adminMe.suppressBelow);
+  const rs = document.getElementById('lookupReason');
+  if (rs.options.length < 2) rs.insertAdjacentHTML('beforeend', Object.entries(adminMe.supportReasons).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join(''));
+  const pt = document.getElementById('prType');
+  if (!pt.options.length) pt.innerHTML = Object.entries(adminMe.privacyTypes).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join('');
+  if (perms.has('dashboard')) loadDashboard();
+  if (perms.has('privacy_requests')) prLoad();
+  if (perms.has('owner')) { document.getElementById('bootstrapNote').style.display = adminMe.bootstrapOwner ? 'block' : 'none'; accessLoad(); monitorLoad(); }
+}
 async function loadDashboard() {
   loadNotifications();
   try {
-    const res = await fetch(`${API}/admin/navigator`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
-    if (!res.ok) { if (res.status === 401 || res.status === 403) { signOut(); return; } throw new Error(); }
-    const data = await res.json();
-    renderStats(data.plans);
+    const [data, st] = await Promise.all([adminApi('/admin/navigator'), adminApi('/admin/navigator/stats')]);
     renderCodes(data.pilotCodes);
-  } catch {
-    document.getElementById('statGrid').innerHTML = '<p style="color:#e55;font-size:13px">Failed to load data.</p>';
+    renderStats(st);
+  } catch (e) {
+    if (adminToken) document.getElementById('statGrid').innerHTML = `<p class="bad" style="font-size:13px">${escHtml(e.message || 'Failed to load data.')}</p>`;
   }
 }
-
-function renderStats(plans) {
-  const grid = document.getElementById('statGrid');
-  if (!plans || !plans.length) { grid.innerHTML = '<p style="color:var(--fg3);font-size:13px">No subscribers yet.</p>'; return; }
-
-  // Aggregate
-  const totals = {};
-  for (const row of plans) {
-    const key = row.plan + (row.status === 'active' ? '' : ' (' + row.status + ')');
-    totals[key] = (totals[key] || 0) + (Number(row.count) || 0); // Postgres sends COUNT as text
-  }
-  const total = Object.values(totals).reduce((a,b)=>a+b,0);
-
-  grid.innerHTML = `
-    <div class="stat"><div class="stat-val">${total}</div><div class="stat-label">Total subscribers</div></div>
-    ${Object.entries(totals).map(([k,v]) => `
-      <div class="stat"><div class="stat-val">${v}</div><div class="stat-label">${k}</div></div>
-    `).join('')}
-  `;
+const TYPE = { student: 'Students', teacher: 'Teachers', advisor: 'Career Advisors', not_chosen: 'Not chosen yet' };
+const PLAN_NAMES = { free: 'Free', premium_student: 'Premium Student', advisor_invited: 'Advisor-Invited Student', career_advisor: 'Career Advisor', expired: 'Expired' };
+function renderStats(st) {
+  const a = st.accounts, s = st.subscriptions;
+  const tiles = [['Career Navigator accounts', a.total], ['New in the last 30 days', a.newLast30Days], ['Email verified', a.emailVerified],
+    ['Paid subscriptions', s.paidActive], ['Paid cancelled (30 days)', s.paidCanceledLast30Days], ['Active plan shares with educators', st.institutions.activePlanShares]];
+  document.getElementById('statGrid').innerHTML = tiles.map(([l, v]) => `<div class="stat"><div class="stat-val">${escHtml(sup(v))}</div><div class="stat-label">${escHtml(l)}</div></div>`).join('');
+  const row = (k, v) => `<tr><td>${escHtml(k)}</td><td style="text-align:right;font-weight:600">${escHtml(sup(v))}</td></tr>`;
+  const none = '<tr><td class="muted">Nothing to show yet.</td></tr>';
+  document.getElementById('ovTypes').innerHTML = a.byType.map(t => row(TYPE[t.type] || t.type, t.accounts)).join('') || none;
+  document.getElementById('ovPlans').innerHTML = s.byPlan.map(p => row((PLAN_NAMES[p.plan] || p.plan) + (p.status === 'active' ? '' : ` (${p.status})`), p.accounts)).join('') || none;
+  document.getElementById('ovTrends').innerHTML = st.careerInterestTrends.map(t => row(t.career.replace(/_/g, ' '), t.students)).join('') || '<tr><td class="muted">No career has 10+ interested students yet.</td></tr>';
 }
-
 function lkDate(v) { const t = codeEndTime(v); return t === null ? '—' : new Date(t).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Edmonton' }); }
 async function doLookup() {
   const q = document.getElementById('lookupQ').value.trim();
+  const reason = document.getElementById('lookupReason').value, ticket = document.getElementById('lookupTicket').value.trim(), note = document.getElementById('lookupNote').value.trim();
   const out = document.getElementById('lookupResult');
-  if (!q) { out.innerHTML = '<p class="auth-err" style="display:block">Enter an exact email address or Student ID.</p>'; return; }
-  out.innerHTML = '<p style="font-size:13px;color:var(--fg3);margin-top:10px">Looking up…</p>';
+  const fail = m => out.innerHTML = `<p class="auth-err" style="display:block">${escHtml(m)}</p>`;
+  if (!q) return fail('Enter an exact email address or Student ID.');
+  if (!reason) return fail('Choose the reason for this lookup.');
+  if (!ticket && note.length < 10) return fail('Add a ticket reference, or a short note describing the request.');
+  out.innerHTML = '<p class="muted" style="margin-top:10px">Looking up…</p>';
   try {
-    const res = await fetch(`${API}/admin/navigator/lookup?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${adminToken}` } });
-    if (res.status === 401) { signOut(); return; }
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) { out.innerHTML = `<p class="auth-err" style="display:block">${escHtml(d.error || 'Lookup failed.')}</p>`; return; }
+    const d = await adminApi(`/admin/navigator/lookup?q=${encodeURIComponent(q)}&reason=${encodeURIComponent(reason)}&ticket=${encodeURIComponent(ticket)}&note=${encodeURIComponent(note)}`);
     if (!d.found) { out.innerHTML = '<p style="font-size:13px;color:var(--fg2);margin-top:10px">No Career Navigator account matches that exactly.</p>'; return; }
     const a = d.account, c = a.consent || {};
-    const PLAN = { free: 'Free', premium_student: 'Premium Student', advisor_invited: 'Advisor-Invited Student', career_advisor: 'Career Advisor', expired: 'Expired' };
-    const consentText = c.unavailable ? 'Couldn’t check right now' : c.complete ? 'Complete' : 'Not complete' + (c.missing && c.missing.length ? ' (' + c.missing.join(', ').replace(/_/g, ' ') + ')' : '');
     const items = [
-      ['Student ID', a.studentId || 'Not issued yet'],
-      ['Account type', a.accountType],
-      ['Account status', a.status],
-      ['Email verified', a.emailVerified ? 'Yes' : 'No'],
-      ['Created', lkDate(a.createdAt)],
-      ['Plan', (PLAN[a.plan] || a.plan) + (a.paid ? ' (paid)' : a.plan !== 'free' && a.plan !== 'expired' ? ' (access code / trial)' : '')],
+      ['Account ID (Student ID)', a.studentId || 'Not issued yet'], ['Email', a.emailMasked],
+      ['Account type', a.accountType], ['Account status', a.status], ['Created', lkDate(a.createdAt)],
+      ['Email verified', a.emailVerified ? 'Yes' : 'No'], ['Two-step verification', a.twoStepVerification ? 'On' : 'Off'],
+      ['Plan', (PLAN_NAMES[a.plan] || a.plan) + (a.paid ? ' (paid)' : a.plan !== 'free' && a.plan !== 'expired' ? ' (access code / trial)' : '')],
       ['Plan ends', a.planEnds ? lkDate(a.planEnds) + (a.cancelsAtPeriodEnd ? ' — cancels then' : '') : '—'],
-      ['Privacy & terms consent', consentText],
+      ['Privacy Policy', c.unavailable ? 'Couldn’t check right now' : c.privacyPolicy],
+      ['Terms of Use', c.unavailable ? 'Couldn’t check right now' : c.terms],
+      ['Required consents', c.unavailable ? 'Couldn’t check right now' : c.requiredComplete ? 'Complete' : 'Not complete' + (c.missing && c.missing.length ? ' (' + c.missing.join(', ').replace(/_/g, ' ') + ')' : '')],
       ['Parent / guardian approval', c.parentApproval || '—'],
     ];
-    out.innerHTML = '<div class="lookup-grid">' + items.map(([k, v]) => `<div class="lookup-item"><div class="k">${escHtml(k)}</div><div class="v">${escHtml(String(v))}</div></div>`).join('') + '</div>';
-  } catch { out.innerHTML = '<p class="auth-err" style="display:block">Connection error — please try again.</p>'; }
+    out.innerHTML = '<div class="lookup-grid">' + items.map(([k, v]) => `<div class="lookup-item"><div class="k">${escHtml(k)}</div><div class="v">${escHtml(String(v ?? '—'))}</div></div>`).join('') + '</div>';
+  } catch (e) { if (adminToken) fail(e.message || 'Connection error — please try again.'); }
 }
-function clearLookup() { document.getElementById('lookupQ').value = ''; document.getElementById('lookupResult').innerHTML = ''; }
+function clearLookup() { ['lookupQ', 'lookupTicket', 'lookupNote'].forEach(id => document.getElementById(id).value = ''); document.getElementById('lookupReason').value = ''; document.getElementById('lookupResult').innerHTML = ''; }
+
+// ── Privacy requests ──
+const PR_STATUS = { open: 'Open — verify identity', identity_verified: 'Identity verified', completed: 'Completed', rejected: 'Closed without action' };
+let prRows = [];
+async function prLoad() {
+  try { prRows = (await adminApi('/admin/navigator/privacy-requests')).requests; } catch (e) { return; }
+  const ids = adminMe.identityMethods;
+  document.getElementById('prTbody').innerHTML = prRows.length ? prRows.map(r => `<tr>
+    <td style="font-family:monospace;font-size:12px">${escHtml(r.reference)}${r.ticket ? `<div class="muted">${escHtml(r.ticket)}</div>` : ''}</td>
+    <td>${escHtml(adminMe.privacyTypes[r.type] || r.type)}</td>
+    <td>${r.accountDeleted ? '<span class="muted">Erased</span>' : escHtml((r.studentId || '') + (r.emailMasked ? ' · ' + r.emailMasked : ''))}</td>
+    <td>${escHtml(PR_STATUS[r.status] || r.status)}${r.identityMethod ? `<div class="muted">${escHtml(ids[r.identityMethod] || r.identityMethod)}</div>` : ''}${r.outcome ? `<div class="muted">${escHtml(r.outcome)}</div>` : ''}</td>
+    <td style="font-size:12px">${lkDate(r.createdAt)}</td>
+    <td style="white-space:nowrap">${r.status === 'open' ? `<select id="prm_${r.id}" style="width:auto;margin-bottom:4px">${Object.entries(ids).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join('')}</select><br><button class="btn btn-sm btn-primary" onclick="prAct('${r.id}','verify')">Identity verified</button> ` : ''}
+      ${r.status === 'identity_verified' ? `<button class="btn btn-sm btn-primary" onclick="prAct('${r.id}','complete')">Complete…</button> ` : ''}
+      ${['open', 'identity_verified'].includes(r.status) ? `<button class="btn btn-sm btn-danger" onclick="prAct('${r.id}','reject')">Close</button>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">No privacy requests.</td></tr>';
+}
+async function prCreate() {
+  const m = document.getElementById('prMsg');
+  try {
+    const d = await adminApi('/admin/navigator/privacy-requests', 'POST', { q: document.getElementById('prQ').value.trim(), type: document.getElementById('prType').value, channel: document.getElementById('prChannel').value, ticket: document.getElementById('prTicket').value.trim() });
+    if (!d.found) { m.className = 'bad'; m.textContent = 'No Career Navigator account matches that exactly.'; return; }
+    m.className = 'ok'; m.textContent = `Opened ${d.request.reference}. Verify the requester’s identity next.`;
+    document.getElementById('prQ').value = ''; document.getElementById('prTicket').value = ''; prLoad();
+  } catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
+}
+async function prAct(id, action) {
+  const r = prRows.find(x => x.id === id); const body = {};
+  if (action === 'verify') body.method = document.getElementById('prm_' + id).value;
+  if (action === 'reject') { body.outcome = prompt('Reason for closing without action (no personal details):'); if (!body.outcome) return; }
+  if (action === 'complete') {
+    if (r.type === 'deletion') {
+      const c = prompt(`This permanently erases the account’s personal data and career plans, and cancels any subscription. It can’t be undone.\n\nType ${r.reference} to confirm:`);
+      if (!c) return; body.confirm = c;
+    } else if (r.type === 'consent_withdrawal') {
+      const c = prompt('Which optional consent is being withdrawn? Type ACIA (AI career guidance), EMAIL (email summaries), or BOTH:');
+      if (!c) return; const v = c.trim().toUpperCase();
+      body.consents = v === 'BOTH' ? ['acia_ai_processing', 'notification_email'] : v === 'ACIA' ? ['acia_ai_processing'] : v === 'EMAIL' ? ['notification_email'] : [];
+    } else { body.outcome = prompt('What was provided or corrected? (no personal details)'); if (!body.outcome) return; }
+  }
+  try { await adminApi(`/admin/navigator/privacy-requests/${id}/${action}`, 'POST', body); prLoad(); } catch (e) { if (adminToken) alert(e.message); }
+}
+
+// ── Owner: access, monitoring, audit ──
+const PERM = { dashboard: 'Overview, codes & notifications', support_lookup: 'Account Support Lookup', privacy_requests: 'Privacy requests', owner: 'Owner' };
+async function accessLoad(d) {
+  try { d = d || await adminApi('/admin/navigator/access'); } catch { return; }
+  document.getElementById('grantDays').textContent = d.grantDays;
+  const ST = { active: 'Active', review_due: 'Review due soon', lapsed: 'Lapsed', removed: 'Removed' };
+  document.getElementById('agTbody').innerHTML = d.grants.length ? d.grants.map(g => `<tr><td>${escHtml(g.admin)}${g.twoStep ? '' : ' <span class="flag">2-step off</span>'}</td><td>${escHtml(PERM[g.permission] || g.permission)}</td>
+    <td style="font-size:12px">${lkDate(g.reviewedAt)}</td><td style="font-size:12px">${g.state === 'removed' ? '—' : lkDate(g.expiresAt)}</td>
+    <td>${g.state === 'active' ? `<span class="badge badge-active">${ST[g.state]}</span>` : `<span class="flag">${escHtml(ST[g.state] || g.state)}</span>`}</td>
+    <td style="white-space:nowrap">${g.state !== 'removed' ? `<button class="btn btn-sm btn-primary" onclick="accessChange('review','${g.userId}','${g.permission}')">Still needed</button> <button class="btn btn-sm btn-danger" onclick="accessChange('revoke','${g.userId}','${g.permission}')">Remove</button>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">No permissions granted yet.</td></tr>';
+}
+async function accessGrant() {
+  const m = document.getElementById('agMsg');
+  try { const d = await adminApi('/admin/navigator/access/grant', 'POST', { email: document.getElementById('agEmail').value.trim(), permission: document.getElementById('agPerm').value });
+    m.className = 'ok'; m.textContent = 'Granted.'; document.getElementById('agEmail').value = ''; accessLoad(d); startApp(); }
+  catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
+}
+async function accessChange(action, userId, permission) {
+  if (action === 'revoke' && !confirm('Remove this permission now?')) return;
+  try { accessLoad(await adminApi(`/admin/navigator/access/${action}`, 'POST', { userId, permission })); if (action === 'revoke') startApp(); } catch (e) { if (adminToken) alert(e.message); }
+}
+async function monitorLoad() {
+  let d; try { d = await adminApi('/admin/navigator/monitoring'); } catch { return; }
+  document.getElementById('monTbody').innerHTML = d.admins.length ? d.admins.map(m => `<tr><td>${escHtml(m.admin)}</td><td>${m.lookups24h}</td><td>${m.lookups7d}</td><td>${m.notFound7d}</td><td>${m.afterHours7d}</td><td>${m.privacyActions7d}</td>
+    <td>${m.flags.length ? m.flags.map(f => `<span class="flag">${escHtml(f)}</span>`).join('') : '<span class="muted">None</span>'}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="muted" style="text-align:center;padding:16px">No admin activity in the last 7 days.</td></tr>';
+  const i = d.integrity, el = document.getElementById('integrityMsg');
+  el.className = i.altered ? 'bad' : 'muted';
+  el.textContent = i.altered ? `Audit integrity: ${i.altered} of ${i.checked} recent entries have been altered. Investigate before relying on the log.` : `Audit integrity: all ${i.checked} recent entries verified unaltered.`;
+}
+async function loadAudit() {
+  let d; try { d = await adminApi('/admin/navigator/audit'); } catch (e) { return; }
+  document.getElementById('auditRetention').textContent = d.retention;
+  document.getElementById('auditTbody').innerHTML = d.entries.map(e => `<tr><td style="font-size:12px;white-space:nowrap">${escHtml(new Date(e.at).toLocaleString('en-CA', { timeZone: 'America/Edmonton', dateStyle: 'medium', timeStyle: 'short' }))}</td>
+    <td>${escHtml(e.admin)}</td><td>${escHtml(e.action.replace(/_/g, ' '))}</td><td style="font-size:12px">${escHtml(e.purpose || '')}</td><td>${escHtml(e.ticket || '')}</td><td>${escHtml(e.outcome || '')}</td>
+    <td style="font-family:monospace;font-size:12px">${escHtml(e.account || '')}</td><td>${e.intact ? '<span class="ok">✓</span>' : '<span class="bad">Altered</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No entries.</td></tr>';
+}
 
 // Expiry is stored as ISO or 'YYYY-MM-DD HH:MM:SS' (UTC).
 function codeEndTime(v) {
@@ -492,18 +664,12 @@ async function generateCodes() {
   resultEl.style.display = 'none';
 
   try {
-    const res = await fetch(`${API}/admin/navigator/pilot-codes`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
-      body: JSON.stringify({ label, plan, count, max_redemptions: maxR, expires_at: expiry }),
-    });
-    const data = await res.json();
-    if (!res.ok) { resultEl.textContent = data.error || 'Failed to generate codes.'; resultEl.style.color='#e55'; resultEl.style.display=''; return; }
+    const data = await adminApi('/admin/navigator/pilot-codes', 'POST', { label, plan, count, max_redemptions: maxR, expires_at: expiry });
     resultEl.textContent = `Generated ${data.created.length} code(s): ${data.created.map(c=>c.code).join(', ')}`;
-    resultEl.style.color = 'var(--gold)'; resultEl.style.display = '';
+    resultEl.style.color = '#2a9c5c'; resultEl.style.display = '';
     loadDashboard();
-  } catch {
-    resultEl.textContent = 'Connection error.'; resultEl.style.color='#e55'; resultEl.style.display='';
+  } catch (e) {
+    if (adminToken) { resultEl.textContent = e.message || 'Connection error.'; resultEl.style.color='#e55'; resultEl.style.display=''; }
   }
 }
 
@@ -511,33 +677,22 @@ async function revokeCode(codeId, btn) {
   if (!confirm('Revoke this pilot code? It cannot be redeemed after revocation.')) return;
   btn.disabled = true; btn.textContent = 'Revoking…';
   try {
-    const res = await fetch(`${API}/admin/navigator/pilot-codes/${codeId}/revoke`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
-    if (res.ok) loadDashboard();
-    else { btn.disabled = false; btn.textContent = 'Revoke'; alert('Failed to revoke code.'); }
-  } catch { btn.disabled = false; btn.textContent = 'Revoke'; }
+    await adminApi(`/admin/navigator/pilot-codes/${codeId}/revoke`, 'POST');
+    loadDashboard();
+  } catch (e) { btn.disabled = false; btn.textContent = 'Revoke'; if (adminToken) alert(e.message || 'Failed to revoke code.'); }
 }
 
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// Auto-login from stored token
+// Resume a session started in this tab (closing the tab ends it).
 (async function init() {
-  const stored = localStorage.getItem('nav_admin_token');
+  const stored = sessionStorage.getItem(TOKEN_KEY);
   if (!stored) return;
   adminToken = stored;
-  // Quick validation — load dashboard; if 401/403, sign out
-  const res = await fetch(`${API}/admin/navigator`, { headers: { Authorization: `Bearer ${stored}` } }).catch(()=>null);
-  if (!res || res.status === 401 || res.status === 403) { signOut(); return; }
-  if (res.ok) {
-    const data = await res.json();
-    showApp('Admin');
-    renderStats(data.plans);
-    renderCodes(data.pilotCodes);
-  }
+  showApp('Admin');
+  await startApp();
 })();
 </script>
 </body>
