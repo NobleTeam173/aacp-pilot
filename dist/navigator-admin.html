@@ -357,7 +357,7 @@ function renderStats(plans) {
   const totals = {};
   for (const row of plans) {
     const key = row.plan + (row.status === 'active' ? '' : ' (' + row.status + ')');
-    totals[key] = (totals[key] || 0) + row.count;
+    totals[key] = (totals[key] || 0) + (Number(row.count) || 0); // Postgres sends COUNT as text
   }
   const total = Object.values(totals).reduce((a,b)=>a+b,0);
 
@@ -367,6 +367,22 @@ function renderStats(plans) {
       <div class="stat"><div class="stat-val">${v}</div><div class="stat-label">${k}</div></div>
     `).join('')}
   `;
+}
+
+// Expiry is stored as ISO or 'YYYY-MM-DD HH:MM:SS' (UTC).
+function codeEndTime(v) {
+  if (!v) return null;
+  const str = String(v).trim();
+  const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(str) ? str.replace(' ', 'T') : str.replace(' ', 'T') + 'Z');
+  return Number.isFinite(t) ? t : null;
+}
+// What the admin should see: revoked, expired, used up, or active.
+function codeState(c) {
+  if (c.status !== 'active') return c.status;
+  const end = codeEndTime(c.expires_at);
+  if (end !== null && Date.now() > end) return 'expired';
+  if (c.max_redemptions != null && Number(c.redemptions_used) >= Number(c.max_redemptions)) return 'used up';
+  return 'active';
 }
 
 function renderCodes(codes) {
@@ -383,8 +399,8 @@ function renderCodes(codes) {
       <td>${escHtml(c.label)}</td>
       <td style="color:var(--fg3);font-size:12px">${escHtml(c.plan)}</td>
       <td>${c.redemptions_used}${c.max_redemptions != null ? ' / ' + c.max_redemptions : ''}</td>
-      <td style="font-size:12px;color:var(--fg3)">${c.expires_at ? c.expires_at.slice(0,10) : '—'}</td>
-      <td><span class="badge ${c.status === 'active' ? 'badge-active' : 'badge-revoked'}">${c.status}</span></td>
+      <td style="font-size:12px;color:var(--fg3)">${(() => { const e = codeEndTime(c.expires_at); return e === null ? '—' : escHtml(new Date(e).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Edmonton' })); })()}</td>
+      <td><span class="badge ${codeState(c) === 'active' ? 'badge-active' : 'badge-revoked'}">${escHtml(codeState(c))}</span></td>
       <td>${c.status === 'active' ? `<button class="btn btn-sm btn-danger" onclick="revokeCode('${c.id}', this)">Revoke</button>` : ''}</td>
     </tr>
   `).join('');
