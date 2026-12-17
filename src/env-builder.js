@@ -52,5 +52,9 @@ export function buildEnv() {
     STRIPE_NAVIGATOR_PRICE_INVITED:   process.env.STRIPE_NAVIGATOR_PRICE_INVITED,
     STRIPE_NAVIGATOR_PRICE_ADVISOR:   process.env.STRIPE_NAVIGATOR_PRICE_ADVISOR,
     STRIPE_NAVIGATOR_WEBHOOK_SECRET:  process.env.STRIPE_NAVIGATOR_WEBHOOK_SECRET,
+    // Publishable key (pk_test_… / pk_live_…) is served to the page, so test → live is a config change only.
+    STRIPE_PUBLISHABLE_KEY:           process.env.STRIPE_PUBLISHABLE_KEY,
+    // While test keys are in use, only these Career Navigator accounts (comma-separated emails) may open checkout.
+    STRIPE_TEST_ALLOWED_EMAILS:       process.env.STRIPE_TEST_ALLOWED_EMAILS,
   };
 }

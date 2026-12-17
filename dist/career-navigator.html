@@ -3939,7 +3939,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </div>
     </div>
 
-  <p class="stripe-note">Payments secured by Stripe &middot; Cancel anytime &middot; Alberta GST applied at checkout</p>
+  <p class="stripe-note">Payments secured by Stripe &middot; Cancel anytime &middot; GST (5%) added at checkout</p>
 
   <div style="margin-top:28px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)" id="pilotBox">
     <p style="font-size:13px;font-weight:600;margin-bottom:4px">Have an access code?</p>
@@ -7555,9 +7555,16 @@ function escHtml(s) {
 
 /* ── Subscription CTAs (Stripe) ─────────────────────────────────── */
 const API_BASE = NAV_API;
-// Publishable key of the SAME Stripe account as the Worker's STRIPE_SECRET_KEY
-// (Noble D Business Limited, live). Placeholder — see STRIPE_INTEGRATION_TODO.md.
-const STRIPE_PK = 'pk_live_...';
+// The publishable key comes from the server (GET /navigator/payments/config), so switching
+// Stripe from test to live keys is a server setting only — no page change.
+let stripePaymentsConfig = null;
+async function stripeConfig() {
+  if (stripePaymentsConfig) return stripePaymentsConfig;
+  const res = await fetch(`${API_BASE}/navigator/payments/config`);
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) stripePaymentsConfig = data;
+  return data;
+}
 // Appearance configured in Checkout Studio.
 const STRIPE_CHECKOUT_APPEARANCE = {
   theme: 'stripe', labels: 'auto', inputs: 'spaced',
@@ -7578,7 +7585,9 @@ async function initiateCheckout(plan, inviteCode, billing) {
   const btn = event?.currentTarget;
   if (btn) { btn._origText = btn._origText || btn.textContent; btn.disabled = true; btn.textContent = 'Opening checkout…'; }
   const restoreBtn = () => { if (btn) { btn.disabled = false; btn.textContent = btn._origText || 'Subscribe'; } };
-  if (typeof Stripe !== 'function' || !/^pk_(live|test)_[A-Za-z0-9]+$/.test(STRIPE_PK)) {
+  let cfg = null;
+  try { cfg = await stripeConfig(); } catch (e) {}
+  if (typeof Stripe !== 'function' || !cfg?.available || !/^pk_(live|test)_[A-Za-z0-9]+$/.test(cfg.publishableKey || '')) {
     restoreBtn(); showToast('Payments are being set up. Please try again soon.'); return;
   }
   try {
@@ -7600,7 +7609,7 @@ async function initiateCheckout(plan, inviteCode, billing) {
     await clientSecret; // surface server errors before opening the panel
 
     openCheckout();
-    const stripe = Stripe(STRIPE_PK);
+    const stripe = Stripe(cfg.publishableKey);
     const checkout = stripe.initCheckoutFormSdk({ clientSecret, appearance: STRIPE_CHECKOUT_APPEARANCE });
     const form = checkout.createForm({ layout: 'expanded' });
     form.mount('#checkout-form');
@@ -7626,6 +7635,25 @@ async function initiateCheckout(plan, inviteCode, billing) {
     closeCheckout();
     showToast(err.message || 'Could not start checkout. Please try again.');
   }
+}
+
+async function openBillingPortal(ev) {
+  const token = localStorage.getItem('navigatorToken');
+  if (!token) { showAuthModal('Sign in to manage your plan'); return; }
+  const btn = ev?.currentTarget;
+  if (btn) { btn.disabled = true; btn._t = btn.textContent; btn.textContent = 'Opening…'; }
+  try {
+    const res = await fetch(`${API_BASE}/navigator/billing-portal`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url || !/^https:\/\/billing\.stripe\.com\//.test(data.url)) throw new Error(data.error || 'We couldn’t open billing just now. Please try again in a moment.');
+    location.href = data.url;
+  } catch (e) {
+    showToast(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = btn._t || 'Manage my plan'; }
+  }
+}
+function manageBtnHtml(label) {
+  return ` <button type="button" onclick="openBillingPortal(event)" style="margin-left:6px;padding:4px 10px;border:1px solid currentColor;border-radius:var(--radius-sm);background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:600;cursor:pointer">${label || 'Manage my plan'}</button>`;
 }
 
 function openCheckout() {
@@ -7961,6 +7989,10 @@ async function submitResetPassword() {
     history.replaceState({}, '', location.pathname);
     showToast('Checkout cancelled — your plan has not changed.');
   }
+  if (params.get('billing') === 'updated') {
+    history.replaceState({}, '', location.pathname);
+    showToast('Your billing details are up to date.');
+  }
 })();
 
 // Load subscription status and update plan banner + feature gating
@@ -7975,8 +8007,23 @@ async function submitResetPassword() {
     const sub = await res.json();
     const planLabels = { premium_student: 'Premium Student', advisor_invited: 'Advisor-Invited Student', career_advisor: 'Career Advisor' };
     const planName = planLabels[sub.plan] || sub.plan;
-    const isActive = sub.plan && sub.plan !== 'free' && (sub.status === 'active' || sub.status === 'trialing');
-    const isExpired = sub.plan && sub.plan !== 'free' && sub.status === 'past_due' || sub.status === 'canceled' || sub.status === 'unpaid';
+    const isActive = sub.plan && sub.plan !== 'free' && sub.plan !== 'expired' && (sub.status === 'active' || sub.status === 'trialing');
+    const isPastDue = sub.paid && sub.status === 'past_due' && sub.plan !== 'expired';
+    const isExpired = !isActive && !isPastDue && (sub.plan === 'expired' || sub.status === 'canceled' || sub.status === 'unpaid');
+
+    if (isPastDue) {
+      // Stripe retries the card for a while; Premium stays on meanwhile.
+      navigatorPlan = sub.plan;
+      const sb = document.getElementById('subStatusBanner');
+      if (sb) {
+        sb.innerHTML = `<strong>Your last payment didn’t go through.</strong> Your ${planName} access is still on — update your payment details to keep it.` + manageBtnHtml('Update payment');
+        sb.style.background = 'color-mix(in srgb,#b9770e 8%,transparent)';
+        sb.style.borderColor = 'color-mix(in srgb,#b9770e 25%,transparent)';
+        sb.style.color = '#b9770e';
+        sb.style.display = '';
+      }
+      return;
+    }
 
     if (isActive) {
       navigatorPlan = sub.plan;
@@ -7994,12 +8041,12 @@ async function submitResetPassword() {
       if (sb) {
         if (sub.status === 'trialing' && sub.trial_ends_at) {
           const daysLeft = Math.max(0, Math.ceil((new Date(sub.trial_ends_at) - Date.now()) / 86400000));
-          sb.innerHTML = `<strong>Free trial active</strong> — ${planName} &middot; ${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining${sub.invites_remaining != null ? ` &middot; ${sub.invites_remaining} invite slot${sub.invites_remaining !== 1 ? 's' : ''} available` : ''}`;
+          sb.innerHTML = `<strong>Free trial active</strong> — ${planName} &middot; ${daysLeft} day${daysLeft !== 1 ? 's' : ''} remaining${sub.invites_remaining != null ? ` &middot; ${sub.invites_remaining} invite slot${sub.invites_remaining !== 1 ? 's' : ''} available` : ''}` + (sub.paid ? manageBtnHtml() : '');
           sb.style.background = 'color-mix(in srgb,var(--gold) 8%,transparent)';
           sb.style.borderColor = 'color-mix(in srgb,var(--gold) 25%,transparent)';
           sb.style.color = 'var(--gold)';
         } else {
-          sb.innerHTML = `<strong>Subscribed</strong> — ${planName}${sub.cancel_at_period_end ? ' &middot; <em>Cancels at period end</em>' : ''}${sub.plan === 'career_advisor' && sub.invites_remaining != null ? ` &middot; ${sub.invites_remaining} invite slot${sub.invites_remaining !== 1 ? 's' : ''} remaining` : ''}`;
+          sb.innerHTML = `<strong>Subscribed</strong> — ${planName}${sub.cancel_at_period_end ? ' &middot; <em>Cancels at period end</em>' : ''}${sub.plan === 'career_advisor' && sub.invites_remaining != null ? ` &middot; ${sub.invites_remaining} invite slot${sub.invites_remaining !== 1 ? 's' : ''} remaining` : ''}` + (sub.paid ? manageBtnHtml() : '');
           sb.style.background = 'color-mix(in srgb,#2a9c5c 8%,transparent)';
           sb.style.borderColor = 'color-mix(in srgb,#2a9c5c 22%,transparent)';
           sb.style.color = '#2a9c5c';

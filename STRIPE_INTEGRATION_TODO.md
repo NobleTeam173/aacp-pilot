@@ -4,8 +4,52 @@ This file is the single source of truth for completing the Stripe integration on
 (careers.aviationaerospacecompetency.com). Payments use Stripe Checkout with the **embedded form**
 (`ui_mode: "form"`, Checkout Form SDK) and Stripe API version **`2026-03-25.dahlia`**.
 
-Status (2026-11-23): code updated; **not live yet** — the Worker has no Stripe secrets and Stripe has no
-webhook endpoint for Career Navigator, so checkout currently returns "Payments are not available yet".
+Status (2026-12-16): code ready for **test mode**. Career Navigator runs on AWS Canada (ECS `aacp-api`), which
+has no Stripe settings yet, so checkout shows "Payments are being set up". Owner decisions 2026-12-16:
+**charge 5% GST at checkout (Stripe Tax)** and **run everything in test mode first**, then switch to live keys.
+
+### What changed on 2026-12-16
+
+- **Publishable key comes from the server** (`GET /navigator/payments/config`, env `STRIPE_PUBLISHABLE_KEY`). The
+  page no longer has a `STRIPE_PK` constant, so test → live is an ECS setting change only. Checkout stays closed
+  unless the secret key, publishable key and webhook secret are all set and are both test or both live.
+- **Test-mode guard:** while the secret key is `sk_test_`/`rk_test_`, only emails in `STRIPE_TEST_ALLOWED_EMAILS`
+  (comma-separated) can open checkout, so nobody gets Premium with a test card on the live site.
+- **GST:** `automatic_tax[enabled]=true` plus `customer_update[address]=auto` / `customer_update[name]=auto`
+  (required with an existing customer). Page note: "GST (5%) added at checkout".
+- **Billing period** is read from `subscription.items.data[0]` as well (API 2025-03-31+ moved it there), so renewal
+  dates are saved. The webhook already handled `customer.subscription.updated` / `.deleted`.
+- **Manage my plan:** `POST /navigator/billing-portal` opens the Stripe Customer Portal (update card, invoices,
+  cancel). Shown on the plan banner for paid plans; "Update payment" when a payment fails (Premium stays on
+  while Stripe retries). A second checkout for an already-paid account is refused (409 `already_subscribed`).
+- Webhook signatures: accepts any `v1` (secret rotation), constant-time compare.
+
+### Owner setup — test mode (Stripe Dashboard, **Test mode** switched on, account Noble D Business Limited)
+
+1. **Prices** (CAD, tax behaviour *exclusive*): Premium Student $49.99 / year; Premium Student $7.99 / month;
+   Student Referral $7.99 / month; Career Advisor $14.99 / month. Note each `price_…` ID.
+2. **Stripe Tax:** Settings → Tax → add head-office address (Calgary) and a **Canada GST** registration; default tax
+   behaviour *exclusive*.
+3. **Customer portal:** Settings → Billing → Customer portal → allow update payment method, view invoices and
+   cancel subscriptions (cancel at end of period) → Save/activate.
+4. **Webhook endpoint:** Developers → Webhooks → Add endpoint
+   `https://careers.aviationaerospacecompetency.com/navigator/webhook`, events
+   `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
+   Copy the signing secret (`whsec_…`).
+5. **Restricted key** (`rk_test_…`): write — Checkout Sessions, Customers, Customer portal, Coupons;
+   read — Subscriptions.
+6. **AWS Secrets Manager (ca-central-1):** create `aacp/STRIPE_SECRET_KEY` (the `rk_test_…`) and
+   `aacp/STRIPE_NAVIGATOR_WEBHOOK_SECRET` (the `whsec_…`). Keys are pasted by the owner only.
+7. Send Claude the non-secret values: publishable key `pk_test_…`, the four price IDs, and the test account
+   email(s). Claude adds them and the two secret references to a new ECS task definition revision and deploys.
+
+Then test with the cards below: buy (yearly and monthly), check GST on the receipt, open Manage my plan,
+cancel, and a declined card. **Going live** = repeat steps 1–6 in live mode (real GST number) and swap the values;
+no code change.
+
+---
+
+Previous status (2026-11-23): code updated; not live — superseded by the section above.
 
 ---
 

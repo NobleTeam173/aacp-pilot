@@ -15214,7 +15214,56 @@ async function handleNavigatorSubscription(request, user, env) {
   ).bind(user.sub).first();
   if (!sub) return json({ plan: 'free', status: 'active', invites_remaining: 0 });
   const { stripe_subscription_id, ...shown } = sub;
-  return json({ ...shown, plan: navigatorEffectivePlan(sub) });
+  // paid: billed through Stripe, so the student can manage it in the billing portal.
+  return json({ ...shown, plan: navigatorEffectivePlan(sub), paid: !!stripe_subscription_id });
+}
+
+// Stripe keys: test keys (sk_test_/rk_test_) mean test mode.
+function stripeTestMode(env) { return /^(sk|rk)_test_/.test(String(env.STRIPE_SECRET_KEY || '')); }
+// In test mode only listed accounts may open checkout, so nobody gets Premium with a test card.
+function stripeCheckoutAllowed(env, email) {
+  if (!stripeTestMode(env)) return true;
+  const list = String(env.STRIPE_TEST_ALLOWED_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  return list.includes(String(email || '').toLowerCase());
+}
+// Since API 2025-03-31 the billing period lives on the subscription items, not the subscription.
+function stripeSubPeriod(sub) {
+  const item = sub?.items?.data?.[0] || {};
+  const start = sub?.current_period_start ?? item.current_period_start ?? null;
+  const end = sub?.current_period_end ?? item.current_period_end ?? null;
+  return {
+    start: start ? new Date(start * 1000).toISOString() : null,
+    end: end ? new Date(end * 1000).toISOString() : null,
+  };
+}
+
+// GET /navigator/payments/config — public: whether checkout is open, and the publishable key.
+async function handleNavigatorPaymentsConfig(request, env) {
+  const pk = String(env.STRIPE_PUBLISHABLE_KEY || '');
+  const ready = !!(env.STRIPE_SECRET_KEY && /^pk_(live|test)_[A-Za-z0-9]+$/.test(pk) && env.STRIPE_NAVIGATOR_WEBHOOK_SECRET);
+  // A test publishable key must go with a test secret key (and live with live).
+  const matched = ready && (pk.startsWith('pk_test_') === stripeTestMode(env));
+  return json({ available: matched, publishableKey: matched ? pk : null, testMode: matched ? stripeTestMode(env) : false });
+}
+
+// POST /navigator/billing-portal — Stripe Customer Portal link to update a card, see invoices or cancel.
+async function handleNavigatorBillingPortal(request, user, env) {
+  const g = requireAuth(user); if (g) return g;
+  if (!env.STRIPE_SECRET_KEY) return json({ error: 'Billing isn’t available yet.' }, 503);
+  const sub = await env.DB.prepare(
+    'SELECT stripe_customer_id FROM navigator_subscriptions WHERE user_id = ?'
+  ).bind(user.sub).first();
+  if (!sub?.stripe_customer_id) return json({ error: 'There’s no paid plan on this account to manage.' }, 404);
+  try {
+    const portal = await stripeRequest(env, 'POST', '/billing_portal/sessions', {
+      customer: sub.stripe_customer_id,
+      return_url: 'https://careers.aviationaerospacecompetency.com/career-navigator.html?billing=updated',
+    });
+    return json({ url: portal.url });
+  } catch (e) {
+    console.error('[navigator/billing-portal]', e.message);
+    return json({ error: 'We couldn’t open billing just now. Please try again in a moment.' }, 502);
+  }
 }
 
 // POST /navigator/checkout — create a Stripe Checkout Session and return the URL
@@ -15237,12 +15286,16 @@ async function handleNavigatorCheckout(request, user, env) {
 
   const userRow = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(userId).first();
   if (!userRow) return json({ error: 'User not found' }, 404);
+  if (!stripeCheckoutAllowed(env, userRow.email)) return json({ error: 'Payments are not available yet. Please try again later.' }, 503);
 
   // Resolve or create Stripe customer
   let customerId;
   const existing = await env.DB.prepare(
-    'SELECT stripe_customer_id FROM navigator_subscriptions WHERE user_id = ?'
+    'SELECT stripe_customer_id, stripe_subscription_id, status FROM navigator_subscriptions WHERE user_id = ?'
   ).bind(userId).first();
+  // One paid plan per account: changes and cancellations go through the billing portal.
+  if (existing?.stripe_subscription_id && ['active', 'trialing', 'past_due'].includes(existing.status))
+    return json({ error: 'You already have a paid plan. Use “Manage my plan” to change or cancel it.', code: 'already_subscribed' }, 409);
   if (existing?.stripe_customer_id) {
     customerId = existing.stripe_customer_id;
   } else {
@@ -15286,7 +15339,12 @@ async function handleNavigatorCheckout(request, user, env) {
     ['ui_mode', 'form'],
     ['billing_address_collection', 'auto'],
     ['phone_number_collection[enabled]', 'false'],
-    ['automatic_tax[enabled]', 'false'],
+    // GST: Stripe Tax works out the rate from the billing address (owner decision 2026-12-16).
+    ['automatic_tax[enabled]', 'true'],
+    // With an existing customer, Checkout must be allowed to save the address and name it collects
+    // (needed for automatic tax and tax ID collection).
+    ['customer_update[address]', 'auto'],
+    ['customer_update[name]', 'auto'],
     ['payment_method_collection', 'always'],
     ['submit_type', 'auto'],
     ['saved_payment_method_options[payment_method_save]', 'enabled'],
@@ -17035,7 +17093,7 @@ async function handleNavigatorWebhook(request, env) {
         const stripeSub = await stripeRequest(env, 'GET', `/subscriptions/${subscriptionId}`, null);
         subStatus = stripeSub.status || 'active';
         if (stripeSub.trial_end) trialEndsAt = new Date(stripeSub.trial_end * 1000).toISOString();
-        if (stripeSub.current_period_end) periodEnd = new Date(stripeSub.current_period_end * 1000).toISOString();
+        periodEnd = stripeSubPeriod(stripeSub).end;
       } catch (e) {
         console.error('[navigator/webhook] failed to fetch subscription:', e.message);
       }
@@ -17088,8 +17146,7 @@ async function handleNavigatorWebhook(request, env) {
     if (sub) {
       const now = new Date().toISOString();
       const newStatus = obj.status;
-      const periodEnd = obj.current_period_end ? new Date(obj.current_period_end * 1000).toISOString() : null;
-      const periodStart = obj.current_period_start ? new Date(obj.current_period_start * 1000).toISOString() : null;
+      const { start: periodStart, end: periodEnd } = stripeSubPeriod(obj);
       const trialEndsAt = obj.trial_end ? new Date(obj.trial_end * 1000).toISOString() : null;
 
       // When a career_advisor trial converts to paid, bump invites from 5 → 20
@@ -17132,10 +17189,10 @@ async function handleNavigatorWebhook(request, env) {
 
 async function verifyStripeWebhook(payload, sigHeader, secret) {
   if (!sigHeader) throw new Error('Missing stripe-signature header');
-  const parts = Object.fromEntries(sigHeader.split(',').map(p => p.split('=')));
-  const timestamp = parts.t;
-  const v1 = parts.v1;
-  if (!timestamp || !v1) throw new Error('Malformed stripe-signature');
+  const pairs = sigHeader.split(',').map(p => { const i = p.indexOf('='); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; });
+  const timestamp = pairs.find(([k]) => k === 't')?.[1];
+  const sigs = pairs.filter(([k]) => k === 'v1').map(([, v]) => v);
+  if (!timestamp || !sigs.length) throw new Error('Malformed stripe-signature');
 
   const signed = `${timestamp}.${payload}`;
   const key = await crypto.subtle.importKey(
@@ -17143,7 +17200,8 @@ async function verifyStripeWebhook(payload, sigHeader, secret) {
   );
   const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signed));
   const hex = Array.from(new Uint8Array(mac)).map(b => b.toString(16).padStart(2, '0')).join('');
-  if (hex !== v1) throw new Error('Signature mismatch');
+  const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+  if (!sigs.some(v => same(v, hex))) throw new Error('Signature mismatch');
 
   // Reject events older than 5 minutes
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) throw new Error('Webhook timestamp too old');
@@ -17897,6 +17955,7 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/consent/guardian/lookup'  && request.method === 'POST') return handleNavigatorGuardianLink(request, env, 'lookup');
     if (path === '/navigator/consent/guardian/respond' && request.method === 'POST') return handleNavigatorGuardianLink(request, env, 'respond');
     if (path === '/navigator/webhook'          && request.method === 'POST') return handleNavigatorWebhook(request, env);
+    if (path === '/navigator/payments/config'  && request.method === 'GET')  return handleNavigatorPaymentsConfig(request, env);
     if (path === '/navigator/invite/validate'  && request.method === 'POST') return handleNavigatorInviteValidate(request, env);
     if (path === '/navigator/institution-inquiry' && request.method === 'POST') return handleNavigatorInstitutionInquiry(request, env);
     if (path === '/navigator/notifications/unsubscribe' && request.method === 'POST') return handleNavigatorNotifyUnsubscribe(request, env);
@@ -18207,6 +18266,7 @@ async function _routeRequest(request, env, ctx) {
     // ── Career Navigator — Stripe (JWT required) ─────────────────────────────
     if (path === '/navigator/subscription' && request.method === 'GET')  return handleNavigatorSubscription(request, user, env);
     if (path === '/navigator/checkout'     && request.method === 'POST') return handleNavigatorCheckout(request, user, env);
+    if (path === '/navigator/billing-portal' && request.method === 'POST') return handleNavigatorBillingPortal(request, user, env);
     if (path === '/navigator/invites'      && request.method === 'GET')  return handleNavigatorInviteList(request, user, env);
     if (path === '/navigator/invite'       && request.method === 'POST') return handleNavigatorInviteCreate(request, user, env);
     if (path === '/navigator/chat'         && request.method === 'POST') return handleNavigatorChat(request, user, env);
