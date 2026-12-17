@@ -4540,6 +4540,12 @@ async function handleMfaSetup(request, env) {
     await recordAttempt(env.DB, `mfa_setup:${email}`, false);
     const user = rowToUser(await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first());
     if (!user || !(await verifyPassword(body.password, user.passwordHash)).valid) return err('Invalid credentials', 401);
+    // A password alone must not replace a working authenticator: re-setup needs a current code.
+    if (user.mfaEnabled && user.mfaSecret) {
+      const otp = String(body.otp ?? '').replace(/\s/g, '');
+      if (!otp) return err('Two-step verification is already on for this account. Sign in with your authenticator code.', 409);
+      if (!(await verifyTotp(user.mfaSecret, otp))) return err('Invalid authenticator code', 401);
+    }
     const rawBytes = crypto.getRandomValues(new Uint8Array(20));
     const secretHex = bytesToHex(rawBytes);
     const secretBase32 = base32Encode(rawBytes);

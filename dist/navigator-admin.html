@@ -61,7 +61,20 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     <input id="loginEmail" type="email" placeholder="admin@example.com" style="margin-bottom:10px">
     <label>Password</label>
     <input id="loginPassword" type="password" placeholder="••••••••" style="margin-bottom:14px" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
+    <div id="otpWrap" style="display:none">
+      <label for="loginOtp">6-digit code from your authenticator app</label>
+      <input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="margin-bottom:14px;letter-spacing:.2em" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div id="mfaSetupWrap" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.6">
+      <strong>Set up two-step verification</strong>
+      <p style="margin:6px 0">Admin accounts need an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password…). In the app choose <em>Add account → Enter a setup key</em>, then enter:</p>
+      <p style="margin:6px 0">Account: <strong id="mfaAcct"></strong><br>Key: <code id="mfaKey" style="font-size:14px;letter-spacing:.06em;word-break:break-all;user-select:all"></code><br>Type: time-based</p>
+      <p style="margin:6px 0"><a id="mfaLink" href="#">Open in authenticator app</a> (on this device)</p>
+      <label for="mfaConfirmCode">Then type the 6-digit code it shows</label>
+      <input id="mfaConfirmCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.2em" onkeydown="if(event.key==='Enter')confirmMfaSetup()">
+      <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="confirmMfaSetup()">Turn on and sign in</button>
+    </div>
+    <button id="loginBtn" class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
     <p id="loginErr" class="auth-err"></p>
   </div>
 </div>
@@ -178,36 +191,82 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 const API = /(^|\.)aviationaerospacecompetency\.com$/.test(location.hostname) ? location.origin : 'https://careers.aviationaerospacecompetency.com';
 let adminToken = null;
 
+function loginError(msg) { const e = document.getElementById('loginErr'); e.textContent = msg; e.style.display = msg ? '' : 'none'; }
+
 async function doLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const pw    = document.getElementById('loginPassword').value;
-  const errEl = document.getElementById('loginErr');
-  errEl.style.display = 'none';
-  if (!email || !pw) { errEl.textContent = 'Email and password required.'; errEl.style.display = ''; return; }
+  const otpBox = document.getElementById('otpWrap');
+  const otp   = document.getElementById('loginOtp').value.replace(/\s/g, '');
+  loginError('');
+  if (!email || !pw) { loginError('Email and password required.'); return; }
+  if (otpBox.style.display !== 'none' && !/^\d{6}$/.test(otp)) { loginError('Enter the 6-digit code from your authenticator app.'); return; }
 
   try {
     const res = await fetch(`${API}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: pw }),
+      body: JSON.stringify(otpBox.style.display !== 'none' ? { email, password: pw, otp } : { email, password: pw }),
     });
-    const data = await res.json();
-    if (!res.ok || !data.accessToken) {
-      errEl.textContent = data.error || data.message || 'Login failed.';
-      errEl.style.display = ''; return;
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.mfaSetupRequired) { await startMfaSetup(email, pw); return; }
+    if (res.ok && data.mfaRequired) {
+      otpBox.style.display = '';
+      document.getElementById('loginOtp').focus();
+      loginError(otp ? 'That code didn’t work. Try the newest code.' : '');
+      return;
     }
-    if (!['admin','super_admin'].includes(data.role)) {
-      errEl.textContent = 'Admin account required.';
-      errEl.style.display = ''; return;
-    }
+    if (res.ok && data.passwordChangeRequired) { loginError('This account must set a new password first. Sign in once on the main AACP site to change it, then come back.'); return; }
+    if (!res.ok || !data.accessToken) { loginError(data.error || data.message || 'Login failed.'); return; }
+    if (!['admin','super_admin'].includes(data.role)) { loginError('Admin account required.'); return; }
     adminToken = data.accessToken;
     localStorage.setItem('nav_admin_token', adminToken);
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginOtp').value = '';
     showApp(data.email || email);
     loadDashboard();
   } catch {
-    errEl.textContent = 'Connection error — please try again.';
-    errEl.style.display = '';
+    loginError('Connection error — please try again.');
   }
+}
+
+async function startMfaSetup(email, pw) {
+  try {
+    const res = await fetch(`${API}/auth/mfa/setup`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.secret) { loginError(data.error || 'Couldn’t start two-step verification setup.'); return; }
+    document.getElementById('mfaAcct').textContent = 'AACP (' + email + ')';
+    document.getElementById('mfaKey').textContent = data.secret.replace(/(.{4})/g, '$1 ').trim();
+    const link = document.getElementById('mfaLink');
+    if (/^otpauth:\/\/totp\//.test(data.otpauthUri || '')) link.href = data.otpauthUri; else link.parentElement.style.display = 'none';
+    document.getElementById('mfaSetupWrap').style.display = '';
+    document.getElementById('loginBtn').style.display = 'none';
+    document.getElementById('mfaConfirmCode').focus();
+  } catch { loginError('Connection error — please try again.'); }
+}
+
+async function confirmMfaSetup() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw    = document.getElementById('loginPassword').value;
+  const code  = document.getElementById('mfaConfirmCode').value.replace(/\s/g, '');
+  loginError('');
+  if (!/^\d{6}$/.test(code)) { loginError('Enter the 6-digit code from your authenticator app.'); return; }
+  try {
+    const res = await fetch(`${API}/auth/mfa/confirm`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw, token: code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { loginError(data.error || 'That code didn’t work. Try the newest code.'); return; }
+    document.getElementById('mfaSetupWrap').style.display = 'none';
+    document.getElementById('loginBtn').style.display = '';
+    document.getElementById('otpWrap').style.display = '';
+    // Codes change every 30 seconds; use the next one to sign in.
+    document.getElementById('loginOtp').value = '';
+    document.getElementById('loginOtp').focus();
+    loginError('Two-step verification is on. Enter the next code from the app to sign in.');
+  } catch { loginError('Connection error — please try again.'); }
 }
 
 function showApp(label) {
