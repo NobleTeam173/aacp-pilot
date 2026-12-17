@@ -1,20 +1,30 @@
-﻿<title>Navigator Admin</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Internal admin page: keep it out of search engines. -->
+<meta name="robots" content="noindex, nofollow">
+<title>AACP™ Career Navigator Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f5f5f7; --surface: #fff; --surface2: #f0f0f2; --border: #e0e0e4;
-  --fg: #111; --fg2: #444; --fg3: #888;
-  --gold: #c8992a; --accent: #1a56c4;
+  /* AACP™ Career Navigator brand: crimson, DM Sans / Fraunces (no gold). */
+  --bg: #f7f4f9; --surface: #fff; --surface2: #f3eff5; --border: rgba(0,0,0,0.09);
+  --fg: #1a1020; --fg2: #4a3f50; --fg3: #7a6f80;
+  --crimson: #80011f; --accent: #80011f;
   --radius: 10px; --radius-sm: 6px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f0f10; --surface: #1a1a1c; --surface2: #232325; --border: #2e2e30;
-  --fg: #f0f0f2; --fg2: #aaa; --fg3: #666; color-scheme: dark;
+  --bg: #08020a; --surface: #120916; --surface2: #1c1220; --border: rgba(255,255,255,0.08);
+  --fg: #f0eaf4; --fg2: #c4b8cc; --fg3: #8f8297; --accent: #d0234b; color-scheme: dark;
 }}
 :root[data-theme="dark"] {
-  --bg: #0f0f10; --surface: #1a1a1c; --surface2: #232325; --border: #2e2e30;
-  --fg: #f0f0f2; --fg2: #aaa; --fg3: #666; color-scheme: dark;
+  --bg: #08020a; --surface: #120916; --surface2: #1c1220; --border: rgba(255,255,255,0.08);
+  --fg: #f0eaf4; --fg2: #c4b8cc; --fg3: #8f8297; --accent: #d0234b; color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -23,10 +33,19 @@ body {
   padding-right: max(16px, env(safe-area-inset-right,0px));
 }
 .page-header { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
-.page-title { font-size:20px; font-weight:700; }
+.page-title { font-family:'Fraunces', Georgia, serif; font-size:22px; font-weight:700; }
+.brand { display:flex; align-items:center; gap:10px; }
+.logo-mark { width:34px; height:34px; flex:none; background:var(--crimson); color:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; }
+.logo-text { font-weight:700; font-size:15px; line-height:1.2; }
+.logo-sub { font-size:11px; color:var(--fg3); font-weight:500; letter-spacing:.02em; }
+.brand-bar { display:flex; align-items:center; gap:12px; padding-bottom:16px; margin-bottom:22px; border-bottom:1px solid var(--border); }
+.lookup-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:14px; }
+.lookup-item { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; }
+.lookup-item .k { font-size:11px; color:var(--fg3); text-transform:uppercase; letter-spacing:.05em; }
+.lookup-item .v { font-size:14px; font-weight:600; margin-top:3px; word-break:break-word; }
 .page-sub { font-size:13px; color:var(--fg3); margin-top:2px; }
 .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:20px; }
-.card-title { font-size:15px; font-weight:600; margin-bottom:16px; }
+.card-title { font-family:'Fraunces', Georgia, serif; font-size:17px; font-weight:700; margin-bottom:16px; }
 .stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
 .stat { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; }
 .stat-val { font-size:28px; font-weight:700; line-height:1; }
@@ -43,7 +62,9 @@ input, select { width:100%; padding:9px 11px; border:1px solid var(--border); bo
 .form-row > * { flex:1; min-width:160px; }
 label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 .btn { padding:9px 18px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; cursor:pointer; border:none; }
-.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary { background:var(--crimson); color:#fff; }
+.btn-primary:hover { filter:brightness(1.12); }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .btn-sm { padding:5px 10px; font-size:12px; }
 .btn-danger { background:color-mix(in srgb,#e55 15%,transparent); color:#e55; border:1px solid color-mix(in srgb,#e55 25%,transparent); }
 .login-wrap { max-width:380px; margin:80px auto; }
@@ -51,12 +72,18 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 #mainContent { display:none; }
 .copy-code { background:none; border:none; cursor:pointer; color:var(--accent); font-size:12px; padding:0 4px; }
 </style>
+</head>
+<body>
 
 <!-- Login gate -->
 <div id="loginWrap" class="login-wrap">
   <div class="card">
-    <div class="card-title">Navigator Admin</div>
-    <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Sign in with an AACP admin account.</p>
+    <div class="brand" style="margin-bottom:18px">
+      <div class="logo-mark" aria-hidden="true">A</div>
+      <div><div class="logo-text">AACP™ Career Navigator</div><div class="logo-sub">Administration</div></div>
+    </div>
+    <div class="card-title">Admin sign-in</div>
+    <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Sign in with a Career Navigator admin account.</p>
     <label>Email</label>
     <input id="loginEmail" type="email" placeholder="admin@example.com" style="margin-bottom:10px">
     <label>Password</label>
@@ -81,10 +108,16 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
 
 <!-- Main content -->
 <div id="mainContent">
+  <div class="brand-bar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">A</div>
+      <div><div class="logo-text">AACP™ Career Navigator</div><div class="logo-sub">Aviation &amp; Aerospace Competency Program</div></div>
+    </div>
+  </div>
   <div class="page-header">
     <div>
-      <div class="page-title">Career Navigator — Admin</div>
-      <div class="page-sub" id="adminLabel">Loading…</div>
+      <h1 class="page-title">Admin dashboard</h1>
+      <div class="page-sub">Signed in as <span id="adminLabel">Loading…</span></div>
     </div>
     <button class="btn btn-sm" style="margin-left:auto;background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="signOut()">Sign Out</button>
   </div>
@@ -93,6 +126,17 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
   <div class="card">
     <div class="card-title">Subscriber Summary</div>
     <div class="stat-grid" id="statGrid"><p style="color:var(--fg3);font-size:13px">Loading…</p></div>
+  </div>
+
+  <!-- Support lookup: one account, exact match, audited -->
+  <div class="card" id="lookupCard">
+    <div class="card-title">Support lookup</div>
+    <p style="font-size:13px;color:var(--fg2);margin-bottom:12px;line-height:1.6">Look up one Career Navigator account when someone asks for help. Use their exact email address or AACP™ Student ID. You’ll see account status only — never career plans, interests, ACIA™ activity or sharing. Every lookup is recorded in the audit log.</p>
+    <form class="form-row" style="margin-bottom:0" onsubmit="event.preventDefault();doLookup()">
+      <div style="flex:3"><label for="lookupQ">Email or Student ID</label><input id="lookupQ" autocomplete="off" spellcheck="false" placeholder="student@example.com or AACP-XXXX-XXXX"></div>
+      <div style="flex:0 0 auto;align-self:flex-end;min-width:0"><button class="btn btn-primary" type="submit">Look up</button> <button class="btn btn-sm" type="button" style="background:var(--surface2);border:1px solid var(--border);color:var(--fg2)" onclick="clearLookup()">Clear</button></div>
+    </form>
+    <div id="lookupResult" role="status" style="margin-top:4px"></div>
   </div>
 
   <!-- Pilot codes list -->
@@ -278,6 +322,7 @@ function showApp(label) {
 function signOut() {
   adminToken = null;
   localStorage.removeItem('nav_admin_token');
+  if (typeof clearLookup === 'function') clearLookup();
   document.getElementById('mainContent').style.display = 'none';
   document.getElementById('loginWrap').style.display = '';
   document.getElementById('loginPassword').value = '';
@@ -368,6 +413,37 @@ function renderStats(plans) {
     `).join('')}
   `;
 }
+
+function lkDate(v) { const t = codeEndTime(v); return t === null ? '—' : new Date(t).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Edmonton' }); }
+async function doLookup() {
+  const q = document.getElementById('lookupQ').value.trim();
+  const out = document.getElementById('lookupResult');
+  if (!q) { out.innerHTML = '<p class="auth-err" style="display:block">Enter an exact email address or Student ID.</p>'; return; }
+  out.innerHTML = '<p style="font-size:13px;color:var(--fg3);margin-top:10px">Looking up…</p>';
+  try {
+    const res = await fetch(`${API}/admin/navigator/lookup?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${adminToken}` } });
+    if (res.status === 401) { signOut(); return; }
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { out.innerHTML = `<p class="auth-err" style="display:block">${escHtml(d.error || 'Lookup failed.')}</p>`; return; }
+    if (!d.found) { out.innerHTML = '<p style="font-size:13px;color:var(--fg2);margin-top:10px">No Career Navigator account matches that exactly.</p>'; return; }
+    const a = d.account, c = a.consent || {};
+    const PLAN = { free: 'Free', premium_student: 'Premium Student', advisor_invited: 'Advisor-Invited Student', career_advisor: 'Career Advisor', expired: 'Expired' };
+    const consentText = c.unavailable ? 'Couldn’t check right now' : c.complete ? 'Complete' : 'Not complete' + (c.missing && c.missing.length ? ' (' + c.missing.join(', ').replace(/_/g, ' ') + ')' : '');
+    const items = [
+      ['Student ID', a.studentId || 'Not issued yet'],
+      ['Account type', a.accountType],
+      ['Account status', a.status],
+      ['Email verified', a.emailVerified ? 'Yes' : 'No'],
+      ['Created', lkDate(a.createdAt)],
+      ['Plan', (PLAN[a.plan] || a.plan) + (a.paid ? ' (paid)' : a.plan !== 'free' && a.plan !== 'expired' ? ' (access code / trial)' : '')],
+      ['Plan ends', a.planEnds ? lkDate(a.planEnds) + (a.cancelsAtPeriodEnd ? ' — cancels then' : '') : '—'],
+      ['Privacy & terms consent', consentText],
+      ['Parent / guardian approval', c.parentApproval || '—'],
+    ];
+    out.innerHTML = '<div class="lookup-grid">' + items.map(([k, v]) => `<div class="lookup-item"><div class="k">${escHtml(k)}</div><div class="v">${escHtml(String(v))}</div></div>`).join('') + '</div>';
+  } catch { out.innerHTML = '<p class="auth-err" style="display:block">Connection error — please try again.</p>'; }
+}
+function clearLookup() { document.getElementById('lookupQ').value = ''; document.getElementById('lookupResult').innerHTML = ''; }
 
 // Expiry is stored as ISO or 'YYYY-MM-DD HH:MM:SS' (UTC).
 function codeEndTime(v) {
@@ -464,3 +540,5 @@ function escHtml(s) {
   }
 })();
 </script>
+</body>
+</html>

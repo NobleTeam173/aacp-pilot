@@ -16884,6 +16884,70 @@ async function handleAdminNavigatorDashboard(request, user, env) {
   return json({ plans: plans.results, pilotCodes: pilotCodes.results });
 }
 
+// GET /admin/navigator/lookup?q=<exact email or AACP Student ID> — support lookup (admin only).
+// One account at a time, exact match only, Career Navigator accounts only, and every lookup is
+// audited. Returns account status only — never career plans, interests, ACIA activity or sharing.
+async function handleAdminNavigatorLookup(request, user, env) {
+  const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
+  const q = String(new URL(request.url).searchParams.get('q') ?? '').trim();
+  if (!q || q.length > 254) return err('Enter an exact email address or AACP™ Student ID.');
+  const key = `nav_admin_lookup:${user.sub}`;
+  if (await countAllAttempts(env.DB, key, 60 * 60 * 1000) >= 60) return err('Too many lookups. Please try again later.', 429);
+  await recordAttempt(env.DB, key, true);
+
+  const byId = /^AACP-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(q);
+  if (!byId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  await ensureStudentCodeTable(env.DB);
+  const row = byId
+    ? await env.DB.prepare(
+        `SELECT u.id, u.role, u.status, u.email_verified, u.created_at FROM navigator_student_codes c JOIN users u ON u.id = c.user_id WHERE c.code = ?`
+      ).bind(q.toUpperCase()).first()
+    : await env.DB.prepare(
+        `SELECT id, role, status, email_verified, created_at FROM users WHERE email = ?`
+      ).bind(q.toLowerCase()).first();
+  // AACP Main accounts are never shown here (system boundary) — reported the same as "not found".
+  const target = row && NAVIGATOR_ROLES.has(row.role) ? row : null;
+  await audit(env.DB, 'navigator_admin_lookup', user.sub, 'user', { by: byId ? 'student_id' : 'email', found: !!target, targetUserId: target?.id ?? null });
+  if (!target) return json({ found: false });
+
+  const [profile, sub, studentId] = await Promise.all([
+    env.DB.prepare(`SELECT navigator_role FROM navigator_profiles WHERE user_id = ?`).bind(target.id).first().catch(() => null),
+    env.DB.prepare(`SELECT plan, status, trial_ends_at, current_period_end, cancel_at_period_end, stripe_subscription_id FROM navigator_subscriptions WHERE user_id = ?`).bind(target.id).first(),
+    // Read only: a lookup never creates a Student ID.
+    env.DB.prepare(`SELECT code FROM navigator_student_codes WHERE user_id = ?`).bind(target.id).first().then(r => r?.code ?? null),
+  ]);
+  let consent = null;
+  try {
+    const c = await navigatorConsentState(env, target.id);
+    consent = {
+      complete: c.missing.length === 0,
+      missing: c.missing,
+      ageBand: c.ageBand ?? null,
+      parentApproval: !c.needsGuardian ? 'not needed' : ({
+        approved: 'approved', none: 'needed — not requested yet', pending: 'requested — waiting for the parent',
+        sent: 'requested — waiting for the parent', expired: 'request expired — ask again', declined: 'declined by the parent',
+        withdrawn: 'withdrawn by the parent', renewal_needed: 'needs renewing',
+      }[c.guardianStatus] || String(c.guardianStatus || 'needed')),
+    };
+  } catch (e) { consent = { unavailable: true }; }
+  return json({
+    found: true,
+    account: {
+      studentId,
+      accountType: profile?.navigator_role || 'not chosen yet',
+      status: target.status,
+      emailVerified: !!Number(target.email_verified),
+      createdAt: target.created_at,
+      plan: navigatorEffectivePlan(sub),
+      planStatus: sub?.status ?? null,
+      planEnds: sub ? (sub.stripe_subscription_id ? sub.current_period_end : sub.trial_ends_at) : null,
+      paid: !!sub?.stripe_subscription_id,
+      cancelsAtPeriodEnd: !!Number(sub?.cancel_at_period_end || 0),
+      consent,
+    },
+  });
+}
+
 // POST /admin/navigator/pilot-codes — generate pilot access codes (admin only)
 async function handleAdminNavigatorPilotCodesCreate(request, user, env) {
   const g = requireRole(user, 'admin', 'super_admin'); if (g) return g;
@@ -18317,6 +18381,7 @@ async function _routeRequest(request, env, ctx) {
       if (m && m[2] !== 'view' && request.method === 'POST') return handleNavigatorSharingAction(request, user, env, m[1], m[2]);
     }
     if (path === '/admin/navigator'                                     && request.method === 'GET')    return handleAdminNavigatorDashboard(request, user, env);
+    if (path === '/admin/navigator/lookup'                              && request.method === 'GET')    return handleAdminNavigatorLookup(request, user, env);
     if (path === '/admin/navigator-consent'                             && request.method === 'GET')    return handleAdminNavigatorConsent(request, user, env);
     if (path === '/admin/navigator-gateway/answers'                     && request.method === 'GET')    return handleAdminGatewayAnswers(request, user, env);
     if (path === '/admin/navigator-gateway/answers/block'               && request.method === 'POST')   return handleAdminGatewayAnswerStatus(request, user, env, 'block');
