@@ -900,7 +900,7 @@ video.photo-img{background:#000}
 .sch-desc{font-size:13px;line-height:1.55;color:var(--fg2);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .sch-card:hover .sch-desc,.sch-card:focus-within .sch-desc{-webkit-line-clamp:unset;overflow:visible}
 .sch-facts{margin:2px 0 0;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:10px}
-.sch-facts div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:12.5px}
+.sch-facts div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;font-size:12.5px}
 .sch-facts dt{font-weight:700;color:var(--fg3);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;padding-top:2px}
 .sch-facts dd{margin:0;color:var(--fg)}
 .sch-status{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--fg2)}
@@ -913,7 +913,8 @@ video.photo-img{background:#000}
 .sch-due{margin:0;font-size:12.5px;font-weight:600;color:var(--crimson);background:color-mix(in srgb,var(--crimson) 8%,var(--surface));border-radius:8px;padding:6px 9px}
 .sch-checked{margin:0;font-size:11.5px;color:var(--fg3)}
 .sch-next strong{font-size:20px}
-.sch-link{margin-top:auto;align-self:flex-start;border:1px solid var(--crimson);color:var(--crimson);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;text-decoration:none}
+.sch-links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.sch-link{align-self:flex-start;border:1px solid var(--crimson);color:var(--crimson);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;text-decoration:none}
 .sch-link:hover{background:color-mix(in srgb,var(--crimson) 8%,var(--surface))}
 /* Career profile extras (picture, interests, role tracks, work, skills) */
 .pd-area{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--crimson);margin:2px 0 4px}
@@ -950,6 +951,7 @@ video.photo-img{background:#000}
 .pd-prog li:last-child{margin-bottom:0}
 .pd-prog li:first-child{background:color-mix(in srgb,var(--crimson) 12%,var(--surface))}
 .pd-note{margin:8px 0 0;font-size:12.5px;color:var(--fg3)}
+.pd-ps-lbl.sch-st-open,.pd-ps-lbl.sch-st-soon{color:var(--green-fg)}.pd-ps-lbl.sch-st-soon{color:var(--crimson)}.pd-ps-lbl.sch-st-upcoming{color:var(--blue-fg)}
 .edu-ready{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .edu-bar{width:90px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;flex:0 0 auto}
 .edu-bar span{display:block;height:100%;background:#2a9d70}
@@ -2986,7 +2988,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
 <main class="tab-panel" id="tab-scholarships" role="tabpanel">
   <p class="section-label">Funding &amp; Bursaries</p>
   <h2 class="section-title">Scholarships &amp; Financial Aid</h2>
-  <p class="section-sub">Aviation and aerospace scholarships, bursaries and government grants for Canadian students. Each listing links to its official page. Amounts and dates were checked in November 2026 — confirm them on the official page before you apply.</p>
+  <p class="section-sub">Aviation and aerospace scholarships, bursaries and government grants for Canadian students. Each listing links to its official page and shows when it was last checked (COPA scholarships: December 17, 2026). Each funder decides who qualifies — a listing isn’t a guarantee of eligibility or funding, so confirm amounts and dates on the official page before you apply.</p>
 
   <div class="disc-stats sch-summary" id="schSummary"></div>
   <div id="schFilters" class="et-chips sch-filters" role="group" aria-label="Filter funding"></div>
@@ -3077,44 +3079,72 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <a class="resource-link" href="https://www.canada.ca/en/department-national-defence/services/cadets-junior-canadian-rangers/cjcr-policy/catos/volume5/54-27.html" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
-    <div class="resource-card">
+    <div class="resource-card" data-pathway="Private Pilot Licence (first licence)" data-members="Not needed to apply — the recipient receives a one-year membership" data-apply="https://copa.awardspring.com/">
+      <div class="resource-card-top">
+        <div class="resource-name">COPA Neil J. Armstrong Ab-Initio Scholarship</div>
+        <span class="resource-badge gov">Industry</span>
+      </div>
+      <p class="resource-desc">Up to $14,000 toward a first pilot licence (Private Pilot Licence) for one young person each year, paid to the flight school in stages as training milestones are reached — first solo, cross-country flights and licence completion. For Canadian citizens and permanent residents aged 16 to 21 as of the application deadline who don’t yet hold a pilot licence or permit (a student pilot permit is fine) and have usually done no more than 10 hours of flight training. COPA membership isn’t needed to apply; the recipient receives a one-year membership.</p>
+      <div class="resource-meta">
+        <span class="resource-tag">Youth 16–21 · first licence</span>
+        <span class="resource-tag">Up to $14,000</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
+      </div>
+      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-neil-j-armstrong-ab-initio-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
+    </div>
+
+    <div class="resource-card" data-pathway="First pilot licence (adult learners)" data-members="Not needed to apply — the recipient receives a one-year membership" data-apply="https://copa.awardspring.com/">
       <div class="resource-card-top">
         <div class="resource-name">COPA New Wings Scholarship</div>
         <span class="resource-badge gov">Industry</span>
       </div>
-      <p class="resource-desc">Up to $5,000 toward flight training for an aspiring pilot aged 21 or older who doesn’t hold any pilot licence or permit yet. For Canadian citizens and permanent residents; at least 10 hours of flight training is preferred. Paid to the flight school.</p>
+      <p class="resource-desc">Up to $5,000 toward flight training — ground school, instructor and aircraft time — for an aspiring pilot aged 21 or older (as of the application deadline) who doesn’t hold any pilot licence or permit yet (a student pilot permit is fine). For Canadian citizens and permanent residents; at least 10 hours of flight training is preferred. Not open to past recipients of the Air Cadet power flying scholarship. Paid to the flight school. COPA membership isn’t needed to apply; the recipient receives a one-year membership.</p>
       <div class="resource-meta">
-        <span class="resource-tag">Age 21+</span>
+        <span class="resource-tag">Age 21+ · first licence</span>
         <span class="resource-tag">Up to $5,000</span>
-        <span class="resource-tag">First licence</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
       </div>
       <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-new-wings-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
-    <div class="resource-card">
+    <div class="resource-card" data-pathway="Commercial pilot licence and advanced ratings" data-members="Required — in good standing for at least 3 months before applying" data-apply="https://copa.awardspring.com/">
       <div class="resource-card-top">
-        <div class="resource-name">COPA Advanced Flight Training &amp; Morris Kansun Scholarships</div>
+        <div class="resource-name">COPA Advanced Flight Training Scholarship</div>
         <span class="resource-badge gov">Industry</span>
       </div>
-      <p class="resource-desc">Two $2,500 scholarships (up to three awards each) toward a commercial licence, ratings or endorsements. For pilots 18 or older who hold a Private Pilot Licence and have been COPA members in good standing for at least three months.</p>
+      <p class="resource-desc">$2,500 each toward a commercial licence, instrument, multi-engine or night rating, or an endorsement, paid to the flight school. COPA says up to five awards starting with the 2027 round (its overview page still says three). For Private Pilot Licence holders aged 18 or older who are Canadian citizens or permanent residents.</p>
       <div class="resource-meta">
         <span class="resource-tag">Age 18+ · PPL holders</span>
         <span class="resource-tag">$2,500</span>
-        <span class="resource-tag">COPA members</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
       </div>
       <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-advanced-flight-training-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
-    <div class="resource-card">
+    <div class="resource-card" data-pathway="Commercial pilot licence and advanced ratings" data-members="Required — in good standing for at least 3 months before applying" data-apply="https://copa.awardspring.com/">
+      <div class="resource-card-top">
+        <div class="resource-name">COPA Morris Kansun Memorial Scholarship</div>
+        <span class="resource-badge gov">Industry</span>
+      </div>
+      <p class="resource-desc">$2,500 for one COPA member each year toward a commercial licence, endorsements or advanced ratings, paid to the flight school. For Private Pilot Licence holders aged 18 or older who are Canadian citizens or permanent residents. Established in 2025 in memory of Morris Kansun.</p>
+      <div class="resource-meta">
+        <span class="resource-tag">Age 18+ · PPL holders</span>
+        <span class="resource-tag">$2,500</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
+      </div>
+      <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-morris-kansun-memorial-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
+    </div>
+
+    <div class="resource-card" data-pathway="Commercial pilot licence and advanced ratings" data-members="Required — in good standing for at least 3 months before applying" data-apply="https://copa.awardspring.com/">
       <div class="resource-card-top">
         <div class="resource-name">COPA Rene Cutforth Memorial Scholarship</div>
         <span class="resource-badge navc">Women in Aviation</span>
       </div>
-      <p class="resource-desc">$1,000 a year for a female-identifying pilot with a Private Pilot Licence working toward a commercial licence or additional ratings. Paid to the flight school for training after the award date.</p>
+      <p class="resource-desc">$1,000 a year, sponsored by Elevate Aviation, for a female pilot aged 18 or older who holds at least a Private Pilot Licence and is working toward a commercial licence or other advanced ratings. For Canadian citizens and permanent residents. Paid to the flight school.</p>
       <div class="resource-meta">
-        <span class="resource-tag">Women · PPL holders</span>
+        <span class="resource-tag">Women · PPL holders · 18+</span>
         <span class="resource-tag">$1,000</span>
-        <span class="resource-tag">Apply: annually through COPA</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
       </div>
       <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-rene-cutforth-memorial-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
@@ -3203,16 +3233,16 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <a class="resource-link" href="https://www.canada.ca/en/employment-social-development/services/education/grants/disabilities.html" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
 
-    <div class="resource-card">
+    <div class="resource-card" data-pathway="Advanced RPAS (drone) pilot certificate" data-members="Required — in good standing for at least 3 months before applying" data-apply="https://copa.awardspring.com/">
       <div class="resource-card-top">
         <div class="resource-name">COPA Drone Pilot Scholarship</div>
         <span class="resource-badge tc">RPAS</span>
       </div>
-      <p class="resource-desc">Training toward the Transport Canada advanced RPAS (drone) pilot certificate for three COPA members a year — RPAS ground school, flight reviews and exam expenses (conditions apply). For COPA members 18 or older who have been members in good standing for at least three months and are Canadian citizens or permanent residents. Applications for the 2027 program open in December 2026.</p>
+      <p class="resource-desc">Training toward the Transport Canada advanced RPAS (drone) pilot certificate for three COPA members a year — RPAS ground school through COPA’s approved school and the Transport Canada exam fee (reimbursed); conditions apply. For members 18 or older who are Canadian citizens or permanent residents. Selection considers involvement in general aviation activities, events or organizations.</p>
       <div class="resource-meta">
-        <span class="resource-tag">Age 18+ · COPA members</span>
+        <span class="resource-tag">Age 18+</span>
         <span class="resource-tag">Advanced RPAS training</span>
-        <span class="resource-tag">Apply: opens December 2026</span>
+        <span class="resource-tag">Apply: Dec 14, 2026 – Mar 12, 2027</span>
       </div>
       <a class="resource-link" href="https://copanational.org/membership/awards-and-scholarships/copa-drone-pilot-scholarship/" target="_blank" rel="noopener noreferrer">Official page</a>
     </div>
@@ -6752,6 +6782,7 @@ function pdProfileHtml(p) {
         '<a href="' + e(t.url) + '" target="_blank" rel="noopener noreferrer">Official page</a></span></div>';
     }).join('') + '<p class="pd-note">Checked ' + e(p.trainingChecked || '') + '. Confirm programs, prices and dates with each school.</p></section>';
   }
+  if (typeof schCareerHtml === 'function') h += schCareerHtml(p.id);
   if (p.progression && p.progression.length) h += '<section class="pd-block"><h3 class="pd-h">Potential career progression</h3><ol class="pd-prog">' +
     p.progression.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ol>' +
     (p.progressionNote ? '<p class="pd-note">' + e(p.progressionNote) + '</p>' : '') + '</section>';
@@ -12737,7 +12768,9 @@ function etTagInstitutions() {
 // scripts/check-scholarship-dates.mjs lists it for the owner to re-verify.
 // kinds: window = opens/closes each year · month = "usually in <month>" · approx = next round only roughly known
 //        rolling = apply any time through student aid · yearly = dates change, check the official page
+//        cycle = one round with exact open/close dates that can span two calendar years
 var SCH_CHECKED = '2026-11-29';
+var COPA_NOTE = 'Deadline 11:59 p.m. Eastern Time. Apply through COPA’s scholarship portal, which has its own sign-in (separate from COPA membership).';
 var SCH_DATES = {
   'Canada Student Grant for Full-Time Students': { kind: 'rolling', note: 'Amounts are for 2026–27.', review: '2027-07-31' },
   'Air Access Bursary': { kind: 'rolling', label: 'Apply through your institution', review: '2027-05-31' },
@@ -12745,9 +12778,12 @@ var SCH_DATES = {
   'Captain Christina Thomson ALPA Scholarship': { kind: 'month', month: 11, review: '2027-10-15' },
   'RCAF Foundation Scholarships': { kind: 'approx', last: '2026-05-20', next: 'late April', review: '2027-04-01' },
   'Air Cadet Glider & Power Pilot Scholarships': { kind: 'yearly', note: 'Apply through your squadron.', review: '2027-05-31' },
-  'COPA New Wings Scholarship': { kind: 'yearly', review: '2027-05-31' },
-  'COPA Advanced Flight Training & Morris Kansun Scholarships': { kind: 'yearly', review: '2027-05-31' },
-  'COPA Rene Cutforth Memorial Scholarship': { kind: 'yearly', review: '2027-05-31' },
+  // COPA: all six scholarships share one round, checked on each official page December 17, 2026.
+  'COPA Neil J. Armstrong Ab-Initio Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
+  'COPA New Wings Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
+  'COPA Advanced Flight Training Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
+  'COPA Morris Kansun Memorial Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
+  'COPA Rene Cutforth Memorial Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
   'The Ninety-Nines — Canadian Sections': { kind: 'yearly', review: '2027-05-31' },
   'Elevate Aviation Bursaries': { kind: 'yearly', review: '2027-05-31' },
   'Indspire — Building Brighter Futures': { kind: 'yearly', review: '2027-05-31' },
@@ -12755,7 +12791,7 @@ var SCH_DATES = {
   'Alberta Student Grant for Full-Time Students': { kind: 'rolling', note: 'You’re assessed automatically with Alberta student aid.', review: '2027-07-31' },
   'Canada Student Grant for Students with Permanent Disabilities': { kind: 'rolling', note: 'Amounts are for 2026–27.', review: '2027-07-31' },
   // Added December 1, 2026 (aviation, aerospace and RPAS), each checked on its official page.
-  'COPA Drone Pilot Scholarship': { kind: 'fixed', state: 'upcoming', label: '2027 applications open in December 2026 — check the closing date', checked: '2026-12-01', review: '2027-03-31' },
+  'COPA Drone Pilot Scholarship': { kind: 'cycle', open: '2026-12-14', close: '2027-03-12', note: COPA_NOTE, checked: '2026-12-17', review: '2027-03-13' },
   'Mark Cuss Memorial Scholarship': { kind: 'past', last: '2026-08-15', checked: '2026-12-01', review: '2027-06-01' },
   'Dave Caddey Memorial Scholarship': { kind: 'past', last: '2026-10-11', checked: '2026-12-01', review: '2027-08-01' },
   'CASI Charles Luttman Award': { kind: 'deadline', close: [12, 31], note: 'CASI’s page still mentions 2025 — confirm this year’s details.', checked: '2026-12-01', review: '2027-01-15' },
@@ -12782,6 +12818,13 @@ function schStatus(name, today) {
       var soon = (open - t) / 864e5 <= 75;
       r = { state: soon ? 'upcoming' : 'closed', label: (s.kind === 'month' ? 'Usually opens in ' + SCH_MONTHS[o[0] - 1] + ' ' + open.getFullYear() : 'Opens ' + schFmt(open)), sortKey: open.getTime() };
     }
+  } else if (s.kind === 'cycle') {
+    var co = new Date(s.open + 'T00:00:00'), cc = new Date(s.close + 'T00:00:00');
+    if (t < co) r = { state: (co - t) / 864e5 <= 75 ? 'upcoming' : 'closed', label: 'Opens ' + schFmt(co) + ' · closes ' + schFmt(cc), sortKey: co.getTime() };
+    else if (t <= cc) {
+      var cl = Math.round((cc - t) / 864e5);
+      r = { state: cl <= 14 ? 'soon' : 'open', label: (cl <= 14 ? 'Closing soon · ' : 'Open now · ') + 'closes ' + schFmt(cc), sortKey: cc.getTime() };
+    } else r = { state: 'closed', label: 'Closed · the ' + cc.getFullYear() + ' round closed ' + schFmt(cc).replace(/, \d{4}$/, '') + ' — watch for the next round', sortKey: 8.5e15 };
   } else if (s.kind === 'fixed') {
     r = { state: s.state || 'check', label: s.label, sortKey: 6e15 };
   } else if (s.kind === 'past') {
@@ -12824,8 +12867,9 @@ function schData(card) {
   var d = {
     name: q('.resource-name'), badge: badge, desc: q('.resource-desc'), amount: amount, when: when, who: who,
     url: link ? link.getAttribute('href') : '',
+    pathway: card.dataset.pathway || '', members: card.dataset.members || '', apply: card.dataset.apply || '',
     rpas: /RPAS|drone|unmanned/i.test(badge + ' ' + text), aero: /aerospace|aeronautics/i.test(badge),
-    gov: /gov|province/i.test(badge), women: /women/i.test(badge + ' ' + tags.join(' ')), indigenous: /indigenous/i.test(badge + ' ' + text), youth: /youth|cadet/i.test(badge + ' ' + text),
+    gov: /gov|province/i.test(badge), women: /women/i.test(badge + ' ' + tags.join(' ')), indigenous: /indigenous/i.test(badge + ' ' + text), youth: /youth|cadet/i.test(badge + ' ' + text) && !/Age 21\+/.test(tags.join(' ')), // adults-only awards that merely mention Air Cadets aren't youth funding
     areas: Object.keys(SCH_AREAS).filter(function (k) { return SCH_AREAS[k].test(text); }),
     province: /\bAlberta\b|AB Province/.test(badge + ' ' + tags.join(' ')) ? 'AB' : /\bBC\b/.test(tags.join(' ')) ? 'BC' : /NWT|Nunavut|Northwest Territories/.test(tags.join(' ')) ? 'NT' : ''
   };
@@ -12847,12 +12891,46 @@ function schCardHtml(d, fits) {
     '<div class="sch-amount">' + e(d.amount || 'See the official page for amounts') + '</div>' +
     '<h3 class="sch-name">' + e(d.name) + '</h3>' +
     '<p class="sch-desc">' + e(d.desc) + '</p>' +
-    '<dl class="sch-facts">' + (d.who.length ? '<div><dt>Who</dt><dd>' + e(d.who.join(' · ')) + '</dd></div>' : '') +
-      (d.when ? '<div><dt>When</dt><dd>' + e(d.when) + '</dd></div>' : '') + '</dl>' +
+    '<dl class="sch-facts">' + (d.pathway ? '<div><dt>Path</dt><dd>' + e(d.pathway) + '</dd></div>' : '') +
+      (d.who.length ? '<div><dt>Who</dt><dd>' + e(d.who.join(' · ')) + '</dd></div>' : '') +
+      (d.members ? '<div><dt>Member</dt><dd>' + e(d.members) + '</dd></div>' : '') +
+      (d.when ? '<div><dt>When</dt><dd>' + e(d.when.replace(/^Apply:\s*/, '')) + '</dd></div>' : '') + '</dl>' +
     (st.note ? '<p class="sch-note">' + e(st.note) + '</p>' : '') +
     (st.due ? '<p class="sch-due">These details are due for a recheck — confirm amounts and dates on the official page.</p>' : '') +
     '<p class="sch-checked">Checked ' + e(schFmt(new Date(((SCH_DATES[d.name] || {}).checked || SCH_CHECKED) + 'T00:00:00'))) + '</p>' +
-    (d.url ? '<a class="sch-link" href="' + e(d.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' : '');
+    '<div class="sch-links">' + (d.url ? '<a class="sch-link" href="' + e(d.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' : '') +
+    (d.apply ? '<a class="sch-link sch-apply" href="' + e(d.apply) + '" target="_blank" rel="noopener noreferrer">Application portal</a>' : '') + '</div>';
+}
+// Scholarships linked to one career profile: listings that name the career's area
+// (general grants open to any field stay in the Scholarships tab). Same verified listings — no copies.
+function schForCareer(id) {
+  var area = SCH_CAREER_AREA[id];
+  if (!area) return [];
+  return schCards().map(schData).filter(function (d) {
+    if (d.areas.indexOf(area) < 0) return false;
+    if (area !== 'rpas' && /RPAS/.test(d.badge)) return false; // drone awards belong to the drone career
+    var prov = (typeof mcPlan !== 'undefined' && mcPlan.province) || 'AB';
+    if (d.province && d.province !== prov) return false; // province-only awards elsewhere stay in the Scholarships tab
+    return true;
+  }).map(function (d) { return { d: d, st: schStatus(d.name) }; }).sort(function (a, b) {
+    var rank = { soon: 0, open: 1, rolling: 2, upcoming: 3, check: 4, closed: 5 };
+    return (rank[a.st.state] - rank[b.st.state]) || (a.st.sortKey - b.st.sortKey); // open now first
+  });
+}
+function schCareerHtml(id) {
+  var e = escHtml, list = schForCareer(id);
+  if (!list.length) return '';
+  return '<section class="pd-block"><h3 class="pd-h">Scholarships &amp; funding to explore</h3>' + list.slice(0, 8).map(function (x) {
+    var d = x.d, facts = [d.amount, d.pathway].filter(Boolean).join(' · ');
+    return '<div class="pd-ps"><span class="pd-ps-lbl sch-st-' + e(x.st.state) + '">' + e(x.st.label) + '</span><strong>' + e(d.name) + '</strong>' +
+      (facts ? '<p class="pd-ps-text">' + e(facts) + '</p>' : '') +
+      (d.who.length || d.members ? '<p class="pd-ps-text">' + e([d.who.join(' · '), d.members ? 'COPA membership: ' + d.members : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
+      '<span class="pd-ps-links"><a href="' + e(d.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' +
+      (d.apply ? '<a href="' + e(d.apply) + '" target="_blank" rel="noopener noreferrer">Application portal</a>' : '') + '</span>' +
+      '<p class="pd-note">Checked ' + e(schFmt(new Date(((SCH_DATES[d.name] || {}).checked || SCH_CHECKED) + 'T00:00:00'))) + '</p></div>';
+  }).join('') +
+    '<p class="pd-note">Each funder decides who qualifies and who receives an award — a listing here isn’t a guarantee of eligibility or funding. Confirm details on the official page before you apply.</p>' +
+    '<span class="pd-ps-links"><button type="button" class="pd-link-btn" onclick="showTab(\'scholarships\')">See all scholarships &amp; funding</button></span></section>';
 }
 function schRender() {
   var cards = schCards(); if (!cards.length) return;

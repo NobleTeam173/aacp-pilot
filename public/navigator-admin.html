@@ -540,6 +540,7 @@ const PR_STATUS = { open: 'Open — verify identity', identity_verified: 'Identi
 let prRows = [];
 async function prLoad() {
   try { prRows = (await adminApi('/admin/navigator/privacy-requests')).requests; } catch (e) { return; }
+  if (!adminMe) return; // signed out while loading
   const ids = adminMe.identityMethods;
   document.getElementById('prTbody').innerHTML = prRows.length ? prRows.map(r => `<tr>
     <td style="font-family:monospace;font-size:12px">${escHtml(r.reference)}${r.ticket ? `<div class="muted">${escHtml(r.ticket)}</div>` : ''}</td>
