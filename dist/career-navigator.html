@@ -816,6 +816,9 @@ video.photo-img{background:#000}
 .edu-stat.hot strong{color:var(--crimson)}
 .edu-insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
 .edu-insight{background:var(--surface2);border-radius:14px;padding:14px 16px;min-width:0}
+.edu-insight-preview{background:transparent;border:1.5px dashed var(--border)}
+.edu-preview-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px}
+.edu-preview-tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--crimson);background:var(--crimson-soft,rgba(128,1,31,.08));padding:4px 10px;border-radius:999px}
 .edu-insight-title{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px}
 .edu-stage-bars{display:flex;flex-direction:column;gap:7px}
 .edu-stage{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 22px;align-items:center;gap:8px;font-size:12.5px;color:var(--fg2)}
@@ -10033,7 +10036,15 @@ var PATHWAY_KEY = 'navigatorPathway';
 function loadPathway() {
   try {
     var raw = localStorage.getItem(PATHWAY_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      // Fill anything missing so an older or partial saved plan can't break a page.
+      var d = JSON.parse(raw) || {};
+      if (!Array.isArray(d.saved)) d.saved = [];
+      if (!d.roadmap || typeof d.roadmap !== 'object') d.roadmap = { discover:false, explore:false, entryRoute:false, education:false, milestones:false };
+      if (!Array.isArray(d.nextSteps)) d.nextSteps = [];
+      if (d.primaryGoal === undefined) d.primaryGoal = null;
+      return d;
+    }
   } catch(e) {}
   return { primaryGoal: null, saved: [], roadmap: { discover:false, explore:false, entryRoute:false, education:false, milestones:false }, nextSteps: [] };
 }
@@ -13096,7 +13107,7 @@ function eduHeroHtml(rows) {
   };
   var stats = '<div class="edu-stats">' + stat(n, 'Student' + (n === 1 ? '' : 's') + ' sharing', 'all') + stat(counts.review, 'Review' + (counts.review === 1 ? '' : 's') + ' waiting', 'review', counts.review ? 'hot' : '') +
     stat(counts.gaps, 'With courses to consider', 'gaps') + stat(counts.noplan, 'No course plan yet', 'noplan') + '</div>';
-  if (!n) return stats;
+  if (!n) return stats + eduInsightsPreviewHtml();
   // Where students are in their journey.
   var stages = ['Discover interests', 'Choose careers', 'Plan courses', 'Pathway review', 'Next step'], at = [0, 0, 0, 0, 0];
   rows.forEach(function (r) { var j = r.j; if (!j || !j.cur) return; var i = j.steps.indexOf(j.cur); if (i >= 0) at[i]++; });
@@ -13121,6 +13132,20 @@ function eduHeroHtml(rows) {
     '<div class="edu-insight"><div class="edu-insight-title">Courses students plan next</div>' + list(courses, top(courses, 4), 'student') +
     '<p class="share-meta" style="margin:8px 0 0">From each student’s next course to plan.</p></div></div>';
   return stats + insights;
+}
+// Before any student shares: what the class insights will show (descriptions only, no sample data).
+function eduInsightsPreviewHtml() {
+  var card = function (title, body) {
+    return '<div class="edu-insight edu-insight-preview"><div class="edu-insight-title">' + title + '</div><p class="share-meta" style="margin:0">' + body + '</p></div>';
+  };
+  return '<div class="edu-preview-head"><span class="edu-preview-tag">Coming once students share</span>' +
+    '<span class="share-meta">These insights fill in from the plans students share with you.</span></div>' +
+    '<div class="edu-insights">' +
+    card('Where your students are', 'How many students are discovering interests, choosing careers, planning courses, waiting for a pathway review or getting ready for their next step.') +
+    card('Grade milestones &amp; career missions', 'How many students reached each grade milestone from Grade 7 to 12, and how many explored the career missions. Counts only, shown once ' + EDU_MIN_GROUP + ' or more students share.') +
+    card('Most-chosen careers', 'The careers your students are most interested in.') +
+    card('Courses students plan next', 'The high school courses students most often need to plan next for their chosen careers.') +
+    '</div>';
 }
 // Grade milestones and career missions across the class — counts only, and only once
 // EDU_MIN_GROUP or more students share, so a small group can't be singled out.
