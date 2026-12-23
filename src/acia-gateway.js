@@ -174,7 +174,7 @@ function kbAnswer(intent, careerId, ageBand) {
       return out(s);
     }
     case 'salary': {
-      if (av?.salary) { let s = `**${title} — pay**\nTypically ${av.salary.low} to ${av.salary.high}.`; if (av.salary.note) s += ` ${av.salary.note}.`;
+      if (av?.salary) { let s = `**${title} — pay**\nTypically ${av.salary.low} to ${av.salary.high}.`; if (av.salary.note) s += ` ${av.salary.note.replace(/\.\s*$/, '')}.`; if (av.salary.url) cites.push({ label: av.salary.source || 'Job Bank wages', url: av.salary.url });
         if (cmp?.salary) s += `\n\nAlong a typical career: about ${fmt$(cmp.salary.entry)} at entry, ${fmt$(cmp.salary.year5)} after 5 years and ${fmt$(cmp.salary.year10)} after 10 years.`;
         if (cmp?.regions?.AB) s += ` In Alberta: about ${fmt$(cmp.regions.AB.entry)} at entry.`;
         return out(s); }
