@@ -31,10 +31,12 @@ function sliceRange(fromMarker, toDeclMarker) {
 }
 
 const src = [
+  sliceDecl('const INDUSTRIES = ['),
+  sliceDecl('const CAREER_INDUSTRIES = {'),
   sliceDecl('const PATHWAYS = ['),
   sliceDecl('const COMPARE_CAREERS = ['),
   sliceRange('var MC_CHECKED =', 'var MC_PROGRAMS = ['),
-  'this.__kb = { PATHWAYS, COMPARE_CAREERS, MC_CHECKED, MC_FACTS_CHECKED, MC_COURSES, MC_SUBJECT_NAMES, MC_SECTORS, MC_EXTRA_CAREERS, MC_CAREER_FACTS, MC_ALIS, MC_TYPES, MC_PROGRAMS };',
+  'this.__kb = { INDUSTRIES, CAREER_INDUSTRIES, PATHWAYS, COMPARE_CAREERS, MC_CHECKED, MC_FACTS_CHECKED, MC_COURSES, MC_SUBJECT_NAMES, MC_SECTORS, MC_EXTRA_CAREERS, MC_CAREER_FACTS, MC_ALIS, MC_TYPES, MC_PROGRAMS };',
 ].join('\n');
 const ctx = {};
 vm.createContext(ctx);
@@ -46,11 +48,13 @@ const kb = {
   builtFrom: 'public/career-navigator.html',
   verified: { requirements: k.MC_CHECKED, facts: k.MC_FACTS_CHECKED },
   sectors: plain(k.MC_SECTORS),
+  industries: plain(k.INDUSTRIES),        // the four priority industries ACIA™ covers
+  careerIndustries: plain(k.CAREER_INDUSTRIES), // career id → industries; no entry = outside scope
   subjects: plain(k.MC_SUBJECT_NAMES),
   routeTypes: plain(k.MC_TYPES),
   aviation: plain(k.PATHWAYS),            // 15 aviation & aerospace pathways (Transport Canada etc.)
   compare: plain(k.COMPARE_CAREERS),      // cost, demand, time to entry, licences (cited)
-  extraCareers: plain(k.MC_EXTRA_CAREERS),// engineering, healthcare, trades
+  extraCareers: plain(k.MC_EXTRA_CAREERS),// engineering (in scope) + retired healthcare/trades (kept, not offered)
   careerFacts: plain(k.MC_CAREER_FACTS),  // ALIS wages + outlook (non-aviation)
   alisBase: k.MC_ALIS,
   courses: plain(k.MC_COURSES),           // Alberta high school courses
