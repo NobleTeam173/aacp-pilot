@@ -60,7 +60,6 @@ career portfolio and counsellor engagement.
 
 ## Not built yet (next steps)
 
-- **Scenario missions**: count the three Career Discovery stories as discoveries and grade goals.
-  New stories need content checked by a subject expert.
+- **Scenario missions**: built 2026-12-23 as "Career missions" (the three Career Discovery stories). More stories need content checked by a subject expert.
 - The educator class view could show milestone progress across students. This would be aggregate data
   and would follow the existing suppression rules.

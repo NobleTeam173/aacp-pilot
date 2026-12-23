@@ -15641,6 +15641,16 @@ function schoolYearNow(d = new Date()) {
   const y = Number(parts.year), start = Number(parts.month) >= 8 ? y : y - 1;
   return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
 }
+// Career missions completed: { '1': ISO date | '' } — mission number and date only, never reflection text.
+function missionsDoneOf(pathway) {
+  const out = {};
+  for (const n of ['1', '2', '3']) {
+    const at = pathway?.missionsDone?.[n];
+    if (typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(at)) out[n] = at;
+    else if (Array.isArray(pathway?.[`story${n}Matches`]) && pathway[`story${n}Matches`].length) out[n] = '';
+  }
+  return out;
+}
 async function portfolioSnapshotData(env, userId) {
   await ensureCoursePlanTable(env.DB);
   const [course, profile] = await Promise.all([
@@ -15658,6 +15668,7 @@ async function portfolioSnapshotData(env, userId) {
   const data = {
     grade: plan?.grade ?? null, careers: plan?.careers ?? [], saved, goal,
     interests: plan?.interests ?? [], strengths: plan?.strengths ?? [], milestones: plan?.milestones ?? [],
+    missions: Object.keys(missionsDoneOf(pathway)).map(Number),
     goalsTicked: (plan?.missions?.length ?? 0) + (plan?.activities?.length ?? 0),
     coursesTaken: courses.filter(v => v === 'taken').length, coursesPlanned: courses.filter(v => v === 'planned').length,
   };
@@ -15922,6 +15933,7 @@ async function handleNavigatorSharingView(request, user, env, shareId) {
     saved: Array.isArray(pathway.saved) ? pathway.saved.slice(0, 50) : [],
     roadmap: pathway.roadmap && typeof pathway.roadmap === 'object' ? pathway.roadmap : null,
     nextSteps: Array.isArray(pathway.nextSteps) ? pathway.nextSteps.slice(0, 50) : [],
+    missionsDone: missionsDoneOf(pathway),
   } : null;
   await ensureReviewTable(env.DB);
   const reviews = await env.DB.prepare(

@@ -1586,6 +1586,23 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 .fp-sec{margin-bottom:20px}
 
 
+
+/* Career missions */
+.cm-root{display:flex;flex-direction:column;gap:14px}
+.cm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cm-card{border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--surface);min-width:0}
+.cm-card.done{border-color:color-mix(in srgb,var(--crimson) 35%,var(--border));background:color-mix(in srgb,var(--crimson) 4%,var(--surface))}
+.cm-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cm-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--crimson-soft);color:var(--crimson)}
+.cm-card.done .cm-n{background:var(--crimson);color:#fff}
+.cm-state{font-size:12px;color:var(--fg3);font-weight:600}
+.cm-card.done .cm-state{color:var(--crimson)}
+.cm-title{margin:2px 0 0;font-size:16px;line-height:1.3}
+.cm-blurb{margin:0;font-size:13px;color:var(--fg2,var(--fg));line-height:1.5}
+.cm-lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin-top:4px}
+.cm-go{margin-top:auto;align-self:flex-start}
+.cm-disc{margin:8px 0 24px}
+@media (max-width:860px){.cm-grid{grid-template-columns:1fr}}
 /* Career portfolio */
 .pf-root{gap:18px}
 .pf-stats{display:flex;gap:8px}
@@ -2144,6 +2161,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <!-- Premium dashboard: readiness, next best step, For you, review, careers -->
     <section class="sd-card fp-sec" id="sdJourney" aria-label="Your journey" hidden></section>
     <section class="sd-card fp-sec" id="sdGrades" aria-label="Your grade-by-grade career path" hidden></section>
+    <section class="sd-card fp-sec" id="sdMissions" aria-label="Career missions" hidden></section>
     <div class="sd-hero" id="sdHero"></div>
     <section class="sd-card fp-sec" id="sdMap" aria-label="How your pathways connect" hidden></section>
     <section class="sd-card fp-sec" id="sdRoute" aria-label="Your route" hidden></section>
@@ -2400,6 +2418,8 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </button>
 
     </div>
+
+    <section class="sd-card cm-disc" id="cmDisc" aria-label="Career missions"></section>
 
     <ol class="disc-next-strip" aria-label="How discovery connects to your plan">
       <li><button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>1</b>Discover what you enjoy</button></li>
@@ -8234,6 +8254,7 @@ async function submitResetPassword() {
 /* ── Discovery mode navigation ─────────────────────────────────── */
 function showDiscoveryEntry() {
   if (typeof discPauseVideos === "function") discPauseVideos();
+  cmRenderDisc();
   ['discEntry', 'discGuided', 'discAssessment', 'discCounsellor', 'discScenes'].forEach(function (id) {
     var el = document.getElementById(id); if (el) el.style.display = id === 'discEntry' ? '' : 'none';
   });
@@ -8516,7 +8537,8 @@ function s1Finish() {
   aciaRenderIndex(result, cards);
   var top = Object.keys(result.index).sort(function(a,b){ return result.index[b].length - result.index[a].length; }).slice(0,5);
   if (!top.length) top = result.baseline.slice(0,3);
-  try { var d=loadPathway(); d.story1Responses=[text.toLowerCase()]; d.story1Matches=top; savePathway(d); } catch(e){}
+  try { var d=loadPathway(); d.story1Responses=[text.toLowerCase()]; d.story1Matches=top; cmMarkDone(d, 1); savePathway(d); } catch(e){}
+  cmRefresh();
 }
 function s1Reset() {
   s1CurSlide = 0;
@@ -8577,7 +8599,8 @@ function s2Finish() {
   aciaRenderIndex(result, cards);
   var top = Object.keys(result.index).sort(function(a,b){ return result.index[b].length - result.index[a].length; }).slice(0,5);
   if (!top.length) top = result.baseline.slice(0,3);
-  try { var d=loadPathway(); d.story2Responses=[text.toLowerCase()]; d.story2Matches=top; savePathway(d); } catch(e){}
+  try { var d=loadPathway(); d.story2Responses=[text.toLowerCase()]; d.story2Matches=top; cmMarkDone(d, 2); savePathway(d); } catch(e){}
+  cmRefresh();
 }
 function s2Reset() {
   s2CurSlide = 0;
@@ -8791,7 +8814,8 @@ function s3Finish() {
   if (!top.length) top = S3_ENGINE.slice(0, 3);
   // Save interest signals only (labels, linked competency areas to explore, career ids).
   // No free text, and never stored as demonstrated competency evidence.
-  try { var d = loadPathway(); d.story3Prefs = prefs; d.story3InterestAreas = areas; d.story3Matches = top; savePathway(d); } catch (e) {}
+  try { var d = loadPathway(); d.story3Prefs = prefs; d.story3InterestAreas = areas; d.story3Matches = top; cmMarkDone(d, 3); savePathway(d); } catch (e) {}
+  cmRefresh();
 }
 function s3Reset() {
   s3CurSlide = 0; s3Picks = {};
@@ -12610,6 +12634,7 @@ function fpTodoItems(ins) {
     items.push({ t: 'Choose a few careers you’re curious about', s: 'My Courses shows what each one asks for.', go: "showTab('courses')" });
     items.push({ t: 'Try Career Discovery', s: 'Find careers that match what you enjoy.', go: "showTab('discovery')" });
   }
+  if (typeof cmCount === 'function' && !cmCount()) items.push({ t: 'Try a career mission: Taking Flight', s: 'A short story from a real aviation workplace — about 5 minutes.', go: 'cmStart(1)' });
   ins.next.slice(0, 2).forEach(function (n) {
     items.push({ t: (grade && grade <= 9 ? 'Plan ahead for ' : 'Add ') + sdCompactNames(n.any) + (grade && grade <= 9 ? '' : ' to your plan'),
       s: 'Connects to ' + n.careers.length + ' of your careers: ' + mcJoinWords(n.careers.map(fpShort)) + '.', go: "showTab('courses')" });
@@ -12673,6 +12698,7 @@ function fpRender() {
   var set = function (id, html) { var el = document.getElementById(id); if (!el) return; el.innerHTML = html; el.hidden = !html; };
   set('sdJourney', fpJourneyHtml(ins));
   set('sdGrades', grHtml('dash'));
+  set('sdMissions', cmHtml('dash'));
   set('sdMap', fpMapHtml(ins));
   set('sdRoute', fpRouteHtml(ins));
   set('sdTodo', fpTodoHtml(ins));
@@ -12681,6 +12707,63 @@ function fpRender() {
   fpWatchAsk();
 }
 
+
+function cmRenderDisc() { var el = document.getElementById('cmDisc'); if (el && !el.querySelector('[data-cm]')) el.innerHTML = cmHtml('disc'); else cmRefresh(); }
+// ── Career missions: the three Career Discovery stories ─────────────────────
+// Scenario-based stories that introduce occupations and the competencies they use.
+// Finishing one records only the mission number and date (pathway.missionsDone) —
+// never the student's reflection text. Missions tick Grade 7 and 8 goals, appear on the
+// dashboard and in the portfolio, and are shared only through the student's own sharing.
+var CM_MISSIONS = [
+  { n: 1, title: 'Taking Flight', blurb: 'See how pilots, co-pilots, dispatchers and air traffic controllers work together to get every flight safely on its way.',
+    careers: ['pilot', 'atc', 'fss'], skills: ['Focus and precision', 'Fast decisions', 'Teamwork'], premium: false },
+  { n: 2, title: 'The Aircraft That Couldn’t Depart', blurb: 'Help find out why an aircraft can’t leave, with maintenance engineers, avionics technicians and quality assurance.',
+    careers: ['ame', 'avionics', 'structures'], skills: ['Problem-solving', 'Technical skill', 'Safety standards'], premium: true },
+  { n: 3, title: 'Inside the Engine Workshop', blurb: 'Step inside an aircraft engine workshop and choose the work that sounds like you — no aviation experience needed.',
+    careers: ['gas_turbine', 'engine_mechanic', 'engine_component_tech', 'engine_assembly_tech'], skills: ['Mechanical reasoning', 'Attention to detail', 'Safety and quality'], premium: true }
+];
+function cmMarkDone(d, n) { d.missionsDone = d.missionsDone || {}; if (!d.missionsDone[n]) d.missionsDone[n] = new Date().toISOString(); }
+// Completed missions → { n: ISO date | '' }. Stories finished before missions existed count too (date unknown).
+function cmDoneMap(pw) {
+  var d = pw || (typeof loadPathway === 'function' ? loadPathway() : {}), out = {};
+  CM_MISSIONS.forEach(function (m) {
+    var at = d.missionsDone && d.missionsDone[m.n];
+    if (at) out[m.n] = at; else if ((d['story' + m.n + 'Matches'] || []).length) out[m.n] = '';
+  });
+  return out;
+}
+function cmCount(pw) { return Object.keys(cmDoneMap(pw)).length; }
+function cmNext() { var done = cmDoneMap(); var m = CM_MISSIONS.filter(function (x) { return !(x.n in done); })[0]; return m ? m.n : 1; }
+function cmStart(n) {
+  showTab('discovery');
+  if (typeof startWorkplaceScenes === 'function') startWorkplaceScenes();
+  if (n && n !== 1) switchStory(n);
+}
+function cmRefresh() {
+  document.querySelectorAll('[data-cm]').forEach(function (el) { el.innerHTML = cmInner(el.getAttribute('data-cm')); });
+  if (typeof grRefresh === 'function') grRefresh();
+  if (typeof mcPlan !== 'undefined' && typeof grMilestones === 'function') {
+    var before = (mcPlan.milestones || []).join(), now = grMilestones();
+    if (before !== now.join() && mcToken()) mcSave();
+  }
+}
+function cmHtml(where) { return '<div class="cm-root" data-cm="' + where + '">' + cmInner(where) + '</div>'; }
+function cmInner(where) {
+  var e = escHtml, done = cmDoneMap(), n = Object.keys(done).length, locked = typeof navigatorPlan !== 'undefined' && (navigatorPlan === 'free' || navigatorPlan === 'expired');
+  return '<div class="gr-head"><div><div class="sd-eyebrow">Career missions</div><h2 class="sd-h2">Step inside real aviation workplaces</h2></div>' +
+      '<span class="sd-chip neutral">' + n + ' of ' + CM_MISSIONS.length + ' complete</span></div>' +
+    '<p class="fp-lead">Short, interactive stories that introduce the people, jobs and skills behind aviation. There are no right or wrong answers.</p>' +
+    '<div class="cm-grid">' + CM_MISSIONS.map(function (m) {
+      var isDone = m.n in done, lock = m.premium && locked && !isDone;
+      var when = isDone ? (done[m.n] ? 'Completed ' + new Date(done[m.n]).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Completed') : lock ? 'Premium' : 'Not started yet';
+      return '<article class="cm-card' + (isDone ? ' done' : '') + '"><div class="cm-top"><span class="cm-n">' + (isDone ? fpIcon('check', 16) : m.n) + '</span><span class="cm-state">' + e(when) + '</span></div>' +
+        '<h3 class="cm-title">' + e(m.title) + '</h3><p class="cm-blurb">' + e(m.blurb) + '</p>' +
+        '<div class="cm-lbl">Careers you’ll meet</div><div class="pf-chips">' + m.careers.map(function (id) { return '<span class="pf-chip">' + e(fpShort(mcCareerTitle(id))) + '</span>'; }).join('') + '</div>' +
+        '<div class="cm-lbl">Skills in action</div><div class="pf-chips">' + m.skills.map(function (k) { return '<span class="pf-chip soft">' + e(k) + '</span>'; }).join('') + '</div>' +
+        '<button type="button" class="' + (isDone ? 'btn-secondary' : 'btn-primary') + ' cm-go" onclick="' + (lock ? "showTab('subscribe')" : 'cmStart(' + m.n + ')') + '">' +
+          (isDone ? 'Play again' : lock ? 'See Premium' : 'Start mission') + '</button></article>';
+    }).join('') + '</div>';
+}
 
 // ── Grade-by-grade career path (Grades 7–12) ─────────────────────────────────
 // Each grade is a stage of the student's career path, with a few goals. "auto" goals
@@ -12694,14 +12777,16 @@ var GR_GRADES = [
     { id: 'g7_careers', t: 'Choose 3 careers you’re curious about', s: 'Add them in My Courses — you can change them any time.', auto: function (c) { return mcPlan.careers.length >= 3; }, go: "showTab('courses')" },
     { act: 'aviation_learn', t: 'Learn how aircraft and airports work', s: 'Explore Careers has a profile for each aviation job.', go: "showTab('explore')" },
     { id: 'g7_acia', t: 'Ask ACIA™ about a career', s: 'Ask what the job is like on a typical day.', auto: function (c) { return c.asked; }, go: "showTab('chat')" },
-    { act: 'explore_math', t: 'Try a math or science club, contest or puzzle', s: 'Strong math and science skills keep many careers open.' }
+    { act: 'explore_math', t: 'Try a math or science club, contest or puzzle', s: 'Strong math and science skills keep many careers open.' },
+    { id: 'g7_mission', t: 'Complete a career mission', s: 'Short stories from real aviation workplaces, in Career Discovery.', auto: function (c) { return c.missions >= 1; }, go: 'cmStart(cmNext())' }
   ], next: { h: 'Getting ready for Grade 8', b: 'Keep building your math, science and English skills. Option classes, clubs and activities are a great way to try something new.' } },
   { g: 8, phase: 'Explore', theme: 'Try new things', missions: [
     { id: 'g8_compare', t: 'Compare two careers side by side', s: 'See pay, training and what each job involves.', go: "showTab('compare')" },
     { act: 'hands_on', t: 'Try a hands-on project or a CTS / shop class', s: 'Building things shows you what you enjoy.' },
     { act: 'coding', t: 'Learn some coding or digital skills', s: 'Useful in almost every aviation and aerospace career.' },
     { act: 'talk_worker', t: 'Talk to someone who works in a career you like', s: 'Ask what they studied and what a day is like.' },
-    { id: 'g8_strengths', t: 'Choose your strengths', s: 'Pick at least 3 in My Courses.', auto: function (c) { return mcPlan.strengths.length >= 3; }, go: "showTab('courses')" }
+    { id: 'g8_strengths', t: 'Choose your strengths', s: 'Pick at least 3 in My Courses.', auto: function (c) { return mcPlan.strengths.length >= 3; }, go: "showTab('courses')" },
+    { id: 'g8_missions', t: 'Complete all three career missions', s: 'Meet pilots, maintenance engineers, engine technicians and more.', auto: function (c) { return c.missions >= 3; }, go: 'cmStart(cmNext())' }
   ], next: { h: 'Getting ready for Grade 9', b: 'Grade 9 is your last year before high school. During the year you’ll learn about Grade 10 course options — a good time to think about which careers you’d like to keep open.' } },
   { g: 9, phase: 'Prepare', theme: 'Get ready for high school', missions: [
     { id: 'g9_diploma', t: 'Learn how the Alberta High School Diploma works', s: 'My Courses shows the 100-credit requirements.', go: "showTab('courses')" },
@@ -12733,14 +12818,15 @@ var GR_GRADES = [
   ], next: { h: 'After high school', b: 'Your next step could be college, university, an apprenticeship, employer training or work. Your plan comes with you.' } }
 ];
 var GR_IDS = []; GR_GRADES.forEach(function (G) { G.missions.forEach(function (m) { if (m.id && !m.auto) GR_IDS.push(m.id); }); });
-var grSel = null, grJustEarned = null;
+var grSel = null, grJustEarned = null, grPathway = null;
 function grCtx() {
   var at = {};
   Object.keys(mcPlan.courses).forEach(function (id) { var c = MC_COURSE_BY_ID[id]; if (c) at[c.lvl >= 30 ? 30 : c.lvl >= 20 ? 20 : 10] = true; });
   var ins = mcInsights();
   var mine = (typeof navReviews !== 'undefined' && navReviews && navReviews.mine) || [];
   return { at: at, asked: typeof navAciaExplored === 'function' && navAciaExplored().length > 0,
-    review: mine.length > 0, allPlanned: ins.careers.length > 0 && !!at[30] && !ins.next.length };
+    review: mine.length > 0, allPlanned: ins.careers.length > 0 && !!at[30] && !ins.next.length,
+    missions: typeof cmCount === 'function' ? cmCount(grPathway) : 0 };
 }
 function grMissionDone(m, c) {
   if (m.auto) return !!m.auto(c);
@@ -12843,6 +12929,7 @@ function pfMine() {
   var pw = typeof loadPathway === 'function' ? loadPathway() : {};
   return { plan: mcPlan, goal: pw.primaryGoal ? pw.primaryGoal.id : null, saved: (pw.saved || []).map(function (x) { return x.id; }),
     reviews: ((typeof navReviews !== 'undefined' && navReviews && navReviews.mine) || []).filter(function (r) { return r.status === 'completed'; }),
+    pathway: null,
     acia: typeof navAciaExplored === 'function' ? navAciaExplored() : [], snapshots: pfData ? pfData.snapshots : null, year: pfData ? pfData.schoolYear : null, viewer: false };
 }
 // Educator view: built only from what the student shared.
@@ -12851,6 +12938,7 @@ function pfShared(v) {
   return { plan: plan || mcNormalize({}), goal: v && v.pathway && v.pathway.primaryGoal ? v.pathway.primaryGoal.id : null,
     saved: v && v.pathway ? (v.pathway.saved || []).map(function (x) { return x && x.id; }).filter(Boolean) : [],
     reviews: ((v && v.reviews) || []).filter(function (r) { return r.status === 'completed'; }), acia: null,
+    pathway: { missionsDone: (v && v.pathway && v.pathway.missionsDone) || {} },
     snapshots: (v && v.portfolio) || [], year: null, viewer: true };
 }
 function pfTitles(ids) { return ids.map(function (id) { return fpShort(mcCareerTitle(id)); }); }
@@ -12887,6 +12975,12 @@ function pfHtml(o) {
     '<ul class="pf-facts"><li><strong>' + goalsDone + '</strong> grade goal' + (goalsDone === 1 ? '' : 's') + ' ticked off</li><li><strong>' + taken + '</strong> high school course' + (taken === 1 ? '' : 's') + ' completed · <strong>' + (courses.length - taken) + '</strong> planned</li>' +
       (o.reviews.length ? '<li><strong>' + o.reviews.length + '</strong> pathway review' + (o.reviews.length === 1 ? '' : 's') + ' received</li>' : '') + '</ul>' +
     (acts.length ? '<div class="pf-sub">Activities</div><ul class="pf-list">' + acts.map(function (a) { return '<li>' + e(a) + '</li>'; }).join('') + '</ul>' : ''));
+  var cmDone = cmDoneMap(o.pathway || null);
+  var missionsSec = sec('Career missions', CM_MISSIONS.filter(function (m) { return m.n in cmDone; }).length
+      ? '<ul class="pf-list">' + CM_MISSIONS.filter(function (m) { return m.n in cmDone; }).map(function (m) {
+          return '<li><strong>' + e(m.title) + '</strong> — ' + e(pfTitles(m.careers).join(', ')) + (cmDone[m.n] ? ' <span class="pf-review-meta">(' + e(new Date(cmDone[m.n]).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) + ')</span>' : '') + '</li>';
+        }).join('') + '</ul>'
+      : empty(you('Complete a career mission in Career Discovery and it will appear here.', 'No career missions completed yet.')));
   var discoveries = o.acia ? sec('Careers you’ve asked ACIA™ about',
     o.acia.length ? pfChips(o.acia.slice(0, 12).map(function (x) { return fpShort(x.info.title); }), 'soft') : empty('Ask ACIA™ about a career and it will appear here.'),
     'Only you can see this section — it’s never shared with teachers or counsellors.') : '';
@@ -12900,7 +12994,7 @@ function pfHtml(o) {
     '<button class="btn-secondary" type="button" onclick="pfGoShare()">Share with a teacher or counsellor</button></div>' +
     '<p class="pf-note" style="margin:0">Counsellors and teachers see your portfolio only if you share your plan with them. Your ACIA™ questions stay private.</p>' +
     (pfMsg ? '<p class="pf-msg" aria-live="polite">' + e(pfMsg) + '</p>' : '');
-  return head + '<div class="pf-grid">' + aspirations + strengths + '</div>' + achievements + discoveries + feedback + years + actions;
+  return head + '<div class="pf-grid">' + aspirations + strengths + '</div>' + achievements + missionsSec + discoveries + feedback + years + actions;
 }
 function pfYearsHtml(o) {
   var e = escHtml;
@@ -12919,6 +13013,7 @@ function pfYearsHtml(o) {
       (cs.length ? '<div class="pf-year-row"><span>Careers</span>' + pfChips(pfTitles(cs)) + '</div>' : '') +
       (added.length ? '<div class="pf-year-row"><span>New this year</span>' + pfChips(pfTitles(added), 'new') + '</div>' : '') +
       ((d.interests || []).length ? '<div class="pf-year-row"><span>Interests</span>' + pfChips(d.interests.filter(function (x) { return x; }).map(mcTopicLabel), 'soft') + '</div>' : '') +
+      ((d.missions || []).length ? '<div class="pf-year-row"><span>Missions</span><em>' + d.missions.length + ' of ' + CM_MISSIONS.length + ' completed</em></div>' : '') +
       '<div class="pf-year-row"><span>Milestones</span><em>' + ((d.milestones || []).length ? d.milestones.map(function (g) { return 'Grade ' + g; }).join(', ') : 'None yet') + '</em></div>' +
       (!o.viewer && !current ? '<button type="button" class="pf-remove" onclick="pfRemoveYear(\'' + e(sn.year) + '\')">Remove this year’s snapshot</button>' : '') + '</li>';
     prev = cs;
