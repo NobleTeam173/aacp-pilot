@@ -41,7 +41,7 @@ career portfolio and counsellor engagement.
 - Tests: 19/19 portfolio checks run on synthetic data (school-year boundary, premium gate, ownership,
   sharing and revoke, deletion), and the admin privacy checks still pass (62/62).
 
-## Proposed privacy policy wording (NOT published — needs owner approval)
+## Privacy policy wording (approved by the owner 2026-12-23, added to career-navigator-privacy.html)
 
 **Section 2, information we collect**, after "Saved careers and career plans.":
 
