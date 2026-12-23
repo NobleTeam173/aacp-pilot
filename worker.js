@@ -15518,7 +15518,7 @@ function sanitizeCoursePlan(raw) {
       if (COURSE_PLAN_ID_RE.test(k) && (v === 'taken' || v === 'planned')) courses[k] = v;
     }
   }
-  return { province, grade, careers, courses, interests: idList(raw.interests, 12), strengths: idList(raw.strengths, 12), activities: idList(raw.activities, 20) };
+  return { province, grade, careers, courses, interests: idList(raw.interests, 12), strengths: idList(raw.strengths, 12), activities: idList(raw.activities, 20), missions: idList(raw.missions, 40) };
 }
 
 // The table is declared in runMigrations(); this is a cheap safety net so the
@@ -15583,7 +15583,7 @@ async function handleNavigatorCoursePlanGet(request, user, env) {
   return json({ plan, updatedAt: row?.updated_at ?? null });
 }
 
-// PUT /navigator/course-plan — body: { plan: { province, grade, careers[], courses{id:'taken'|'planned'} } }
+// PUT /navigator/course-plan — body: { plan: { province, grade, careers[], courses{id:'taken'|'planned'}, interests[], strengths[], activities[], missions[] } }
 async function handleNavigatorCoursePlanUpdate(request, user, env) {
   const authErr = requireAuth(user); if (authErr) return authErr;
   const planErr = await requireCoursePlanAccess(env, user); if (planErr) return planErr;
