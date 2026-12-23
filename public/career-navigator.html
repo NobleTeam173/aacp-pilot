@@ -2663,6 +2663,75 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   </div><!-- end discScenes -->
 
 
+  <!-- ── Counsellor Session ─────────────────────────────────────── -->
+  <div id="discCounsellor" style="display:none;max-width:720px;margin:0 auto;padding:0 0 48px">
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <button class="btn-secondary" onclick="showDiscoveryEntry()" style="font-size:12px;padding:6px 14px">&#8592; Back</button>
+      <p class="section-label" style="margin:0">Counsellor Session</p>
+    </div>
+    <h2 class="section-title" style="margin-bottom:6px">Three Questions to Find the Right Pathway</h2>
+    <p style="font-size:13px;color:var(--fg2);margin-bottom:28px;line-height:1.6">Answer these questions about your student. The Navigator will match their profile to the aviation, aerospace, RPAS and defence pathways most likely to resonate — and give you a summary to share.</p>
+
+    <!-- Step indicators -->
+    <div style="display:flex;gap:8px;margin-bottom:28px" id="csStepIndicators">
+      <div id="csInd0" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--crimson);background:var(--crimson-soft);font-size:12px;font-weight:700;text-align:center">1. Enjoys</div>
+      <div id="csInd1" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--border);font-size:12px;font-weight:600;text-align:center;color:var(--fg3)">2. Strengths</div>
+      <div id="csInd2" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--border);font-size:12px;font-weight:600;text-align:center;color:var(--fg3)">3. Direction</div>
+    </div>
+
+    <!-- Step 1: What does this student enjoy? -->
+    <div id="csStep0">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">What activities or problems does this student enjoy?</div>
+      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Select everything that fits — even loosely. You can pick as many as apply.</p>
+      <div id="csActivitiesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
+      <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csNextStep(0)">Next &#8594;</button>
+    </div>
+
+    <!-- Step 2: What strengths have they demonstrated? -->
+    <div id="csStep1" style="display:none">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">What strengths and capabilities have they demonstrated?</div>
+      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Based on what you've observed — in class, in conversation, or through their record. Select all that apply.</p>
+      <div id="csStrengthsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" style="font-size:13px;padding:10px 20px" onclick="csPrevStep(1)">&#8592; Back</button>
+        <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csNextStep(1)">Next &#8594;</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Which direction are they leaning? -->
+    <div id="csStep2" style="display:none">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">Which career pathways might help them develop those strengths?</div>
+      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">If the student has expressed a leaning, select it. Otherwise leave blank and we'll let the first two answers guide the match.</p>
+      <div id="csDirectionGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-secondary" style="font-size:13px;padding:10px 20px" onclick="csPrevStep(2)">&#8592; Back</button>
+        <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csBuildResults()">See Pathway Matches &#8594;</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="csResults" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--fg)">Matched Pathways</div>
+          <div style="font-size:13px;color:var(--fg3)" id="csResultsSub"></div>
+        </div>
+        <button class="btn-secondary" style="font-size:12px;padding:7px 14px" onclick="csRestart()">Start Over</button>
+      </div>
+      <div id="csMatchCards" style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px"></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Share with this student</div>
+        <p style="font-size:13px;color:var(--fg2);line-height:1.6;margin-bottom:12px">The student can explore these pathways, complete an ACIA™ chat session, and find training options by visiting the Navigator directly — or you can walk through the Explore tab together.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" style="font-size:13px;padding:9px 18px" onclick="showTab('explore')">Open Explore Tab &#8594;</button>
+          <button class="btn-secondary" style="font-size:13px;padding:9px 18px" onclick="csPrintSummary()">Print Summary</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <!-- ── Guided Discovery Session ─────────────────────────────── -->
   <div id="discGuided" style="display:none">
 
