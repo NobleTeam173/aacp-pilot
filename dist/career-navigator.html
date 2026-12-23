@@ -525,6 +525,45 @@ header{
 .disc-mode-icon.guided{background:linear-gradient(135deg,rgba(128,1,31,0.4),rgba(90,0,20,0.6));border:1px solid rgba(128,1,31,0.4)}
 .disc-mode-icon.assess{background:var(--surface3);border:1px solid var(--border2)}
 .disc-mode-title{font-size:15px;font-weight:700;margin-bottom:5px}
+/* Guided Career Discovery (teachers and career advisors) */
+.gcd-intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px 16px;margin-bottom:18px}
+.gcd-lead{font-size:14px;color:var(--fg2);line-height:1.6;margin:0}
+.gcd-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}
+.gcd-step{padding:10px 8px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);text-align:center;font-size:12px;font-weight:600;color:var(--fg3);line-height:1.3}
+.gcd-step span{display:block;font-size:15px;font-weight:700;color:var(--crimson);margin-bottom:2px}
+.gcd-step.on{background:var(--crimson);border-color:var(--crimson);color:#fff}.gcd-step.on span{color:#fff}
+.gcd-step.done{color:var(--fg)}
+.gcd-note{font-size:12px;color:var(--fg3);margin:0;line-height:1.5}
+.gcd-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.gcd-q{font-size:20px;font-weight:700;color:var(--fg);margin:0 0 6px;line-height:1.3}
+.gcd-sub{font-size:13px;color:var(--fg3);margin:0 0 16px;line-height:1.55}
+.gcd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.gcd-opt{text-align:left;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;font:inherit;font-size:14px;color:var(--fg);line-height:1.4;transition:border-color .15s,background .15s}
+.gcd-opt:hover{border-color:var(--crimson)}
+.gcd-opt.on{border-color:var(--crimson);background:var(--crimson-soft);font-weight:600}
+.gcd-opt.gcd-unsure{grid-column:1/-1;border-style:dashed;color:var(--fg2)}
+.gcd-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.gcd-summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.gcd-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.gcd-sum-title{font-size:20px;font-weight:700;color:var(--fg)}
+.gcd-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--crimson);margin:0 0 10px}
+.gcd-heard{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:22px}
+.gcd-heard-k{font-size:12px;font-weight:700;color:var(--fg2);margin-bottom:6px}
+.gcd-chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--crimson-soft);color:var(--fg);margin:0 5px 5px 0}
+.gcd-career{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px}
+.gcd-rank{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--crimson);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gcd-career-t{font-weight:700;font-size:15px;color:var(--fg)}
+.gcd-career-ind{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--crimson);margin:2px 0 4px}
+.gcd-career-d{font-size:13px;color:var(--fg2);line-height:1.5}
+.gcd-why{font-size:13px;color:var(--fg);line-height:1.5;margin:8px 0;padding-left:10px;border-left:3px solid var(--crimson)}
+.gcd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gcd-meta span{font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg3)}
+.gcd-link{background:none;border:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--crimson);cursor:pointer}
+.gcd-subj{font-size:13px;color:var(--fg2);line-height:1.5;padding:8px 0;border-bottom:1px solid var(--border)}.gcd-subj strong{color:var(--fg)}
+.gcd-list{margin:0;padding-left:20px;font-size:13px;color:var(--fg2);line-height:1.6}.gcd-list li{margin-bottom:6px}
+.gcd-fund{font-size:13px;padding:4px 0}.gcd-fund a{color:var(--crimson);font-weight:600}
+.gcd-share{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-top:6px}
+@media (max-width:600px){.gcd-steps{gap:6px}.gcd-step{font-size:11px}.gcd-panel,.gcd-summary,.gcd-intro{padding:16px}}
+@media print{body.gcd-printing *{visibility:hidden!important}body.gcd-printing #csSummary,body.gcd-printing #csSummary *{visibility:visible!important}body.gcd-printing #csSummary{position:absolute;left:0;top:0;width:100%;border:none}body.gcd-printing .gcd-noprint{display:none!important}}
 .disc-mode-sub{font-size:12px;color:var(--fg2);line-height:1.6;flex:1;margin-bottom:14px}
 .disc-mode-meta{display:flex;align-items:center;gap:8px;margin-top:auto}
 .disc-mode-time{font-size:11px;color:var(--fg3)}
@@ -2272,7 +2311,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Activities</div>
-        <div class="dash-card-sub">Launch visual career exploration activities with your class, including Counsellor Session mode.</div>
+        <div class="dash-card-sub">Launch visual career exploration activities with your class, including Guided Career Discovery.</div>
         
       </button>
       <button class="dash-card" onclick="showTab('compare')">
@@ -2320,7 +2359,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div class="dash-grid">
       <button class="dash-card" onclick="showTab('discovery')">
         <div class="dash-card-title">Career Guidance</div>
-        <div class="dash-card-sub">Run a guided career discovery session with clients using Counsellor Session mode.</div>
+        <div class="dash-card-sub">Run a guided career discovery session with clients using Guided Career Discovery.</div>
         
       </button>
       <button class="dash-card" onclick="showTab('chat')">
@@ -2417,12 +2456,12 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       </button>
 
       <button class="disc-mode-card" id="counsellorModeCard" style="display:none" onclick="startCounsellorSession()">
-        <div class="disc-mode-icon" style="background:var(--crimson-soft);color:var(--crimson);border-color:var(--crimson)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
-        <div class="disc-mode-title">Counsellor Session</div>
-        <div class="disc-mode-sub">Answer three structured questions about a student — what they enjoy, what they're good at, and where they want to go. Receive a matched pathway summary to share with them.</div>
+        <div class="disc-mode-icon" style="background:var(--crimson-soft);color:var(--crimson);border-color:var(--crimson)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+        <div class="disc-mode-title">Guided Career Discovery</div>
+        <div class="disc-mode-sub">Guide students through a structured conversation to uncover their interests, recognize emerging strengths and explore career possibilities across aviation, aerospace, RPAS and defence. Receive a personalized career discovery summary to discuss with the student.</div>
         <div class="disc-mode-meta">
-          <span class="disc-mode-time">5 min</span>
-          <span class="disc-mode-badge" style="background:var(--crimson-soft);color:var(--crimson-h);border:1px solid var(--crimson)">Advisor</span>
+          <span class="disc-mode-time">5–10 min</span>
+          <span class="disc-mode-badge" style="background:var(--crimson-soft);color:var(--crimson-h);border:1px solid var(--crimson)">Teacher &amp; Career Advisor</span>
           
         </div>
       </button>
@@ -2663,69 +2702,79 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
   </div><!-- end discScenes -->
 
 
-  <!-- ── Counsellor Session ─────────────────────────────────────── -->
-  <div id="discCounsellor" style="display:none;max-width:720px;margin:0 auto;padding:0 0 48px">
+  <!-- ── Guided Career Discovery (teachers and career advisors) ─────── -->
+  <div id="discCounsellor" style="display:none;max-width:760px;margin:0 auto;padding:0 0 48px">
 
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <button class="btn-secondary" onclick="showDiscoveryEntry()" style="font-size:12px;padding:6px 14px">&#8592; Back</button>
-      <p class="section-label" style="margin:0">Counsellor Session</p>
+      <p class="section-label" style="margin:0">AACP&#8482; &middot; Guided Career Discovery</p>
     </div>
-    <h2 class="section-title" style="margin-bottom:6px">Three Questions to Find the Right Pathway</h2>
-    <p style="font-size:13px;color:var(--fg2);margin-bottom:28px;line-height:1.6">Answer these questions about your student. The Navigator will match their profile to the aviation, aerospace, RPAS and defence pathways most likely to resonate — and give you a summary to share.</p>
-
-    <!-- Step indicators -->
-    <div style="display:flex;gap:8px;margin-bottom:28px" id="csStepIndicators">
-      <div id="csInd0" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--crimson);background:var(--crimson-soft);font-size:12px;font-weight:700;text-align:center">1. Enjoys</div>
-      <div id="csInd1" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--border);font-size:12px;font-weight:600;text-align:center;color:var(--fg3)">2. Strengths</div>
-      <div id="csInd2" style="flex:1;padding:8px 10px;border-radius:var(--radius-sm);border:2px solid var(--border);font-size:12px;font-weight:600;text-align:center;color:var(--fg3)">3. Direction</div>
-    </div>
-
-    <!-- Step 1: What does this student enjoy? -->
-    <div id="csStep0">
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">What activities or problems does this student enjoy?</div>
-      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Select everything that fits — even loosely. You can pick as many as apply.</p>
-      <div id="csActivitiesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
-      <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csNextStep(0)">Next &#8594;</button>
-    </div>
-
-    <!-- Step 2: What strengths have they demonstrated? -->
-    <div id="csStep1" style="display:none">
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">What strengths and capabilities have they demonstrated?</div>
-      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">Based on what you've observed — in class, in conversation, or through their record. Select all that apply.</p>
-      <div id="csStrengthsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
-      <div style="display:flex;gap:10px">
-        <button class="btn-secondary" style="font-size:13px;padding:10px 20px" onclick="csPrevStep(1)">&#8592; Back</button>
-        <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csNextStep(1)">Next &#8594;</button>
+    <div class="gcd-intro">
+      <h2 class="section-title" style="margin-bottom:8px">Discover Their Potential</h2>
+      <p class="gcd-lead">A guided conversation to help educators and students explore interests, recognize emerging strengths and discover career possibilities across aviation, aerospace, RPAS and defence.</p>
+      <p class="gcd-lead" id="gcdRoleLine" style="margin-top:6px"></p>
+      <div class="gcd-steps" id="csStepIndicators">
+        <div class="gcd-step" id="csInd0"><span>01</span>Interests &amp; Curiosity</div>
+        <div class="gcd-step" id="csInd1"><span>02</span>Emerging Strengths</div>
+        <div class="gcd-step" id="csInd2"><span>03</span>Career Exploration</div>
       </div>
+      <p class="gcd-note">Designed to support career conversations, not determine career suitability.</p>
     </div>
 
-    <!-- Step 3: Which direction are they leaning? -->
-    <div id="csStep2" style="display:none">
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--fg)">Which career pathways might help them develop those strengths?</div>
-      <p style="font-size:13px;color:var(--fg3);margin-bottom:16px">If the student has expressed a leaning, select it. Otherwise leave blank and we'll let the first two answers guide the match.</p>
-      <div id="csDirectionGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px"></div>
-      <div style="display:flex;gap:10px">
-        <button class="btn-secondary" style="font-size:13px;padding:10px 20px" onclick="csPrevStep(2)">&#8592; Back</button>
-        <button class="btn-primary" style="font-size:13px;padding:10px 24px" onclick="csBuildResults()">See Pathway Matches &#8594;</button>
-      </div>
+    <!-- Step 1: interests (student-expressed) -->
+    <div id="csStep0" class="gcd-panel">
+      <h3 class="gcd-q">What sparks the student&rsquo;s curiosity?</h3>
+      <p class="gcd-sub">Discuss activities and experiences the student enjoys, both inside and outside the classroom. Choose everything that fits.</p>
+      <div id="csActivitiesGrid" class="gcd-grid"></div>
+      <div class="gcd-nav"><span></span><button class="btn-primary" onclick="csNextStep(0)">Continue &#8594;</button></div>
     </div>
 
-    <!-- Results -->
+    <!-- Step 2: strengths (educator-observed) -->
+    <div id="csStep1" class="gcd-panel" style="display:none">
+      <h3 class="gcd-q">What strengths are starting to show?</h3>
+      <p class="gcd-sub">Strengths you have noticed in class, in conversation or in their work. Strengths grow with practice, so include what is emerging, not only what is proven.</p>
+      <div id="csStrengthsGrid" class="gcd-grid"></div>
+      <div class="gcd-nav"><button class="btn-secondary" onclick="csPrevStep(1)">&#8592; Back</button><button class="btn-primary" onclick="csNextStep(1)">Continue &#8594;</button></div>
+    </div>
+
+    <!-- Step 3: areas to explore -->
+    <div id="csStep2" class="gcd-panel" style="display:none">
+      <h3 class="gcd-q">Which areas would they like to explore?</h3>
+      <p class="gcd-sub">Ask which kinds of work they are curious about. If they are not sure yet, that is a great place to start &mdash; the summary will suggest a few to explore together.</p>
+      <div id="csDirectionGrid" class="gcd-grid"></div>
+      <div class="gcd-nav"><button class="btn-secondary" onclick="csPrevStep(2)">&#8592; Back</button><button class="btn-primary" onclick="csBuildResults()">See Career Discovery Summary &#8594;</button></div>
+    </div>
+
+    <!-- Career Discovery Summary -->
     <div id="csResults" style="display:none">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
-        <div>
-          <div style="font-size:15px;font-weight:700;color:var(--fg)">Matched Pathways</div>
-          <div style="font-size:13px;color:var(--fg3)" id="csResultsSub"></div>
+      <div id="csSummary" class="gcd-summary">
+        <div class="gcd-sum-head">
+          <div>
+            <p class="section-label" style="margin:0 0 4px">Career Discovery Summary</p>
+            <div class="gcd-sum-title">Career possibilities worth exploring</div>
+            <div class="gcd-sub" id="csResultsSub" style="margin:4px 0 0"></div>
+          </div>
+          <button class="btn-secondary gcd-noprint" style="font-size:12px;padding:7px 14px" onclick="csRestart()">Start a new session</button>
         </div>
-        <button class="btn-secondary" style="font-size:12px;padding:7px 14px" onclick="csRestart()">Start Over</button>
-      </div>
-      <div id="csMatchCards" style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px"></div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Share with this student</div>
-        <p style="font-size:13px;color:var(--fg2);line-height:1.6;margin-bottom:12px">The student can explore these pathways, complete an ACIA™ chat session, and find training options by visiting the Navigator directly — or you can walk through the Explore tab together.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn-primary" style="font-size:13px;padding:9px 18px" onclick="showTab('explore')">Open Explore Tab &#8594;</button>
-          <button class="btn-secondary" style="font-size:13px;padding:9px 18px" onclick="csPrintSummary()">Print Summary</button>
+        <p class="gcd-note" style="margin:0 0 18px">Designed to support career conversations, not determine career suitability. Every pathway is open to anyone willing to pursue it.</p>
+        <div id="csHeard"></div>
+        <h4 class="gcd-h">Career possibilities</h4>
+        <div id="csMatchCards" style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px"></div>
+        <h4 class="gcd-h">High school subjects and education pathways</h4>
+        <div id="csSubjects" style="margin-bottom:22px"></div>
+        <h4 class="gcd-h">Conversation prompts</h4>
+        <ul id="csPrompts" class="gcd-list" style="margin-bottom:22px"></ul>
+        <h4 class="gcd-h">Scholarships and funding</h4>
+        <div id="csFunding" style="margin-bottom:22px"></div>
+        <h4 class="gcd-h" id="csNextTitle">Next steps</h4>
+        <ul id="csNext" class="gcd-list" style="margin-bottom:22px"></ul>
+        <div class="gcd-share gcd-noprint">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">Share with the student</div>
+          <p style="font-size:13px;color:var(--fg2);line-height:1.6;margin:0 0 12px">Nothing from this session is saved or sent, and the summary contains no names. Share it with the student yourself &mdash; printed, as a PDF or as text &mdash; in line with your school&rsquo;s or organization&rsquo;s practices. If the student has a Career Navigator account, they can save these careers to their own plan.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-primary" style="font-size:13px;padding:9px 18px" onclick="csPrintSummary()">Print or save as PDF</button>
+            <button class="btn-secondary" style="font-size:13px;padding:9px 18px" onclick="csCopySummary(this)">Copy summary text</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4130,7 +4179,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div class="plans-advisor" id="plansForAdvisor" style="display:none">
       <p class="section-label">Career Advisor Plans</p>
       <h2 class="section-title">Professional Career Guidance Tools</h2>
-      <p class="section-sub">Support students with personalized pathway guidance, Counsellor Session mode, ACIA™ AI mentorship, and student invite codes.</p>
+      <p class="section-sub">Support students with personalized pathway guidance, Guided Career Discovery, ACIA™ AI mentorship, and student invite codes.</p>
       <div class="plan-grid">
         <div class="plan-card featured" id="plan-advisor">
           <div class="plan-badge-top">Your Plan</div>
@@ -4139,7 +4188,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
           <div class="plan-price-cad">CAD + GST · 7-day free trial</div>
           <ul class="plan-features">
             <li>Full Career Navigator access</li>
-            <li>Counsellor Session mode</li>
+            <li>Guided Career Discovery</li>
             <li>Invite up to 20 students (5 during the free trial)</li>
             <li>Full ACIA™ career chat</li>
             <li>Salary &amp; career progression data</li>
@@ -4175,7 +4224,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
           <div class="plan-price-cad">CAD + GST · 7-day free trial</div>
           <ul class="plan-features">
             <li>Full Career Navigator access</li>
-            <li>Counsellor Session mode</li>
+            <li>Guided Career Discovery</li>
             <li>Career activity launcher</li>
             <li>Invite students to explore</li>
             <li>Full ACIA™ career chat</li>
@@ -4255,12 +4304,12 @@ var ACIA_TIPS = {
       { text: '<strong>ACIA™ Insight:</strong> Students who explore 3 or more careers before choosing a pathway report higher satisfaction with their final direction. Use Compare Careers to build your shortlist. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' }
     ],
     teacher: [
-      { text: '<strong>Counsellor Session mode</strong> in this tab lets you run a live career exploration activity with a student. Use the structured 3-step flow to surface best-fit careers and generate a shareable pathway summary.' },
+      { text: '<strong>Guided Career Discovery</strong> in this tab lets you guide a career conversation with a student in three steps, then share a Career Discovery Summary with career possibilities, subjects, prompts and funding to explore.' },
       { text: '<strong>Career Discovery maps to multiple curriculum outcomes</strong> — career planning, self-assessment, and labour-market awareness. The Guided Discovery Session takes 20–30 minutes and produces a written pathway summary suitable for portfolio evidence.' },
       { text: '<strong>ACIA™ Insight:</strong> Careers in aviation and aerospace have among the highest credential-to-wage ratios in Canadian trades and technical fields. Flight training data sourced from TC. <span class="dsrc dsrc-verified">✓ TC / NAV Canada</span>' }
     ],
     advisor: [
-      { text: '<strong>Use Counsellor Session mode</strong> to run a structured discovery session with your student. The session scores every career pathway against the student\'s strengths, interests, and education preferences, and returns a ranked shortlist.' },
+      { text: '<strong>Use Guided Career Discovery</strong> to guide a structured career conversation with your student. It connects the interests they share and the strengths you notice to career possibilities worth exploring — a conversation aid, not a suitability decision.' },
       { text: '<strong>Pathway data is saved per account.</strong> When a student completes discovery and saves a career, it appears in their My Career Pathway tab — and in your Advisor Dashboard once student collaboration is enabled.' },
       { text: '<strong>ACIA™ Insight:</strong> Career exploration in Grades 9–11 is the strongest predictor of post-secondary retention in aviation training programs according to TC workforce studies. <span class="dsrc dsrc-acia">ACIA™ Insight</span>' }
     ],
@@ -6850,211 +6899,267 @@ function applyRole(role, animate) {
 }
 // ── End role onboarding ─────────────────────────────────────────
 
-// ── Counsellor Session ───────────────────────────────────────────
+// ── Guided Career Discovery (teachers and career advisors) ───────
+// A conversation aid, not a suitability decision. Nothing is saved or sent; no names.
+// Step 1 = interests the student expresses; step 2 = strengths the educator observes;
+// step 3 = areas the student wants to explore. Each item lists the PATHWAYS it connects to.
 var CS_ACTIVITIES = [
-  { id:'problem_solving',  label:'Solving problems / puzzles',       pathways:['atc','fss','aerospace_eng','aviation_tech','avionics','defence_tech'] },
-  { id:'working_hands',    label:'Working with hands / tools',       pathways:['ame','avionics','structures','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','aerospace_mfg','electrician','defence_tech'] },
-  { id:'outdoors',         label:'Working outdoors / on the move',   pathways:['pilot','uav','airport_ops','ground_ops'] },
-  { id:'technology',       label:'Technology / computers / systems', pathways:['aviation_tech','avionics','uav','aerospace_eng','atc','defence_tech'] },
-  { id:'helping_people',   label:'Helping people / customer focus',  pathways:['customer_ops','fss','pilot','airport_ops'] },
-  { id:'precision',        label:'Precision / attention to detail',  pathways:['ame','avionics','structures','gas_turbine','engine_component_tech','engine_assembly_tech','atc','defence_tech'] },
-  { id:'leadership',       label:'Leadership / coordinating teams',  pathways:['pilot','atc','airport_ops','cargo','aerospace_mfg'] },
-  { id:'science_math',     label:'Science / math / engineering',     pathways:['aerospace_eng','aerospace_mfg','aviation_tech','gas_turbine'] },
-  { id:'communication',    label:'Communication / language',         pathways:['atc','fss','customer_ops','pilot'] },
-  { id:'logistics',        label:'Planning / logistics / operations',pathways:['cargo','ground_ops','airport_ops','fss','dispatcher'] },
-  { id:'creative',         label:'Creative / design / visual',       pathways:['uav','aerospace_mfg','aerospace_eng'] },
-  { id:'physical',         label:'Physical / active / hands-on',     pathways:['ame','structures','gas_turbine','engine_mechanic','ground_ops','electrician'] },
+  { id:'puzzles',       label:'Solving problems and puzzles',     pathways:['atc','fss','aerospace_eng','aviation_tech','avionics','defence_tech'] },
+  { id:'building',      label:'Building, creating and repairing', pathways:['ame','structures','aerospace_mfg','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','electrician'] },
+  { id:'science',       label:'Science and discovery',            pathways:['aerospace_eng','aviation_tech','gas_turbine','defence_tech'] },
+  { id:'technology',    label:'Technology and digital systems',   pathways:['avionics','aviation_tech','uav','defence_tech','aerospace_eng'] },
+  { id:'helping',       label:'Helping and supporting people',    pathways:['customer_ops','fss','airport_ops','ground_ops'] },
+  { id:'design',        label:'Design and creativity',            pathways:['aerospace_eng','aerospace_mfg','uav'] },
+  { id:'flight',        label:'Aircraft, flight and space',       pathways:['pilot','uav','atc','ame','aerospace_eng'] },
+  { id:'nature',        label:'Nature and the environment',       pathways:['uav','pilot'] },
+  { id:'planning',      label:'Planning and organizing',          pathways:['cargo','airport_ops','ground_ops','fss','atc'] },
+  { id:'communication', label:'Communication and storytelling',   pathways:['atc','fss','customer_ops','pilot'] },
+  { id:'numbers',       label:'Numbers, patterns and data',       pathways:['aerospace_eng','aviation_tech','atc','defence_tech'] },
+  { id:'teamwork',      label:'Teamwork and leadership',          pathways:['pilot','airport_ops','ground_ops','cargo','aerospace_mfg'] },
+  { id:'unsure',        label:'Not sure yet / Still exploring',   pathways:[], unsure:true },
 ];
 
 var CS_STRENGTHS = [
-  { id:'spatial',      label:'Spatial reasoning',               pathways:['pilot','atc','aerospace_eng','structures'] },
-  { id:'analytical',   label:'Analytical thinking',             pathways:['atc','aerospace_eng','aviation_tech','fss','avionics'] },
-  { id:'mechanical',   label:'Mechanical aptitude',             pathways:['ame','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','structures','avionics','electrician'] },
-  { id:'calm',         label:'Calm under pressure',             pathways:['pilot','atc','fss','ame'] },
-  { id:'communication',label:'Strong communicator',             pathways:['atc','fss','customer_ops','pilot','dispatcher'] },
-  { id:'teamwork',     label:'Works well in teams',             pathways:['ground_ops','cargo','airport_ops','aerospace_mfg'] },
-  { id:'independent',  label:'Works well independently',        pathways:['uav','ame','structures','gas_turbine','engine_component_tech'] },
-  { id:'tech',         label:'Technical / electronics',         pathways:['avionics','aviation_tech','aerospace_eng','gas_turbine','defence_tech','electrician'] },
-  { id:'leadership',   label:'Demonstrated leadership',         pathways:['pilot','atc','airport_ops','aerospace_mfg'] },
-  { id:'math',         label:'Strong in math / physics',        pathways:['aerospace_eng','pilot','atc','gas_turbine'] },
-  { id:'organised',    label:'Highly organised',                pathways:['cargo','dispatcher','fss','airport_ops'] },
-  { id:'curious',      label:'Curious / self-directed learner', pathways:['uav','aerospace_eng','aviation_tech','avionics'] },
+  { id:'spatial',      label:'Spatial reasoning',                pathways:['pilot','atc','aerospace_eng','structures','uav'] },
+  { id:'analytical',   label:'Analytical thinking',              pathways:['atc','aerospace_eng','aviation_tech','fss','avionics','defence_tech'] },
+  { id:'mechanical',   label:'Mechanical understanding',         pathways:['ame','gas_turbine','engine_mechanic','engine_assembly_tech','engine_component_tech','structures','avionics','electrician'] },
+  { id:'calm',         label:'Stays calm under pressure',        pathways:['pilot','atc','fss','ame'] },
+  { id:'communication',label:'Communicates clearly',             pathways:['atc','fss','customer_ops','pilot'] },
+  { id:'teamwork',     label:'Works well in teams',              pathways:['ground_ops','cargo','airport_ops','aerospace_mfg'] },
+  { id:'independent',  label:'Works well independently',         pathways:['uav','ame','structures','gas_turbine','engine_component_tech','electrician'] },
+  { id:'tech',         label:'Technical and electronics skills', pathways:['avionics','aviation_tech','aerospace_eng','gas_turbine','defence_tech','electrician'] },
+  { id:'leadership',   label:'Shows leadership',                 pathways:['pilot','atc','airport_ops','aerospace_mfg'] },
+  { id:'math',         label:'Math and physics',                 pathways:['aerospace_eng','pilot','atc','gas_turbine','defence_tech'] },
+  { id:'organised',    label:'Organised and dependable',         pathways:['cargo','fss','airport_ops','ground_ops'] },
+  { id:'curious',      label:'Curious, self-directed learner',   pathways:['uav','aerospace_eng','aviation_tech','avionics'] },
+  { id:'unsure',       label:'Not sure yet / Still noticing',    pathways:[], unsure:true },
 ];
 
 var CS_DIRECTIONS = [
-  { id:'flying',       label:'Flying / being in the air',    pathways:['pilot','uav'] },
-  { id:'maintenance',  label:'Keeping aircraft airworthy',   pathways:['ame','avionics','structures','gas_turbine','engine_mechanic','engine_component_tech'] },
-  { id:'control',      label:'Air traffic / communications', pathways:['atc','fss'] },
-  { id:'ground',       label:'Airport / ground operations',  pathways:['airport_ops','ground_ops','cargo','customer_ops'] },
-  { id:'engineering',  label:'Engineering / design / tech',  pathways:['aerospace_eng','aerospace_mfg','aviation_tech'] },
-  { id:'unsure',       label:'Not sure yet — open to anything', pathways:[] },
+  { id:'flying',      label:'Flying and piloting',                     pathways:['pilot'] },
+  { id:'rpas',        label:'Drones and autonomous systems (RPAS)',    pathways:['uav'] },
+  { id:'maintenance', label:'Aircraft maintenance and engines',        pathways:['ame','avionics','structures','gas_turbine','engine_mechanic','engine_component_tech','engine_assembly_tech'] },
+  { id:'control',     label:'Air traffic and flight services',         pathways:['atc','fss'] },
+  { id:'ground',      label:'Airports and ground operations',          pathways:['airport_ops','ground_ops','cargo','customer_ops'] },
+  { id:'engineering', label:'Engineering, design and manufacturing',   pathways:['aerospace_eng','aerospace_mfg','aviation_tech'] },
+  { id:'electronics', label:'Electronics and electrical systems',      pathways:['defence_tech','avionics','electrician'] },
+  { id:'unsure',      label:'Not sure yet / Open to anything',         pathways:[], unsure:true },
 ];
 
+// Conversation starters for each interest the student chose.
+var CS_PROMPTS = {
+  puzzles: 'Tell me about a problem you enjoyed figuring out. What made it satisfying?',
+  building: 'What is something you have built, fixed or taken apart? What did you learn from it?',
+  science: 'Which science topics make you want to learn more?',
+  technology: 'Which apps, devices or systems would you like to understand from the inside?',
+  helping: 'When have you helped someone in a way that felt good? What did you do?',
+  design: 'If you could design anything that flies or moves, what would it be?',
+  flight: 'What part of aircraft, flight or space interests you most: flying, building, or keeping things safe?',
+  nature: 'How could drones or aircraft help us look after land, water or wildlife?',
+  planning: 'Do you like being the person who keeps a plan on track? Tell me about a time you did.',
+  communication: 'When do you feel most confident explaining something to others?',
+  numbers: 'Where do you notice patterns or numbers in things you enjoy?',
+  teamwork: 'Describe a team you were part of. What role did you naturally take?'
+};
+
 var csSelections = { activities: [], strengths: [], directions: [] };
+function csIsEducator() { return navigatorRole === 'teacher' || navigatorRole === 'advisor'; }
 
 function startCounsellorSession() {
-  // Teachers and counsellors only: the session is about a student, run by an educator.
-  if (!(navigatorRole === 'teacher' || navigatorRole === 'advisor')) {
+  // Teachers and career advisors only: the session is about a student, run by an educator.
+  if (!csIsEducator()) {
     var cc = document.getElementById('counsellorModeCard'); if (cc) cc.style.display = 'none';
     return;
   }
-  csSelections = { activities: [], strengths: [], directions: [] };
-  buildCsGrid('csActivitiesGrid', CS_ACTIVITIES, 'activities');
-  buildCsGrid('csStrengthsGrid', CS_STRENGTHS, 'strengths');
-  buildCsGrid('csDirectionGrid', CS_DIRECTIONS, 'directions');
-  ['csStep0','csStep1','csStep2','csResults'].forEach(function(id,i){
-    var el = document.getElementById(id);
-    if (el) el.style.display = i===0 ? 'block' : 'none';
-  });
-  csUpdateIndicators(0);
+  var rl = document.getElementById('gcdRoleLine');
+  if (rl) rl.textContent = navigatorRole === 'teacher'
+    ? 'Use it with one student, or as a model for classroom career conversations that connect subjects to careers.'
+    : 'Use it in an individual guidance conversation, then plan next steps together.';
+  csRestart(true);
   document.getElementById('discEntry').style.display = 'none';
+  ['discGuided','discAssessment','discScenes'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
   document.getElementById('discCounsellor').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function buildCsGrid(containerId, items, key) {
   var container = document.getElementById(containerId);
   if (!container) return;
   container.innerHTML = '';
-  items.forEach(function(item) {
+  items.forEach(function (item) {
     var btn = document.createElement('button');
+    btn.type = 'button';
     btn.setAttribute('data-id', item.id);
-    btn.style.cssText = 'text-align:left;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;color:var(--fg);line-height:1.4;transition:border-color .15s,background .15s';
+    btn.className = 'gcd-opt' + (item.unsure ? ' gcd-unsure' : '');
+    btn.setAttribute('aria-pressed', 'false');
     btn.textContent = item.label;
-    btn.onclick = function() { cstoggleItem(key, item.id, btn); };
+    btn.onclick = function () { cstoggleItem(key, item.id, btn); };
     container.appendChild(btn);
   });
 }
 
+// "Not sure yet" and the specific choices are exclusive of each other.
 function cstoggleItem(key, id, btn) {
-  var arr = csSelections[key];
-  var idx = arr.indexOf(id);
+  var arr = csSelections[key], idx = arr.indexOf(id);
   if (idx === -1) {
+    if (id === 'unsure') arr.length = 0; else { var u = arr.indexOf('unsure'); if (u >= 0) arr.splice(u, 1); }
     arr.push(id);
-    btn.style.borderColor = 'var(--crimson)';
-    btn.style.background = 'var(--crimson-soft)';
-    btn.style.fontWeight = '700';
-  } else {
-    arr.splice(idx, 1);
-    btn.style.borderColor = 'var(--border)';
-    btn.style.background = 'var(--surface)';
-    btn.style.fontWeight = '500';
-  }
+  } else arr.splice(idx, 1);
+  btn.parentNode.querySelectorAll('.gcd-opt').forEach(function (b) {
+    var on = arr.indexOf(b.getAttribute('data-id')) >= 0;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
-function csNextStep(from) {
-  document.getElementById('csStep' + from).style.display = 'none';
-  var to = from + 1;
-  document.getElementById('csStep' + to).style.display = 'block';
+function csShowStep(to) {
+  for (var i = 0; i < 3; i++) { var s = document.getElementById('csStep' + i); if (s) s.style.display = i === to ? 'block' : 'none'; }
   csUpdateIndicators(to);
 }
-
-function csPrevStep(from) {
-  document.getElementById('csStep' + from).style.display = 'none';
-  var to = from - 1;
-  document.getElementById('csStep' + to).style.display = 'block';
-  csUpdateIndicators(to);
-}
-
+function csNextStep(from) { csShowStep(from + 1); }
+function csPrevStep(from) { csShowStep(from - 1); }
 function csUpdateIndicators(active) {
-  var labels = ['1. Enjoys','2. Strengths','3. Direction'];
   for (var i = 0; i < 3; i++) {
-    var el = document.getElementById('csInd' + i);
-    if (!el) continue;
-    if (i === active) {
-      el.style.borderColor = 'var(--crimson)';
-      el.style.background = 'var(--crimson-soft)';
-      el.style.color = 'var(--fg)';
-      el.style.fontWeight = '700';
-    } else {
-      el.style.borderColor = 'var(--border)';
-      el.style.background = 'transparent';
-      el.style.color = 'var(--fg3)';
-      el.style.fontWeight = '600';
-    }
+    var el = document.getElementById('csInd' + i); if (!el) continue;
+    el.classList.toggle('on', i === active); el.classList.toggle('done', active > i);
   }
 }
+
+function csPicked(items, ids) { return items.filter(function (it) { return ids.indexOf(it.id) >= 0 && !it.unsure; }); }
 
 function csBuildResults() {
-  document.getElementById('csStep2').style.display = 'none';
-
-  // Score pathways
-  var scores = {};
-  function addScores(items, selectedIds, weight) {
-    items.forEach(function(item) {
-      if (selectedIds.indexOf(item.id) !== -1) {
-        item.pathways.forEach(function(pid) {
-          scores[pid] = (scores[pid] || 0) + weight;
-        });
-      }
-    });
+  if (!csIsEducator()) return;
+  var esc = typeof escHtml === 'function' ? escHtml : function (x) { return String(x); };
+  var acts = csPicked(CS_ACTIVITIES, csSelections.activities), strs = csPicked(CS_STRENGTHS, csSelections.strengths), dirs = csPicked(CS_DIRECTIONS, csSelections.directions);
+  var scores = {}, why = {};
+  function add(list, weight, kind) {
+    list.forEach(function (it) { it.pathways.forEach(function (pid) {
+      scores[pid] = (scores[pid] || 0) + weight;
+      (why[pid] = why[pid] || { interests: [], strengths: [], areas: [] })[kind].push(it.label.toLowerCase());
+    }); });
   }
-  addScores(CS_ACTIVITIES, csSelections.activities, 1);
-  addScores(CS_STRENGTHS, csSelections.strengths, 1.5);
+  add(acts, 1, 'interests'); add(strs, 1.5, 'strengths'); add(dirs, 2, 'areas');
+  var known = PATHWAYS.filter(function (p) { return careerIndustries(p.id).length; });
+  var ranked = known.map(function (p) { return { p: p, score: scores[p.id] || 0 }; })
+    .filter(function (x) { return x.score > 0; })
+    .sort(function (a, b) { return b.score - a.score; }).slice(0, 5);
+  var starter = !ranked.length;
+  if (starter) ranked = ['pilot', 'uav', 'ame', 'aerospace_eng', 'defence_tech'].map(function (id) { return { p: known.filter(function (p) { return p.id === id; })[0] }; }).filter(function (x) { return x.p; });
 
-  // Direction: if "unsure" or nothing, don't filter — just boost
-  var hasDirection = csSelections.directions.length > 0 && csSelections.directions[0] !== 'unsure';
-  if (hasDirection) {
-    addScores(CS_DIRECTIONS, csSelections.directions, 2);
-  }
+  document.getElementById('csResultsSub').textContent = starter
+    ? 'Still exploring — here is a varied starting set across the four industries to explore together.'
+    : 'Based on ' + acts.length + ' interest' + (acts.length === 1 ? '' : 's') + ', ' + strs.length + ' strength' + (strs.length === 1 ? '' : 's') + ' and ' + dirs.length + ' area' + (dirs.length === 1 ? '' : 's') + ' to explore.';
 
-  // Rank PATHWAYS
-  var ranked = PATHWAYS
-    .map(function(p) { return { p: p, score: scores[p.id] || 0 }; })
-    .filter(function(x) { return x.score > 0; })
-    .sort(function(a,b) { return b.score - a.score; })
-    .slice(0, 5);
+  // What we heard: student-expressed vs educator-observed, kept apart.
+  var chips = function (list, empty) { return list.length ? list.map(function (it) { return '<span class="gcd-chip">' + esc(it.label) + '</span>'; }).join('') : '<span class="gcd-sub" style="margin:0">' + empty + '</span>'; };
+  document.getElementById('csHeard').innerHTML =
+    '<div class="gcd-heard"><div><div class="gcd-heard-k">Interests the student expressed</div>' + chips(acts, 'Still exploring') + '</div>' +
+    '<div><div class="gcd-heard-k">Strengths you observed</div>' + chips(strs, 'Still noticing') + '</div>' +
+    '<div><div class="gcd-heard-k">Areas the student wants to explore</div>' + chips(dirs, 'Open to anything') + '</div></div>';
 
-  // Fallback: if nothing scored, show top 3 by direction only or first 3
-  if (ranked.length === 0) {
-    ranked = PATHWAYS.slice(0, 3).map(function(p) { return { p: p, score: 0 }; });
-  }
+  var joinList = function (a) { a = a.filter(function (x, i) { return a.indexOf(x) === i; }); return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  document.getElementById('csMatchCards').innerHTML = ranked.map(function (item, idx) {
+    var p = item.p, w = why[p.id], bits = [];
+    var semi = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).join('; '); };
+    if (w && w.interests.length) bits.push('their interests (' + semi(w.interests) + ')');
+    if (w && w.strengths.length) bits.push('the strengths you noticed (' + semi(w.strengths) + ')');
+    if (w && w.areas.length) bits.push('their curiosity about ' + semi(w.areas));
+    var reason = bits.length ? 'Worth exploring because it connects with ' + joinList(bits) + '.' : 'A good starting point to explore together.';
+    var qual = typeof careerQualLabel === 'function' ? careerQualLabel(p.id) : '';
+    return '<div class="gcd-career"><div class="gcd-rank">' + (idx + 1) + '</div><div style="flex:1;min-width:0">' +
+      '<div class="gcd-career-t">' + esc(p.title) + '</div>' +
+      '<div class="gcd-career-ind">' + esc(industryNames(p.id)) + '</div>' +
+      '<div class="gcd-career-d">' + esc(p.tagline || '') + '</div>' +
+      '<div class="gcd-why">' + esc(reason) + '</div>' +
+      '<div class="gcd-meta">' + (p.salary ? '<span>' + esc(p.salary.low + ' – ' + p.salary.high) + '</span>' : '') + (qual ? '<span>' + esc(qual) + '</span>' : '') + '</div>' +
+      '<button type="button" class="gcd-link gcd-noprint" onclick="openPathway(\'' + p.id + '\');showTab(\'explore\')">View career profile &#8594;</button>' +
+      '</div></div>';
+  }).join('');
 
-  // Render
-  var container = document.getElementById('csMatchCards');
-  container.innerHTML = '';
-  ranked.forEach(function(item, idx) {
-    var p = item.p;
-    var card = document.createElement('div');
-    card.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;gap:16px;align-items:flex-start';
-    var rank = document.createElement('div');
-    rank.style.cssText = 'flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--crimson);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px';
-    rank.textContent = idx + 1;
-    var body = document.createElement('div');
-    body.style.flex = '1';
-    body.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:3px">' + p.title + '</div>'
-      + '<div style="font-size:12px;color:var(--fg3);margin-bottom:8px">' + p.tagline + '</div>'
-      + '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:10px">' + p.whatTheyDo + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button onclick="openPathway(\'' + p.id + '\');showTab(\'explore\')" style="font-size:12px;padding:5px 12px;background:var(--crimson);border:none;border-radius:var(--radius-sm);font-weight:700;color:#fff;cursor:pointer">View Full Pathway</button>'
-      + '<span style="font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg3)">' + p.licenceType + '</span>'
-      + '<span style="font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg3)">' + p.salary.low + ' &ndash; ' + p.salary.high + '</span>'
-      + '</div>';
-    card.appendChild(rank);
-    card.appendChild(body);
-    container.appendChild(card);
-  });
+  // Subjects: verified admission courses from My Courses programs; education pathway from the profile.
+  document.getElementById('csSubjects').innerHTML = ranked.map(function (item) {
+    var p = item.p, progs = typeof mcProgramsFor === 'function' ? mcProgramsFor(p.id) : [], courses = [];
+    progs.forEach(function (pr) { ((pr.routes && pr.routes[0] && pr.routes[0].reqs) || []).forEach(function (r) { if (r.any && !r.diploma) { var t = mcCourseNames(r.any).join(' or '); if (courses.indexOf(t) < 0) courses.push(t); } }); });
+    var subj = courses.length ? 'Programs ask for: ' + courses.slice(0, 4).join('; ') + '.'
+      : (p.subjects ? 'Helpful subjects: ' + p.subjects.map(function (s) { return s.name; }).join(', ') + '.' : 'No specific high school courses are required by the programs we list.');
+    return '<div class="gcd-subj"><strong>' + esc(p.title) + '</strong><div>' + esc(subj) + '</div><div class="gcd-sub" style="margin:2px 0 0">' + esc(p.education || '') + '</div></div>';
+  }).join('') + '<p class="gcd-sub" style="margin:8px 0 0">Course requirements come from each program’s published admission requirements (Alberta). My Courses shows the full, checked details.</p>';
 
-  var acts = csSelections.activities.length;
-  var strs = csSelections.strengths.length;
-  document.getElementById('csResultsSub').textContent = 'Based on ' + acts + ' activit' + (acts===1?'y':'ies') + ' and ' + strs + ' strength' + (strs===1?'':'s') + ' selected';
+  // Conversation prompts.
+  var prompts = acts.map(function (it) { return CS_PROMPTS[it.id]; }).filter(Boolean).slice(0, 3);
+  ranked.slice(0, 2).forEach(function (item) { var t = item.p.title.replace(/\s*\(.*\)$/, '').replace(/\s+—.*$/, ''); prompts.push('What do you imagine a day as ' + (/^[AEIOU]/i.test(t) ? 'an ' : 'a ') + t + ' looks like? What would you want to find out?'); });
+  prompts.push('Which of these careers surprised you? Which would you like to learn more about?');
+  if (strs.length) prompts.push('One strength I’ve noticed in you: ' + strs[0].label.toLowerCase() + '. Where else could that strength take you?');
+  document.getElementById('csPrompts').innerHTML = prompts.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
 
+  // Scholarships and funding: listings from the Scholarships tab that name these career areas.
+  var areas = ranked.map(function (x) { return (typeof SCH_CAREER_AREA !== 'undefined' && SCH_CAREER_AREA[x.p.id]) || ''; }).filter(Boolean);
+  var fund = [];
+  try { schCards().forEach(function (c) { var d = schData(c); if (d.name && d.areas.some(function (a) { return areas.indexOf(a) >= 0; }) && fund.length < 4) fund.push(d); }); } catch (e) {}
+  document.getElementById('csFunding').innerHTML = (fund.length ? fund.map(function (d) {
+    return '<div class="gcd-fund"><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + '</a>' + (d.amount ? ' <span class="gcd-sub" style="margin:0">· ' + esc(d.amount) + '</span>' : '') + '</div>';
+  }).join('') : '<p class="gcd-sub" style="margin:0">See the Scholarships tab for awards and programs open to any field.</p>') +
+    '<p class="gcd-sub" style="margin:8px 0 0">Check each listing’s dates and eligibility. <button type="button" class="gcd-link gcd-noprint" onclick="showTab(\'scholarships\')">Open Scholarships &#8594;</button></p>';
+
+  // Next steps, tailored to the educator's role.
+  var teacher = navigatorRole === 'teacher';
+  document.getElementById('csNextTitle').textContent = teacher ? 'Next steps for your classroom' : 'Next steps for guidance';
+  var next = teacher ? [
+    'Connect what you teach to these careers — each career profile in Explore Careers shows the subjects it uses.',
+    'Run a discovery activity with your class, such as Workplace Scenes or Explore Your Strengths, so students can explore on their own.',
+    'Introduce industry opportunities: share the Scholarships tab and the career profiles with interested students.',
+    'Invite the student to create their own Career Navigator account to save careers and track their courses.'
+  ] : [
+    'Review the education requirements together in Education & Training and in each career profile.',
+    'Help the student save the careers that interest them to their own plan, so My Courses can map their high school courses.',
+    'If the student shares their plan with you, you can review it and leave encouraging feedback.',
+    'Plan a follow-up conversation to revisit their interests and next decisions.'
+  ];
+  document.getElementById('csNext').innerHTML = next.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+
+  for (var i = 0; i < 3; i++) document.getElementById('csStep' + i).style.display = 'none';
+  csUpdateIndicators(3);
   document.getElementById('csResults').style.display = 'block';
+  document.getElementById('csResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function csRestart() {
+function csRestart(quiet) {
   document.getElementById('csResults').style.display = 'none';
   csSelections = { activities: [], strengths: [], directions: [] };
   buildCsGrid('csActivitiesGrid', CS_ACTIVITIES, 'activities');
   buildCsGrid('csStrengthsGrid', CS_STRENGTHS, 'strengths');
   buildCsGrid('csDirectionGrid', CS_DIRECTIONS, 'directions');
-  document.getElementById('csStep0').style.display = 'block';
-  csUpdateIndicators(0);
+  csShowStep(0);
+  if (!quiet) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function csPrintSummary() {
+  document.body.classList.add('gcd-printing');
+  var done = function () { document.body.classList.remove('gcd-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
   window.print();
+  setTimeout(done, 1500);
 }
-// ── End Counsellor Session ───────────────────────────────────────
+function csSummaryText() {
+  var el = document.getElementById('csSummary'), clone = el.cloneNode(true);
+  clone.querySelectorAll('.gcd-noprint').forEach(function (n) { n.remove(); });
+  var lines = [];
+  clone.querySelectorAll('.section-label, .gcd-sum-title, .gcd-sub, .gcd-note, .gcd-heard-k, .gcd-h, .gcd-career-t, .gcd-career-ind, .gcd-career-d, .gcd-why, .gcd-meta, .gcd-subj, li, .gcd-fund').forEach(function (n) {
+    if (n.closest('.gcd-subj') && !n.classList.contains('gcd-subj')) return;
+    var t = n.innerText || n.textContent; t = t.replace(/\s+/g, ' ').trim(); if (!t) return;
+    if (n.classList.contains('gcd-heard-k')) { var chips = Array.prototype.map.call(n.parentNode.querySelectorAll('.gcd-chip'), function (c) { return c.textContent; }); t += ': ' + (chips.length ? chips.join(', ') : '—'); }
+    if (n.classList.contains('gcd-h')) t = '\n' + t.toUpperCase();
+    if (n.tagName === 'LI') t = '• ' + t;
+    lines.push(t);
+  });
+  return lines.join('\n');
+}
+function csCopySummary(btn) {
+  var text = csSummaryText();
+  var ok = function () { if (btn) { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy summary text'; }, 2000); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { showToast('Couldn’t copy just now. Please try again.'); });
+  else showToast('Copying isn’t available in this browser.');
+}
+// ── End Guided Career Discovery ───────────────────────────────────────
 
 function scrollToSectors() {
   document.getElementById('sectorGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -13486,18 +13591,18 @@ function discRenderEntry() {
     var key = c.getAttribute('onclick') || '';
     var k = /Guided/.test(key) ? 'guided' : /Assessment/.test(key) ? 'assess' : /Workplace/.test(key) ? 'scenes' : /Counsellor/.test(key) ? 'counsellor' : '';
     c.classList.toggle('recommended', !!rec && k === rec);
-    // The student-facing "featured" highlight belongs to students; educators get Counsellor Session first.
+    // The student-facing "featured" highlight belongs to students; educators get Guided Career Discovery first.
     if (k === 'guided') c.classList.toggle('featured', !educator);
   });
   var cards = document.querySelector('#discEntry .disc-mode-cards'), cc = document.getElementById('counsellorModeCard');
   if (cards && cc) { if (educator) { if (cards.firstElementChild !== cc) cards.insertBefore(cc, cards.firstElementChild); } else if (cards.lastElementChild !== cc) cards.appendChild(cc); }
   var tEl = document.getElementById('discEntryTitle'), sEl = document.getElementById('discEntrySub');
   if (tEl) tEl.textContent = educator ? 'Explore careers with your students.' : 'Discover where your interests could take you.';
-  if (sEl) sEl.textContent = educator ? 'Run a Counsellor Session with a student, or try the activities yourself to see what students experience.' : 'Choose how you’d like to start exploring Canadian aviation, aerospace, RPAS and defence careers.';
+  if (sEl) sEl.textContent = educator ? 'Run a Guided Career Discovery conversation with a student, or try the activities yourself to see what students experience.' : 'Choose how you’d like to start exploring Canadian aviation, aerospace, RPAS and defence careers.';
   var stat = function (n, label) { return '<div class="disc-stat"><strong>' + n + '</strong><span>' + label + '</span></div>'; };
   var html;
   if (educator) {
-    html = '<p class="fp-lead" style="margin:0"><strong>Start with Counsellor Session.</strong> Answer three questions about a student and get a matched pathway summary to talk through together. The other activities are what students see — try them to guide students through them.</p>';
+    html = '<p class="fp-lead" style="margin:0"><strong>Start with Guided Career Discovery.</strong> Talk through three short steps with a student — interests, emerging strengths and areas to explore — and get a Career Discovery Summary to discuss together. The other activities are what students see — try them to guide students through them.</p>';
   } else if (!signedIn || !student) {
     html = '<p class="fp-lead" style="margin:0">Pick an activity below. Each one ends with careers to explore, and you can save the ones you like to your plan.</p>';
   } else if (!started) {
