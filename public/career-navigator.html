@@ -822,6 +822,7 @@ video.photo-img{background:#000}
 .edu-stage-bar{height:8px;border-radius:4px;background:var(--surface);overflow:hidden}
 .edu-stage-bar span{display:block;height:100%;background:var(--crimson);border-radius:4px}
 .edu-stage-n{text-align:right;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.edu-stage:has(.edu-stage-frac){grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px}
 .edu-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .edu-top li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--fg2)}
 .edu-top li span{min-width:0}
@@ -1581,7 +1582,7 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 .sd-next-actions{display:flex;flex-wrap:wrap;gap:10px}
 .sd-btn-light{padding:11px 18px;border-radius:999px;border:0;background:#fff;color:#16121c;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .sd-btn-ghost{padding:11px 18px;border-radius:999px;border:1px solid var(--ink-card-line);background:transparent;color:var(--ink-card-fg);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
-/* ── Career flight plan (dashboard) ── */
+/* ── Career journey (dashboard) ── */
 #sdJourney[hidden],#sdMap[hidden],#sdRoute[hidden],#sdTodo[hidden],#sdAsk[hidden]{display:none}
 .fp-sec{margin-bottom:20px}
 
@@ -12354,7 +12355,7 @@ function sdCareersHtml() {
     '<div class="sd-careers">' + cards + '</div><p class="sd-note">Salary ranges come from each career’s sources (Job Bank Canada, NAV CANADA, ALIS and LMI). Bars share one $0 – $200,000 scale.</p>';
 }
 var sdReviewsLoaded = false;
-// ── Career flight plan (dashboard): journey, connected map, routes, next steps, ACIA questions ──
+// ── Career journey (dashboard): journey, connected map, routes, next steps, ACIA questions ──
 // Built from the student's own plan (mcInsights), verified program requirements (MC_PROGRAMS),
 // the career routes in PATHWAYS and ACIA interests. Nothing here is a guarantee of admission.
 var FP_ICONS = {
@@ -12409,18 +12410,18 @@ function fpJourneySteps(ins) {
       sub: planned ? 'Courses planned' : ins.next.length && !early ? ins.next.length + ' course' + (ins.next.length > 1 ? 's' : '') + ' to plan' : ins.markedCount ? ins.markedCount + ' courses marked' : 'Mark your courses', go: "showTab('courses')" },
     { id: 'review', icon: 'review', label: 'Get a pathway review', done: reviewed,
       sub: reviewed ? 'Feedback received' : requested ? 'Review requested' : 'From a teacher or counsellor', go: "showTab('subscribe')" },
-    { id: 'launch', icon: 'plane', label: 'Take off after high school', done: false,
+    { id: 'launch', icon: 'star', label: 'Your next step after high school', done: false,
       sub: grade === 12 ? 'Apply to programs' : 'Apply to programs in Grade 12', go: "sdScrollTo('sdRoute')" }
   ];
   var cur = steps.filter(function (s) { return !s.done; })[0];
-  // Before Grade 12, take-off isn't the current step: keep building the plan.
+  // Before Grade 12, the after-high-school step isn't the current one: keep building the plan.
   if (cur && cur.id === 'launch' && grade !== 12) { cur = steps[2]; cur.done = false; cur.sub = 'Keep building your plan'; }
   if (cur) cur.now = true;
   return steps;
 }
 function fpJourneyHtml(ins) {
   var steps = fpJourneySteps(ins), done = steps.filter(function (s) { return s.done; }).length;
-  return '<div class="fp-journey-top"><div><div class="sd-eyebrow">Your journey</div><h2 class="sd-h2">Your career flight plan</h2></div>' +
+  return '<div class="fp-journey-top"><div><div class="sd-eyebrow">Your journey</div><h2 class="sd-h2">Your career journey</h2></div>' +
     '<span class="sd-chip neutral">' + done + ' of ' + steps.length + ' steps complete</span></div>' +
     '<ol class="fp-rail">' + steps.map(function (s) {
       var cls = s.done ? 'done' : s.now ? 'now' : '';
@@ -12495,7 +12496,7 @@ function fpMapHtml(ins) {
   }).join('');
   var careerHtml = fpMap.careers.map(function (c) {
     return '<button type="button" class="fp-node career' + (c.status === 'noroute' ? ' muted' : '') + '" data-fp="' + escHtml(c.id) + '" aria-pressed="false" onclick="fpMapFocus(this.dataset.fp)">' +
-      '<span class="fp-ic">' + fpIcon('plane', 16) + '</span><span class="fp-node-text"><span class="fp-nm">' + escHtml(c.title) + '</span>' +
+      '<span class="fp-ic">' + fpIcon('star', 16) + '</span><span class="fp-node-text"><span class="fp-nm">' + escHtml(c.title) + '</span>' +
       '<span class="fp-st">' + escHtml(MC_STATUS[c.status] ? MC_STATUS[c.status].label : '') + '</span></span></button>';
   }).join('');
   return '<div class="sd-card-head"><div class="sd-eyebrow">' + fpW('How your pathways connect', 'How their pathways connect') + '</div><h2 class="sd-h2">' + fpW('One set of courses, many possibilities', 'Their courses and careers') + '</h2>' +
@@ -12552,16 +12553,16 @@ function fpRouteStops(c) {
   }
   var hs;
   if (c.status === 'noroute') {
-    hs = { s: 'here', icon: 'plane', when: grade ? 'Grade ' + grade : 'Now', what: 'Find your route', tag: 'No verified Alberta route yet',
+    hs = { s: 'here', icon: 'search', when: grade ? 'Grade ' + grade : 'Now', what: 'Find your route', tag: 'No verified Alberta route yet',
       body: 'Career Navigator hasn’t verified an Alberta program for this career yet. ' + fpW('Your counsellor can help you find a route, and you can explore it in Education & Training.', 'You can help them find a route; Education & Training lists options.') };
   } else if (c.status === 'open') {
     var notes = (c.prog && c.prog.notes || []).slice(0, 2).join(' ');
-    hs = { s: 'here', icon: 'plane', when: grade && grade >= 10 ? 'Grade 12' : 'High school', what: 'High school diploma', tag: 'No specific subject prerequisites',
+    hs = { s: 'here', icon: 'school', when: grade && grade >= 10 ? 'Grade 12' : 'High school', what: 'High school diploma', tag: 'No specific subject prerequisites',
       body: (c.prog ? c.prog.inst + ' — ' + c.prog.name + ' doesn’t list specific high school subjects. ' : '') + notes, src: c.prog };
   } else {
     var reqs = (c.route.reqs || []).filter(function (q) { return !q.diploma && q.any; });
     var toPlan = c.missing.length, total = c.total;
-    hs = { s: 'here', icon: 'plane', when: grade && grade <= 9 ? 'High school' : 'Grade 12', what: 'High school courses',
+    hs = { s: 'here', icon: 'school', when: grade && grade <= 9 ? 'High school' : 'Grade 12', what: 'High school courses',
       tag: c.status === 'explore' ? total + ' course' + (total === 1 ? '' : 's') + ' to plan for' : c.status === 'ready' ? 'Course requirements met' : toPlan ? toPlan + ' course' + (toPlan > 1 ? 's' : '') + ' to plan' : c.checks.length ? 'Confirm ' + c.checks.length + ' with the program' : 'On track with planned courses',
       body: c.prog.inst + ' — ' + c.prog.name + ' lists ' + mcJoinWords(reqs.map(function (q) { return mcReqLabel(q) + mcReqMin(q); })) + '.' + (c.prog.notes && c.prog.notes[0] ? ' ' + c.prog.notes[0] : ''), src: c.prog };
   }
@@ -13042,7 +13043,7 @@ function pfPrint() {
   w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 300);
 }
 
-// ── Educator view: journey, class insights and the student's flight plan ──
+// ── Educator view: journey, class insights and the student's career journey ──
 // Uses only what the student shared (view-only plan, goal, reviews). ACIA interests
 // stay private to the student and are never read here.
 function eduJourney(v) {
@@ -13062,7 +13063,7 @@ function eduJourney(v) {
     { id: 'courses', icon: 'list', label: early ? 'Plan ahead' : 'Plan courses', done: planned,
       sub: planned ? 'Courses planned' : ins && ins.next.length && !early ? ins.next.length + ' course' + (ins.next.length > 1 ? 's' : '') + ' to plan' : ins && ins.markedCount ? ins.markedCount + ' marked' : 'Not started' },
     { id: 'review', icon: 'review', label: 'Pathway review', done: completed, sub: requested ? 'Waiting for you' : completed ? 'Feedback sent' : 'Not requested' },
-    { id: 'launch', icon: 'plane', label: 'Take off', done: false, sub: grade === 12 ? 'Applying this year' : 'In Grade 12' }
+    { id: 'launch', icon: 'star', label: 'Next step', done: false, sub: grade === 12 ? 'Applying this year' : 'In Grade 12' }
   ];
   var cur = steps.filter(function (s) { return !s.done; })[0];
   if (cur && cur.id === 'launch' && grade !== 12) { cur = steps[2]; cur.done = false; cur.sub = 'Keep building the plan'; }
@@ -13097,7 +13098,7 @@ function eduHeroHtml(rows) {
     stat(counts.gaps, 'With courses to consider', 'gaps') + stat(counts.noplan, 'No course plan yet', 'noplan') + '</div>';
   if (!n) return stats;
   // Where students are in their journey.
-  var stages = ['Discover interests', 'Choose careers', 'Plan courses', 'Pathway review', 'Take off'], at = [0, 0, 0, 0, 0];
+  var stages = ['Discover interests', 'Choose careers', 'Plan courses', 'Pathway review', 'Next step'], at = [0, 0, 0, 0, 0];
   rows.forEach(function (r) { var j = r.j; if (!j || !j.cur) return; var i = j.steps.indexOf(j.cur); if (i >= 0) at[i]++; });
   var journey = '<div class="edu-insight"><div class="edu-insight-title">Where your students are</div><div class="edu-stage-bars">' + stages.map(function (label, i) {
     var pct = n ? Math.round(100 * at[i] / n) : 0;
@@ -13115,17 +13116,36 @@ function eduHeroHtml(rows) {
     return keys.length ? '<ol class="edu-top">' + keys.map(function (k) { return '<li><span>' + escHtml(k) + '</span><strong>' + o[k] + ' ' + unit + (o[k] === 1 ? '' : 's') + '</strong></li>'; }).join('') + '</ol>'
       : '<p class="share-meta" style="margin:0">Nothing to show yet.</p>';
   };
-  var insights = '<div class="edu-insights">' + journey +
+  var insights = '<div class="edu-insights">' + journey + eduMilestonesHtml(rows) +
     '<div class="edu-insight"><div class="edu-insight-title">Most-chosen careers</div>' + list(careers, top(careers, 5), 'student') + '</div>' +
     '<div class="edu-insight"><div class="edu-insight-title">Courses students plan next</div>' + list(courses, top(courses, 4), 'student') +
     '<p class="share-meta" style="margin:8px 0 0">From each student’s next course to plan.</p></div></div>';
   return stats + insights;
 }
+// Grade milestones and career missions across the class — counts only, and only once
+// EDU_MIN_GROUP or more students share, so a small group can't be singled out.
+var EDU_MIN_GROUP = 5;
+function eduMilestonesHtml(rows) {
+  var shared = rows.filter(function (r) { return r.v; });
+  var head = '<div class="edu-insight"><div class="edu-insight-title">Grade milestones &amp; career missions</div>';
+  if (shared.length < EDU_MIN_GROUP) return head + '<p class="share-meta" style="margin:0">Shown once ' + EDU_MIN_GROUP + ' or more students share their plans, to protect student privacy.</p></div>';
+  var bars = GR_GRADES.map(function (G) {
+    var eligible = shared.filter(function (r) { var g = r.v.coursePlan && r.v.coursePlan.grade; return g && g >= G.g; });
+    var reached = eligible.filter(function (r) { return (r.v.coursePlan.milestones || []).indexOf(G.g) >= 0; }).length;
+    if (!eligible.length) return '';
+    return '<div class="edu-stage" title="Students in Grade ' + G.g + ' or above who reached this milestone"><span class="edu-stage-lbl">Grade ' + G.g + ' · ' + escHtml(G.phase) + '</span><span class="edu-stage-bar"><span style="width:' + Math.round(100 * reached / eligible.length) + '%"></span></span><span class="edu-stage-n edu-stage-frac">' + reached + '/' + eligible.length + '</span></div>';
+  }).join('');
+  var mDone = function (r) { return Object.keys((r.v.pathway && r.v.pathway.missionsDone) || {}).length; };
+  var one = shared.filter(function (r) { return mDone(r) >= 1; }).length, all = shared.filter(function (r) { return mDone(r) >= CM_MISSIONS.length; }).length;
+  return head + (bars ? '<div class="edu-stage-bars">' + bars + '</div>' : '<p class="share-meta" style="margin:0">No grades set yet.</p>') +
+    '<p class="share-meta" style="margin:10px 0 0">Career missions: <strong>' + one + '</strong> of ' + shared.length + ' started exploring · <strong>' + all + '</strong> completed all ' + CM_MISSIONS.length + '.</p>' +
+    '<p class="share-meta" style="margin:4px 0 0">Milestones count students in that grade or above.</p></div>';
+}
 function eduRenderHero() {
   var html = eduHeroHtml(eduRows);
   document.querySelectorAll('[data-edu-hero]').forEach(function (el) { el.innerHTML = html; });
 }
-// Student record: their flight plan, drawn with the same engine students use.
+// Student record: their career journey, drawn with the same engine students use.
 var fpCtx = null, fpCtxGoal = null;
 function fpWith(fn) { return fpCtx ? mcWithPlan(fpCtx, fn) : fn(); }
 function fpW(you, they) { return fpCtx ? they : you; }
