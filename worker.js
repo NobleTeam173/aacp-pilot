@@ -15291,6 +15291,7 @@ async function handleNavigatorCheckout(request, user, env) {
   const userId = user.sub;
 
   if (!NAVIGATOR_PLANS[plan]) return json({ error: 'Invalid plan' }, 400);
+  if (plan === 'career_advisor') { const lockErr = await navRequireConfirmedEducator(env, userId); if (lockErr) return lockErr; }
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'Payments are not available yet. Please try again later.' }, 503);
   const consentErr = await requireNavigatorConsent(env, userId, 'payments'); if (consentErr) return consentErr;
   const planMeta = NAVIGATOR_PLANS[plan];
@@ -15451,6 +15452,73 @@ async function handleNavigatorAccountRegister(request, env, ctx) {
   return json({ message: 'Account created. Please check your email to verify your address.', emailVerificationRequired: true, email, studentCode }, 201);
 }
 
+// ── Educator account verification (teachers and career advisors) ─────────────
+// Anyone can choose "teacher" or "career advisor" at sign-up, so educator tools stay locked
+// until the account is confirmed: automatically for an approved school or school-board email
+// domain (owner-managed list), otherwise by a Career Navigator admin through Account Support
+// Lookup (one account at a time, reason "Account activation", audited). Until then the account
+// has the student view only. Educator accounts created before NAV_EDUCATOR_VERIFY_FROM keep
+// working ("legacy") and are counted on the admin dashboard for follow-up.
+const NAV_EDUCATOR_ROLES = ['teacher', 'advisor'];
+const NAV_EDUCATOR_VERIFY_FROM = '2026-12-23T00:00:00.000Z';
+const NAV_EDUCATOR_OK = ['verified', 'legacy'];
+const NAV_DOMAIN_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+let navEduTablesReady = false;
+async function ensureNavEducatorTables(db) {
+  if (navEduTablesReady) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_educator_verification (
+      user_id TEXT PRIMARY KEY, status TEXT NOT NULL, method TEXT NOT NULL,
+      decided_by TEXT, decided_at TEXT NOT NULL, created_at TEXT NOT NULL)`).run();
+  // Approved school / school-board email domains. Not personal information. Removal is a soft
+  // flag (navigator_* tables are guarded against deletes).
+  await db.prepare(`CREATE TABLE IF NOT EXISTS navigator_educator_domains (
+      domain TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at TEXT NOT NULL, removed_at TEXT, removed_by TEXT)`).run();
+  navEduTablesReady = true;
+}
+async function navEducatorDomains(env) {
+  await ensureNavEducatorTables(env.DB);
+  const r = await env.DB.prepare(`SELECT domain FROM navigator_educator_domains WHERE removed_at IS NULL`).all().catch(() => ({ results: [] }));
+  return (r.results || []).map(x => x.domain);
+}
+function navEmailDomainMatches(email, domains) {
+  const d = String(email || '').toLowerCase().split('@')[1] || '';
+  return !!d && domains.some(x => d === x || d.endsWith('.' + x));
+}
+// Returns { role, status } where status is one of: not_educator | verified | legacy | pending | declined.
+async function navEducatorState(env, userId) {
+  const db = env.DB;
+  const prof = await db.prepare(`SELECT navigator_role, created_at FROM navigator_profiles WHERE user_id = ?`).bind(userId).first().catch(() => null);
+  const role = prof?.navigator_role || null;
+  if (!NAV_EDUCATOR_ROLES.includes(role)) return { role, status: 'not_educator' };
+  await ensureNavEducatorTables(db);
+  const row = await db.prepare(`SELECT status FROM navigator_educator_verification WHERE user_id = ?`).bind(userId).first().catch(() => null);
+  if (row && (row.status === 'verified' || row.status === 'declined')) return { role, status: row.status };
+  const u = await db.prepare(`SELECT email, email_verified FROM users WHERE id = ?`).bind(userId).first().catch(() => null);
+  if (u && Number(u.email_verified) && navEmailDomainMatches(u.email, await navEducatorDomains(env))) {
+    const now = new Date().toISOString();
+    await db.prepare(`INSERT INTO navigator_educator_verification (user_id, status, method, decided_by, decided_at, created_at)
+        VALUES (?, 'verified', 'school_domain', NULL, ?, ?)
+        ON CONFLICT (user_id) DO UPDATE SET status = 'verified', method = 'school_domain', decided_by = NULL, decided_at = excluded.decided_at`)
+      .bind(userId, now, now).run();
+    await audit(db, 'navigator_educator_verified', userId, 'user', { method: 'school_domain' });
+    return { role, status: 'verified' };
+  }
+  // New profiles always record created_at; one without a readable date predates these checks.
+  const created = Date.parse(prof?.created_at instanceof Date ? prof.created_at.toISOString() : String(prof?.created_at || ''));
+  if (!Number.isFinite(created) || created < Date.parse(NAV_EDUCATOR_VERIFY_FROM)) return { role, status: 'legacy' };
+  return { role, status: 'pending' };
+}
+const NAV_EDUCATOR_LOCKED_MSG = 'Your teacher or career advisor account is still being confirmed. Educator tools open once it is confirmed.';
+async function navRequireConfirmedEducator(env, userId) {
+  const s = await navEducatorState(env, userId);
+  return NAV_EDUCATOR_OK.includes(s.status) ? null : err(NAV_EDUCATOR_LOCKED_MSG, 403);
+}
+// An educator account that hasn't been confirmed (pending or declined). Other accounts are unaffected.
+async function navIsUnconfirmedEducator(env, userId) {
+  const s = await navEducatorState(env, userId);
+  return s.status === 'pending' || s.status === 'declined';
+}
+
 // GET /navigator/profile — returns navigator_role + pathway_data for the authenticated user
 async function handleNavigatorProfileGet(request, user, env) {
   const authErr = requireAuth(user); if (authErr) return authErr;
@@ -15462,8 +15530,10 @@ async function handleNavigatorProfileGet(request, user, env) {
   // Deleted (or missing) account: treat the token as signed out on every device.
   if (!userRow || userRow.status === 'deleted') return json({ error: 'Account not found' }, 401);
   const plan = navigatorEffectivePlan(sub);
+  const edu = NAV_EDUCATOR_ROLES.includes(profile?.navigator_role) ? (await navEducatorState(env, user.sub).catch(() => ({ status: 'pending' }))).status : null;
   return json({
     navigatorRole: profile?.navigator_role ?? null,
+    educatorStatus: edu, // verified | legacy | pending | declined (educator accounts only)
     pathwayData: profile?.pathway_data ? JSON.parse(profile.pathway_data) : null,
     plan,
     email: user.email,
@@ -15833,9 +15903,11 @@ async function handleNavigatorSharingList(request, user, env) {
       WHERE s.viewer_user_id = ? AND s.status IN ('pending','active') ORDER BY s.created_at DESC
     `).bind(user.sub).all(),
   ]);
+  const locked = await navIsUnconfirmedEducator(env, user.sub);
   return json({
+    educatorLocked: locked,
     sharing: (out.results ?? []).map(r => ({ id: r.id, relationship: r.relationship, status: r.status, createdAt: r.created_at, respondedAt: r.responded_at, viewerEmail: r.viewer_email })),
-    sharedWithMe: (inc.results ?? []).map(r => ({ id: r.id, relationship: r.relationship, status: r.status, createdAt: r.created_at, respondedAt: r.responded_at, studentCode: r.student_code || 'AACP student' })),
+    sharedWithMe: (locked ? [] : (inc.results ?? [])).map(r => ({ id: r.id, relationship: r.relationship, status: r.status, createdAt: r.created_at, respondedAt: r.responded_at, studentCode: r.student_code || 'AACP student' })),
   });
 }
 
@@ -15864,6 +15936,12 @@ async function handleNavigatorSharingCreate(request, user, env, ctx) {
     return err('That person needs a verified Career Navigator account with this email before you can share. Teachers and counsellors can create one with their school email address.', 404);
   }
   if (viewer.id === user.sub) return err('You can’t share your plan with yourself.');
+  if (relationship === 'teacher' || relationship === 'counsellor') {
+    const vs = await navEducatorState(env, viewer.id);
+    if (!NAV_EDUCATOR_OK.includes(vs.status)) return err(vs.status === 'not_educator'
+      ? 'That account isn’t a teacher or career advisor account. Share with them as a parent or guardian only if that is who they are.'
+      : 'That teacher or career advisor account hasn’t been confirmed yet. You can share with them once it is confirmed.', 409);
+  }
 
   const existing = await env.DB.prepare(
     `SELECT id FROM navigator_plan_shares WHERE student_user_id = ? AND viewer_user_id = ? AND status IN ('pending','active')`
@@ -15902,6 +15980,7 @@ async function handleNavigatorSharingAction(request, user, env, shareId, action)
   if (action === 'accept' || action === 'decline') {
     if (!isViewer) return err('Only the invited person can respond.', 403);
     if (action === 'accept') { const consentErr = await requireNavigatorConsent(env, user.sub, 'sharing'); if (consentErr) return consentErr; }
+    if (action === 'accept' && await navIsUnconfirmedEducator(env, user.sub)) return err(NAV_EDUCATOR_LOCKED_MSG, 403);
     if (s.status !== 'pending') return err('This invitation is no longer pending.', 409);
     const status = action === 'accept' ? 'active' : 'declined';
     await env.DB.prepare(`UPDATE navigator_plan_shares SET status = ?, responded_at = ? WHERE id = ? AND status = 'pending'`).bind(status, now, shareId).run();
@@ -15925,6 +16004,7 @@ async function handleNavigatorSharingView(request, user, env, shareId) {
     `SELECT id, student_user_id, relationship FROM navigator_plan_shares WHERE id = ? AND viewer_user_id = ? AND status = 'active'`
   ).bind(shareId, user.sub).first();
   if (!s) return err('This plan is no longer shared with you.', 404);
+  if (await navIsUnconfirmedEducator(env, user.sub)) return err(NAV_EDUCATOR_LOCKED_MSG, 403);
   await ensureCoursePlanTable(env.DB);
   const [student, profile, course] = await Promise.all([
     studentCodeFor(env.DB, s.student_user_id),
@@ -16089,6 +16169,7 @@ async function handleNavigatorReviewCreate(request, user, env, ctx) {
   ).bind(shareId, user.sub).first();
   if (!s) return err('Share your plan with this person, and wait for them to accept, before asking for a review.', 404);
   if (!REVIEW_RELATIONSHIPS.includes(s.relationship)) return err('Reviews can be requested from a teacher or guidance counsellor.');
+  if (!NAV_EDUCATOR_OK.includes((await navEducatorState(env, s.viewer_user_id)).status)) return err('Reviews can be requested from a confirmed teacher or career advisor account.', 409);
   const open = await env.DB.prepare(`SELECT id FROM navigator_pathway_reviews WHERE share_id = ? AND status = 'requested'`).bind(shareId).first();
   if (open) return err('You already asked this person for a review. You can cancel it and ask again.', 409);
   const rlKey = `nav_review:${user.sub}`;
@@ -16138,7 +16219,7 @@ async function handleNavigatorReviewList(request, user, env) {
       relationship: r.relationship, shareActive: r.share_status === 'active',
       educatorEmail: isErasedEmail(r.educator_email) ? null : r.educator_email,
     })),
-    toReview: (todo.results ?? []).map(r => ({
+    toReview: ((await navIsUnconfirmedEducator(env, user.sub)) ? [] : (todo.results ?? [])).map(r => ({
       id: r.id, shareId: r.share_id, note: r.request_note || '', requestedAt: r.requested_at,
       relationship: r.relationship, studentCode: r.student_code || 'AACP student',
     })),
@@ -16164,6 +16245,7 @@ async function handleNavigatorReviewAction(request, user, env, ctx, reviewId, ac
   }
   // complete — only the educator, only while the student still shares with them
   if (!r || r.educator_user_id !== user.sub || r.share_status !== 'active') return err('This review request is no longer available.', 404);
+  if (await navIsUnconfirmedEducator(env, user.sub)) return err(NAV_EDUCATOR_LOCKED_MSG, 403);
   if (r.status !== 'requested') return err('This review has already been completed or closed.', 409);
   const body = await request.json().catch(() => null);
   const feedback = String(body?.feedback ?? '').trim();
@@ -16778,6 +16860,7 @@ async function eraseNavigatorAccount(env, row, ctx, by) {
   await run(`UPDATE navigator_pathway_reviews SET request_note = NULL, feedback = NULL, suggested_steps = NULL, status = CASE WHEN status = 'requested' THEN 'closed' ELSE status END, updated_at = ? WHERE student_user_id = ?`, now, row.id);
   await run(`UPDATE navigator_pathway_reviews SET status = 'closed', closed_at = ?, updated_at = ? WHERE educator_user_id = ? AND status = 'requested'`, now, now, row.id);
   await run(`UPDATE navigator_acia_interests SET data = '{}', updated_at = ? WHERE user_id = ?`, now, row.id);
+  await run(`UPDATE navigator_educator_verification SET status = 'erased', decided_by = NULL, decided_at = ? WHERE user_id = ?`, now, row.id);
   // Notifications: erase their text and stop all delivery (tables are guarded against deletes).
   await run(`UPDATE navigator_notifications SET title = '', body = '', action = NULL, status = 'erased' WHERE user_id = ?`, row.id);
   await run(`UPDATE navigator_notification_prefs SET categories = NULL, delivery = 'off', timezone = NULL, updated_at = ? WHERE user_id = ?`, now, row.id);
@@ -17105,7 +17188,8 @@ async function navAdminPermissions(env, user) {
 }
 function navAdminRequiredPermission(path) {
   if (path === '/admin/navigator/me') return null;
-  if (path === '/admin/navigator/lookup') return 'support_lookup';
+  if (path === '/admin/navigator/lookup' || path === '/admin/navigator/educator-verification') return 'support_lookup';
+  if (path === '/admin/navigator/educator-domains') return 'owner';
   if (path.startsWith('/admin/navigator/privacy-requests') || path === '/admin/navigator-consent') return 'privacy_requests';
   if (path.startsWith('/admin/navigator/access') || path === '/admin/navigator/monitoring' || path === '/admin/navigator/audit' || path.startsWith('/admin/navigator-gateway/')) return 'owner';
   return 'dashboard';
@@ -17166,6 +17250,8 @@ async function routeNavigatorAdmin(request, user, env, ctx, path) {
   if (path === '/admin/navigator'                             && m === 'GET')  return handleAdminNavigatorDashboard(request, user, env);
   if (path === '/admin/navigator/stats'                       && m === 'GET')  return handleAdminNavigatorStats(request, user, env);
   if (path === '/admin/navigator/lookup'                      && m === 'GET')  return handleAdminNavigatorLookup(request, user, env);
+  if (path === '/admin/navigator/educator-verification'       && m === 'POST') return handleAdminNavEducatorDecision(request, user, env);
+  if (path === '/admin/navigator/educator-domains'            && (m === 'GET' || m === 'POST')) return handleAdminNavEducatorDomains(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'GET')  return handleAdminNavPrivacyList(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'POST') return handleAdminNavPrivacyCreate(request, user, env);
   { const pm = path.match(/^\/admin\/navigator\/privacy-requests\/([0-9a-f-]{36})\/(verify|complete|reject)$/);
@@ -17196,6 +17282,60 @@ async function handleAdminNavigatorMe(request, user, env) {
   const { perms, bootstrap } = await navAdminPermissions(env, user);
   return json({ permissions: NAV_ADMIN_PERMISSIONS.filter(p => perms.has(p)), bootstrapOwner: bootstrap,
     supportReasons: NAV_SUPPORT_REASONS, privacyTypes: NAV_PRIVACY_TYPES, identityMethods: NAV_PRIVACY_ID_METHODS, suppressBelow: NAV_SUPPRESS_BELOW });
+}
+
+// POST /admin/navigator/educator-verification — { q, decision: confirm|decline|reset, ticket?, note? }
+// Confirms (or declines) ONE teacher / career advisor account, found by exact email or AACP™ ID.
+// Same rules as Account Support Lookup: reason "Account activation", ticket or note, audited.
+async function handleAdminNavEducatorDecision(request, user, env) {
+  const b = await request.json().catch(() => ({}));
+  const decision = String(b.decision || '');
+  if (!['confirm', 'decline', 'reset'].includes(decision)) return err('Choose confirm, decline or reset.');
+  const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
+  if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters) describing how the educator was confirmed.');
+  const r = await navResolveAccount(env, b.q);
+  if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  const target = r.row;
+  const state = target ? await navEducatorState(env, target.id) : null;
+  if (!target || state.status === 'not_educator') {
+    await navAdminAudit(env, user, 'educator_verification', { purpose: `account_activation${note ? ': ' + note : ''}`, ticket, outcome: target ? 'not_educator' : 'not_found', target: target?.id ?? null, details: { decision } });
+    return err(target ? 'This is not a teacher or career advisor account.' : 'No Career Navigator account matches exactly.', 404);
+  }
+  const now = new Date().toISOString(), db = env.DB;
+  if (decision === 'reset') {
+    await db.prepare(`UPDATE navigator_educator_verification SET status = 'reset', method = 'admin', decided_by = ?, decided_at = ? WHERE user_id = ?`).bind(user.sub, now, target.id).run();
+  } else {
+    const status = decision === 'confirm' ? 'verified' : 'declined';
+    await db.prepare(`INSERT INTO navigator_educator_verification (user_id, status, method, decided_by, decided_at, created_at)
+        VALUES (?, ?, 'admin', ?, ?, ?)
+        ON CONFLICT (user_id) DO UPDATE SET status = excluded.status, method = 'admin', decided_by = excluded.decided_by, decided_at = excluded.decided_at`)
+      .bind(target.id, status, user.sub, now, now).run();
+  }
+  await navAdminAudit(env, user, 'educator_verification', { purpose: `account_activation${note ? ': ' + note : ''}`, ticket, outcome: decision, target: target.id, details: { by: r.by, previous: state.status } });
+  const after = await navEducatorState(env, target.id);
+  return json({ success: true, educatorVerification: after.status });
+}
+
+// GET/POST /admin/navigator/educator-domains — owner only. { domain, action: add|remove }
+// Approved school / school-board email domains: accounts on them are confirmed automatically.
+async function handleAdminNavEducatorDomains(request, user, env) {
+  await ensureNavEducatorTables(env.DB);
+  if (request.method === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const domain = String(b.domain || '').trim().toLowerCase().replace(/^@/, '');
+    if (!NAV_DOMAIN_RE.test(domain)) return err('Enter a domain such as myschoolboard.ca (no @ or address).');
+    if (/^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|icloud|me|mac|aol|proton|protonmail|gmx|mail|yandex|shaw|telus)\.[a-z.]+$/.test(domain)) return err('Personal email providers can’t be approved. Add only school or school-board domains.');
+    const now = new Date().toISOString();
+    if (b.action === 'remove') {
+      await env.DB.prepare(`UPDATE navigator_educator_domains SET removed_at = ?, removed_by = ? WHERE domain = ? AND removed_at IS NULL`).bind(now, user.sub, domain).run();
+    } else {
+      await env.DB.prepare(`INSERT INTO navigator_educator_domains (domain, added_by, added_at, removed_at, removed_by) VALUES (?, ?, ?, NULL, NULL)
+          ON CONFLICT (domain) DO UPDATE SET added_by = excluded.added_by, added_at = excluded.added_at, removed_at = NULL, removed_by = NULL`).bind(domain, user.sub, now).run();
+    }
+    await navAdminAudit(env, user, 'educator_domain_' + (b.action === 'remove' ? 'remove' : 'add'), { outcome: 'ok', details: { domain } });
+  }
+  const rows = await env.DB.prepare(`SELECT domain, added_at FROM navigator_educator_domains WHERE removed_at IS NULL ORDER BY domain`).all().catch(() => ({ results: [] }));
+  return json({ domains: rows.results || [] });
 }
 
 // GET /admin/navigator/lookup?q=&reason=&ticket=&note= — Account Support Lookup.
@@ -17251,6 +17391,7 @@ async function handleAdminNavigatorLookup(request, user, env) {
     account: {
       accountId: studentId, studentId, emailMasked: navMaskEmail(target.email),
       accountType: profile?.navigator_role || 'not chosen yet', status: target.status,
+      educatorVerification: NAV_EDUCATOR_ROLES.includes(profile?.navigator_role) ? (await navEducatorState(env, target.id).catch(() => ({ status: 'pending' }))).status : null,
       emailVerified: !!Number(target.email_verified), twoStepVerification: !!Number(target.mfa_enabled),
       createdAt: target.created_at,
       plan: navigatorEffectivePlan(sub), planStatus: sub?.status ?? null,
@@ -17267,6 +17408,11 @@ async function handleAdminNavigatorStats(request, user, env) {
   const q = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results || []).catch(() => []);
   const one = (sql, ...a) => db.prepare(sql).bind(...a).first().then(r => Number(r?.n || 0)).catch(() => 0);
   const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
+  await ensureNavEducatorTables(db);
+  const eduRows = await q(`SELECT CASE WHEN v.status IN ('verified','declined') THEN v.status WHEN p.created_at IS NULL OR p.created_at < ? THEN 'legacy' ELSE 'pending' END AS k, COUNT(*) AS n
+      FROM navigator_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN navigator_educator_verification v ON v.user_id = p.user_id
+      WHERE p.navigator_role IN ('teacher','advisor') AND u.role IN (${R}) AND u.status <> 'deleted'
+      GROUP BY CASE WHEN v.status IN ('verified','declined') THEN v.status WHEN p.created_at IS NULL OR p.created_at < ? THEN 'legacy' ELSE 'pending' END`, NAV_EDUCATOR_VERIFY_FROM, NAV_EDUCATOR_VERIFY_FROM);
   const [total, new30, verified, byType, plans, paid, canceled30, shares, reviews, interests] = await Promise.all([
     one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted'`),
     one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted' AND created_at > ?`, since30),
@@ -17289,6 +17435,7 @@ async function handleAdminNavigatorStats(request, user, env) {
     accounts: { total: navSup(total), newLast30Days: navSup(new30), emailVerified: navSup(verified),
       byType: byType.map(r => ({ type: r.k, accounts: navSup(r.n) })) },
     subscriptions: { byPlan: plansOut, paidActive: navSup(paid), paidCanceledLast30Days: navSup(canceled30) },
+    educatorVerification: ['pending', 'legacy', 'verified', 'declined'].map(k => ({ status: k, accounts: navSup((eduRows.find(r => r.k === k) || {}).n || 0) })),
     institutions: { activePlanShares: navSup(shares), pathwayReviews: reviews.map(r => ({ status: r.k, count: navSup(r.n) })) },
     careerInterestTrends: trends,
   });
@@ -17792,6 +17939,7 @@ async function handleNavigatorInviteCreate(request, user, env) {
   const isTrial = sub?.plan === 'career_advisor' && sub?.status === 'trialing';
   if (!isAdvisor && !isTrial) return json({ error: 'Career Advisor subscription required to generate invite codes' }, 403);
   if ((sub.invites_remaining ?? 0) <= 0) return json({ error: 'No invite codes remaining on your plan' }, 400);
+  { const lockErr = await navRequireConfirmedEducator(env, user.sub); if (lockErr) return lockErr; }
 
   const code = nanoid10();
   const now = new Date().toISOString();

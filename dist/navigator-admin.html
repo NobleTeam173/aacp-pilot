@@ -139,6 +139,7 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     <div class="stat-grid" id="statGrid"><p class="muted">Loading…</p></div>
     <div class="form-row" style="margin-top:16px;gap:20px">
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Accounts by type</div><table><tbody id="ovTypes"></tbody></table></div>
+      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Educator accounts</div><table><tbody id="ovEdu"></tbody></table><p class="muted" style="margin-top:6px">Confirm one account at a time in Account Support Lookup (reason: Account activation).</p></div>
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Plans</div><table><tbody id="ovPlans"></tbody></table></div>
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Career interest trends</div><table><tbody id="ovTrends"></tbody></table><p class="muted" style="margin-top:6px">Careers with fewer than <span class="supN2">10</span> interested students aren’t shown.</p></div>
     </div>
@@ -285,6 +286,15 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     </div>
     <span id="agMsg" style="font-size:13px"></span>
     <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Admin</th><th>Permission</th><th>Last reviewed</th><th>Lapses</th><th>State</th><th></th></tr></thead><tbody id="agTbody"></tbody></table></div>
+
+    <div class="card-title" style="margin-top:22px">Approved school email domains</div>
+    <p class="note">Teacher and career advisor accounts with a verified email on these domains are confirmed automatically. <strong>Add only domains used by staff.</strong> Many school boards give students email on a separate domain — never add a domain students use. Personal email providers can’t be added.</p>
+    <div class="form-row">
+      <div style="flex:2"><label for="edDomain">Domain (for example myschoolboard.ca)</label><input id="edDomain" autocomplete="off" spellcheck="false"></div>
+      <div style="flex:0 0 auto;align-self:flex-end;min-width:0"><button class="btn btn-primary" onclick="eduDomain('add')">Add</button></div>
+    </div>
+    <span id="edMsg" style="font-size:13px"></span>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Domain</th><th>Added</th><th></th></tr></thead><tbody id="edTbody"></tbody></table></div>
 
     <div class="card-title" style="margin-top:22px">Unusual-access monitoring (last 7 days)</div>
     <div style="overflow-x:auto"><table><thead><tr><th>Admin</th><th>Lookups 24 h</th><th>Lookups 7 d</th><th>Not found</th><th>After hours</th><th>Privacy steps</th><th>Signals</th></tr></thead><tbody id="monTbody"></tbody></table></div>
@@ -480,7 +490,7 @@ async function startApp() {
   if (!pt.options.length) pt.innerHTML = Object.entries(adminMe.privacyTypes).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join('');
   if (perms.has('dashboard')) loadDashboard();
   if (perms.has('privacy_requests')) prLoad();
-  if (perms.has('owner')) { document.getElementById('bootstrapNote').style.display = adminMe.bootstrapOwner ? 'block' : 'none'; accessLoad(); monitorLoad(); }
+  if (perms.has('owner')) { document.getElementById('bootstrapNote').style.display = adminMe.bootstrapOwner ? 'block' : 'none'; accessLoad(); monitorLoad(); eduDomainsLoad(); }
 }
 async function loadDashboard() {
   loadNotifications();
@@ -502,6 +512,8 @@ function renderStats(st) {
   const row = (k, v) => `<tr><td>${escHtml(k)}</td><td style="text-align:right;font-weight:600">${escHtml(sup(v))}</td></tr>`;
   const none = '<tr><td class="muted">Nothing to show yet.</td></tr>';
   document.getElementById('ovTypes').innerHTML = a.byType.map(t => row(TYPE[t.type] || t.type, t.accounts)).join('') || none;
+  const EDU = { pending: 'Awaiting confirmation', legacy: 'Created before checks began — to confirm', verified: 'Confirmed', declined: 'Not confirmed (student view)' };
+  document.getElementById('ovEdu').innerHTML = (st.educatorVerification || []).map(t => row(EDU[t.status] || t.status, t.accounts)).join('') || none;
   document.getElementById('ovPlans').innerHTML = s.byPlan.map(p => row((PLAN_NAMES[p.plan] || p.plan) + (p.status === 'active' ? '' : ` (${p.status})`), p.accounts)).join('') || none;
   document.getElementById('ovTrends').innerHTML = st.careerInterestTrends.map(t => row(t.career.replace(/_/g, ' '), t.students)).join('') || '<tr><td class="muted">No career has 10+ interested students yet.</td></tr>';
 }
@@ -522,6 +534,7 @@ async function doLookup() {
     const items = [
       ['Account ID (Student ID)', a.studentId || 'Not issued yet'], ['Email', a.emailMasked],
       ['Account type', a.accountType], ['Account status', a.status], ['Created', lkDate(a.createdAt)],
+      ...(a.educatorVerification ? [['Educator confirmation', EDU_LK[a.educatorVerification] || a.educatorVerification]] : []),
       ['Email verified', a.emailVerified ? 'Yes' : 'No'], ['Two-step verification', a.twoStepVerification ? 'On' : 'Off'],
       ['Plan', (PLAN_NAMES[a.plan] || a.plan) + (a.paid ? ' (paid)' : a.plan !== 'free' && a.plan !== 'expired' ? ' (access code / trial)' : '')],
       ['Plan ends', a.planEnds ? lkDate(a.planEnds) + (a.cancelsAtPeriodEnd ? ' — cancels then' : '') : '—'],
@@ -530,8 +543,26 @@ async function doLookup() {
       ['Required consents', c.unavailable ? 'Couldn’t check right now' : c.requiredComplete ? 'Complete' : 'Not complete' + (c.missing && c.missing.length ? ' (' + c.missing.join(', ').replace(/_/g, ' ') + ')' : '')],
       ['Parent / guardian approval', c.parentApproval || '—'],
     ];
-    out.innerHTML = '<div class="lookup-grid">' + items.map(([k, v]) => `<div class="lookup-item"><div class="k">${escHtml(k)}</div><div class="v">${escHtml(String(v ?? '—'))}</div></div>`).join('') + '</div>';
+    out.innerHTML = '<div class="lookup-grid">' + items.map(([k, v]) => `<div class="lookup-item"><div class="k">${escHtml(k)}</div><div class="v">${escHtml(String(v ?? '—'))}</div></div>`).join('') + '</div>' +
+      (a.educatorVerification && reason === 'account_activation' ? `<div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">Teacher / career advisor confirmation</div>
+        <p class="muted" style="margin:0 0 8px">Confirm only after checking that this person works at a school or organization (for example, a reply from their school email, or a call to the school). Record how you checked in the ticket or note above.</p>
+        <button class="btn btn-sm btn-primary" onclick="eduDecide('confirm')">Confirm educator account</button>
+        <button class="btn btn-sm btn-danger" onclick="eduDecide('decline')">Not confirmed — student view only</button>
+        ${a.educatorVerification === 'verified' || a.educatorVerification === 'declined' ? `<button class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--fg2)" onclick="eduDecide('reset')">Reset to awaiting</button>` : ''}
+        <span id="eduMsg" style="font-size:13px;margin-left:6px"></span></div>`
+      : a.educatorVerification ? '<p class="muted" style="margin-top:10px">To confirm or decline this educator account, look it up with the reason “Account activation”.</p>' : '');
   } catch (e) { if (adminToken) fail(e.message || 'Connection error — please try again.'); }
+}
+const EDU_LK = { pending: 'Awaiting confirmation (student view only)', legacy: 'Created before checks began — working, please confirm', verified: 'Confirmed', declined: 'Not confirmed (student view only)', reset: 'Awaiting confirmation (student view only)' };
+async function eduDecide(decision) {
+  const m = document.getElementById('eduMsg');
+  if (decision !== 'confirm' && !confirm(decision === 'decline' ? 'Keep this account in the student view? Educator tools stay locked.' : 'Set this account back to awaiting confirmation?')) return;
+  try {
+    const d = await adminApi('/admin/navigator/educator-verification', 'POST', { q: document.getElementById('lookupQ').value.trim(), decision,
+      ticket: document.getElementById('lookupTicket').value.trim(), note: document.getElementById('lookupNote').value.trim() });
+    m.className = 'ok'; m.textContent = 'Saved: ' + (EDU_LK[d.educatorVerification] || d.educatorVerification) + '.';
+  } catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
 }
 function clearLookup() { ['lookupQ', 'lookupTicket', 'lookupNote'].forEach(id => document.getElementById(id).value = ''); document.getElementById('lookupReason').value = ''; document.getElementById('lookupResult').innerHTML = ''; }
 
@@ -600,6 +631,19 @@ async function accessGrant() {
 async function accessChange(action, userId, permission) {
   if (action === 'revoke' && !confirm('Remove this permission now?')) return;
   try { accessLoad(await adminApi(`/admin/navigator/access/${action}`, 'POST', { userId, permission })); if (action === 'revoke') startApp(); } catch (e) { if (adminToken) alert(e.message); }
+}
+function eduDomainsRender(d) {
+  document.getElementById('edTbody').innerHTML = (d.domains || []).length ? d.domains.map(x => `<tr><td>${escHtml(x.domain)}</td><td style="font-size:12px">${lkDate(x.added_at)}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="eduDomain('remove','${escHtml(x.domain)}')">Remove</button></td></tr>`).join('')
+    : '<tr><td colspan="3" class="muted" style="text-align:center;padding:16px">No domains yet. Educator accounts are confirmed one at a time in Account Support Lookup.</td></tr>';
+}
+async function eduDomainsLoad() { try { eduDomainsRender(await adminApi('/admin/navigator/educator-domains')); } catch {} }
+async function eduDomain(action, domain) {
+  const m = document.getElementById('edMsg');
+  domain = domain || document.getElementById('edDomain').value.trim();
+  if (action === 'remove' && !confirm('Remove ' + domain + '? Accounts already confirmed stay confirmed.')) return;
+  try { eduDomainsRender(await adminApi('/admin/navigator/educator-domains', 'POST', { domain, action })); m.className = 'ok'; m.textContent = action === 'add' ? 'Added.' : 'Removed.'; if (action === 'add') document.getElementById('edDomain').value = ''; }
+  catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
 }
 async function monitorLoad() {
   let d; try { d = await adminApi('/admin/navigator/monitoring'); } catch { return; }

@@ -1451,6 +1451,8 @@ body:not([data-role="teacher"]):not([data-role="advisor"]) .tab-panel{padding-bo
 .share-msg{font-size:13px;margin:10px 0 0;min-height:1em}
 .share-msg.err{color:#c0392b}.share-msg.ok{color:#2a9}
 .share-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.edu-notice{max-width:1080px;margin:0 auto 18px;padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--crimson);border-radius:var(--radius-sm);background:var(--surface);font-size:14px;line-height:1.55;color:var(--fg)}
+.edu-notice a{overflow-wrap:anywhere}.edu-notice strong{display:block;font-size:15px;margin-bottom:2px}.edu-notice p{margin:4px 0 0;color:var(--fg2)}
 .share-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)}
 .share-who{min-width:0;flex:1 1 220px}
 .share-name{font-size:14px;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
@@ -2206,6 +2208,9 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
      TAB 1 — CAREER DISCOVERY
 ════════════════════════════════════════════════════════════════ -->
 <main class="tab-panel" id="tab-dashboard" role="tabpanel">
+
+  <!-- Educator account confirmation notice (teacher / career advisor accounts not yet confirmed) -->
+  <div id="eduNotice" class="edu-notice" role="status" style="display:none"></div>
 
   <!-- ── No role (shouldn't normally show, but fallback) ───────── -->
   <div class="dash-norole" style="text-align:center;padding:48px 24px">
@@ -5689,6 +5694,7 @@ async function loadNavigatorProfile(token) {
     // Set role
     var role = data.navigatorRole;
     if (role) {
+      role = navApplyEducatorStatus(role, data.educatorStatus);
       try { localStorage.setItem('navigatorRole', role); } catch(e) {}
       navigatorRole = role;
       applyRole(role, false);
@@ -5985,7 +5991,8 @@ function showSignOutLink() {
 function signOut() {
   try { localStorage.removeItem('navigatorToken'); } catch(e) {}
   try { localStorage.removeItem('navigatorRole'); } catch(e) {}
-  navigatorRole = null;
+  navigatorRole = null; navEducatorStatus = null; navAccountRole = null;
+  var eduN = document.getElementById('eduNotice'); if (eduN) eduN.style.display = 'none';
   document.querySelectorAll('.role-badge').forEach(b => b.remove());
   var sol = document.getElementById('signOutLink');
   if (sol) sol.remove();
@@ -6006,12 +6013,52 @@ function signOut() {
 function saveRoleToBackend(role) {
   var token = null;
   try { token = localStorage.getItem('navigatorToken'); } catch(e) {}
-  if (!token) return;
-  fetch(NAV_API + '/navigator/profile', {
+  if (!token) return Promise.resolve();
+  return fetch(NAV_API + '/navigator/profile', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify({ navigatorRole: role })
   }).catch(() => {});
+}
+
+/* ── Educator account confirmation ─────────────────────────────────────
+   Teacher and career advisor accounts are confirmed automatically for an approved
+   school email domain, or by the Career Navigator team. Until then the account
+   sees the student view; the server also keeps educator tools locked. */
+var navEducatorStatus = null, navAccountRole = null;
+function navApplyEducatorStatus(role, status) {
+  navAccountRole = role; navEducatorStatus = (role === 'teacher' || role === 'advisor') ? (status || 'pending') : null;
+  var locked = navEducatorStatus === 'pending' || navEducatorStatus === 'declined';
+  var el = document.getElementById('eduNotice');
+  if (el) {
+    var who = role === 'teacher' ? 'teacher' : 'career advisor';
+    var contact = '<a href="mailto:partnerships@aviationaerospacecompetency.com">partnerships@aviationaerospacecompetency.com</a>';
+    if (navEducatorStatus === 'pending') {
+      el.innerHTML = '<strong>Your ' + who + ' account is being confirmed</strong>' +
+        '<p>To protect students, educator tools such as Guided Career Discovery, plans students share with you and plan reviews open once we confirm you work with students. Until then you can explore Career Navigator in the student view.</p>' +
+        '<p>Accounts using an approved school or school-board email are confirmed automatically. Otherwise, email ' + contact + ' from the address you signed up with, and include your school or organization.</p>';
+    } else if (navEducatorStatus === 'declined') {
+      el.innerHTML = '<strong>We couldn’t confirm this ' + who + ' account</strong>' +
+        '<p>Educator tools stay locked, and you can keep using Career Navigator in the student view. If you work at a school or organization, email ' + contact + ' from the address you signed up with.</p>';
+    } else if (navEducatorStatus === 'legacy') {
+      el.innerHTML = '<strong>Help us confirm your ' + who + ' account</strong>' +
+        '<p>We now confirm every educator account to protect students. Your tools keep working — please email ' + contact + ' from the address you signed up with, and include your school or organization.</p>';
+    }
+    el.style.display = navEducatorStatus && navEducatorStatus !== 'verified' ? '' : 'none';
+  }
+  return locked ? 'student' : role;
+}
+async function navRefreshEducatorStatus() {
+  var token = null; try { token = localStorage.getItem('navigatorToken'); } catch (e) {}
+  if (!token) return;
+  try {
+    var res = await fetch(NAV_API + '/navigator/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!res.ok) return;
+    var d = await res.json();
+    if (!d.navigatorRole) return;
+    var r = navApplyEducatorStatus(d.navigatorRole, d.educatorStatus);
+    if (r !== navigatorRole) { navigatorRole = r; try { localStorage.setItem('navigatorRole', r); } catch (e) {} applyRole(r, false); showTab('dashboard'); }
+  } catch (e) {}
 }
 
 /* ── Sharing: student-controlled, view-only plan access ─────────────────
@@ -6872,14 +6919,19 @@ function setRole(role, isSkip) {
     window.location.href = 'institution.html';
     return;
   }
+  var accountRole = role;
+  // Educator accounts start in the student view until confirmed (checked right after saving).
+  if (role === 'teacher' || role === 'advisor') role = navApplyEducatorStatus(role, 'pending');
   try { localStorage.setItem('navigatorRole', role); } catch(e) {}
   navigatorRole = role;
   const el = document.getElementById('rolePicker');
   if (el) el.style.display = 'none';
-  saveRoleToBackend(role);
+  var saved = saveRoleToBackend(accountRole);
   applyRole(role, false);
   showSignOutLink();
   showTab('dashboard');
+  // Educator accounts: check confirmation as soon as the account type is saved.
+  if ((accountRole === 'teacher' || accountRole === 'advisor') && saved) saved.then(navRefreshEducatorStatus);
 }
 
 
