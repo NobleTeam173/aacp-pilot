@@ -2366,8 +2366,8 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <div class="disc-entry-header sd-card disc-hero">
       <div>
         <p class="section-label">Career Discovery</p>
-        <h2 class="section-title">Discover where your interests could take you.</h2>
-        <p class="section-sub" style="margin-bottom:0">Choose how you’d like to start exploring Canadian aviation and aerospace careers.</p>
+        <h2 class="section-title" id="discEntryTitle">Discover where your interests could take you.</h2>
+        <p class="section-sub" id="discEntrySub" style="margin-bottom:0">Choose how you’d like to start exploring Canadian aviation and aerospace careers.</p>
       </div>
       <div id="discProgress"></div>
     </div>
@@ -12762,18 +12762,21 @@ function cmRefresh() {
 function cmHtml(where) { return '<div class="cm-root" data-cm="' + where + '">' + cmInner(where) + '</div>'; }
 function cmInner(where) {
   var e = escHtml, done = cmDoneMap(), n = Object.keys(done).length, locked = typeof navigatorPlan !== 'undefined' && (navigatorPlan === 'free' || navigatorPlan === 'expired');
+  var edu = typeof navIsEducator === 'function' && navIsEducator();
+  if (edu) { done = {}; locked = false; }
   return '<div class="gr-head"><div><div class="sd-eyebrow">Career missions</div><h2 class="sd-h2">Step inside real aviation workplaces</h2></div>' +
-      '<span class="sd-chip neutral">' + n + ' of ' + CM_MISSIONS.length + ' complete</span></div>' +
-    '<p class="fp-lead">Short, interactive stories that introduce the people, jobs and skills behind aviation. There are no right or wrong answers.</p>' +
+      (edu ? '<span class="sd-chip neutral">For students</span>' : '<span class="sd-chip neutral">' + n + ' of ' + CM_MISSIONS.length + ' complete</span>') + '</div>' +
+    '<p class="fp-lead">' + (edu ? 'Short, interactive stories your students can play to meet the people, jobs and skills behind aviation. Preview any mission to see what students experience — there are no right or wrong answers.'
+      : 'Short, interactive stories that introduce the people, jobs and skills behind aviation. There are no right or wrong answers.') + '</p>' +
     '<div class="cm-grid">' + CM_MISSIONS.map(function (m) {
       var isDone = m.n in done, lock = m.premium && locked && !isDone;
-      var when = isDone ? (done[m.n] ? 'Completed ' + new Date(done[m.n]).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Completed') : lock ? 'Premium' : 'Not started yet';
+      var when = edu ? (m.premium ? 'Premium for students' : 'Free for students') : isDone ? (done[m.n] ? 'Completed ' + new Date(done[m.n]).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Completed') : lock ? 'Premium' : 'Not started yet';
       return '<article class="cm-card' + (isDone ? ' done' : '') + '"><div class="cm-top"><span class="cm-n">' + (isDone ? fpIcon('check', 16) : m.n) + '</span><span class="cm-state">' + e(when) + '</span></div>' +
         '<h3 class="cm-title">' + e(m.title) + '</h3><p class="cm-blurb">' + e(m.blurb) + '</p>' +
         '<div class="cm-lbl">Careers you’ll meet</div><div class="pf-chips">' + m.careers.map(function (id) { return '<span class="pf-chip">' + e(fpShort(mcCareerTitle(id))) + '</span>'; }).join('') + '</div>' +
         '<div class="cm-lbl">Skills in action</div><div class="pf-chips">' + m.skills.map(function (k) { return '<span class="pf-chip soft">' + e(k) + '</span>'; }).join('') + '</div>' +
         '<button type="button" class="' + (isDone ? 'btn-secondary' : 'btn-primary') + ' cm-go" onclick="' + (lock ? "showTab('subscribe')" : 'cmStart(' + m.n + ')') + '">' +
-          (isDone ? 'Play again' : lock ? 'See Premium' : 'Start mission') + '</button></article>';
+          (edu ? 'Preview mission' : isDone ? 'Play again' : lock ? 'See Premium' : 'Start mission') + '</button></article>';
     }).join('') + '</div>';
 }
 
@@ -13208,15 +13211,25 @@ function discRenderEntry() {
   var premium = navigatorPlan && navigatorPlan !== 'free' && navigatorPlan !== 'expired';
   var started = saved.length || interests || careers || asked;
   // Recommend one activity: Guided for Premium students who haven't started, otherwise the free strengths tool.
-  var rec = !student ? null : (premium && !started) ? 'guided' : !started ? 'assess' : 'scenes';
+  var educator = typeof navIsEducator === 'function' && navIsEducator();
+  var rec = educator ? 'counsellor' : !student ? null : (premium && !started) ? 'guided' : !started ? 'assess' : 'scenes';
   document.querySelectorAll('#discEntry .disc-mode-card').forEach(function (c) {
     var key = c.getAttribute('onclick') || '';
-    var k = /Guided/.test(key) ? 'guided' : /Assessment/.test(key) ? 'assess' : /Workplace/.test(key) ? 'scenes' : '';
+    var k = /Guided/.test(key) ? 'guided' : /Assessment/.test(key) ? 'assess' : /Workplace/.test(key) ? 'scenes' : /Counsellor/.test(key) ? 'counsellor' : '';
     c.classList.toggle('recommended', !!rec && k === rec);
+    // The student-facing "featured" highlight belongs to students; educators get Counsellor Session first.
+    if (k === 'guided') c.classList.toggle('featured', !educator);
   });
+  var cards = document.querySelector('#discEntry .disc-mode-cards'), cc = document.getElementById('counsellorModeCard');
+  if (cards && cc) { if (educator) { if (cards.firstElementChild !== cc) cards.insertBefore(cc, cards.firstElementChild); } else if (cards.lastElementChild !== cc) cards.appendChild(cc); }
+  var tEl = document.getElementById('discEntryTitle'), sEl = document.getElementById('discEntrySub');
+  if (tEl) tEl.textContent = educator ? 'Explore careers with your students.' : 'Discover where your interests could take you.';
+  if (sEl) sEl.textContent = educator ? 'Run a Counsellor Session with a student, or try the activities yourself to see what students experience.' : 'Choose how you’d like to start exploring Canadian aviation and aerospace careers.';
   var stat = function (n, label) { return '<div class="disc-stat"><strong>' + n + '</strong><span>' + label + '</span></div>'; };
   var html;
-  if (!signedIn || !student) {
+  if (educator) {
+    html = '<p class="fp-lead" style="margin:0"><strong>Start with Counsellor Session.</strong> Answer three questions about a student and get a matched pathway summary to talk through together. The other activities are what students see — try them to guide students through them.</p>';
+  } else if (!signedIn || !student) {
     html = '<p class="fp-lead" style="margin:0">Pick an activity below. Each one ends with careers to explore, and you can save the ones you like to your plan.</p>';
   } else if (!started) {
     html = '<p class="fp-lead" style="margin:0"><strong>Start here.</strong> ' + (premium ? 'The Guided Discovery Session gives you the fullest picture.' : 'Most students start with Explore Your Strengths — it’s free and takes about 10 minutes.') + '</p>';
