@@ -15482,7 +15482,14 @@ async function handleNavigatorProfileUpdate(request, user, env) {
   const pathwayData = body.pathwayData !== undefined ? JSON.stringify(body.pathwayData) : undefined;
   if (pathwayData !== undefined) { const consentErr = await requireNavigatorConsent(env, user.sub, 'plans'); if (consentErr) return consentErr; }
 
-  const existing = await env.DB.prepare(`SELECT id FROM navigator_profiles WHERE user_id = ?`).bind(user.sub).first();
+  const existing = await env.DB.prepare(`SELECT id, navigator_role, created_at FROM navigator_profiles WHERE user_id = ?`).bind(user.sub).first();
+  // The account type (student / teacher / counsellor) is chosen once, at sign-up. After the
+  // first hour it can't be changed here, so a student account can't switch itself into an
+  // educator account (support can change it).
+  if (existing && navigatorRole !== undefined && existing.navigator_role && navigatorRole !== existing.navigator_role) {
+    const age = Date.now() - Date.parse(existing.created_at || 0);
+    if (!(age >= 0 && age < 60 * 60 * 1000)) return err('Your account type can’t be changed here. Please contact support if it needs to change.', 403);
+  }
   if (existing) {
     const sets = []; const vals = [];
     if (navigatorRole !== undefined) { sets.push('navigator_role = ?'); vals.push(navigatorRole); }

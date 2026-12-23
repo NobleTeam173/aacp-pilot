@@ -6739,6 +6739,8 @@ function applyRole(role, animate) {
   // Show counsellor mode card for teacher/advisor
   var ccCard = document.getElementById('counsellorModeCard');
   if (ccCard) ccCard.style.display = (role === 'teacher' || role === 'advisor') ? 'block' : 'none';
+  var csScreen = document.getElementById('discCounsellor');
+  if (csScreen && !(role === 'teacher' || role === 'advisor') && csScreen.style.display === 'block') { csScreen.style.display = 'none'; var de = document.getElementById('discEntry'); if (de) de.style.display = ''; }
   // Educator dashboards list the students who shared their plan with this account.
   if (role === 'teacher' || role === 'advisor') setTimeout(navLoadEducatorStudents, 0);
   // Add "For you" badge to relevant tab buttons
@@ -6822,6 +6824,11 @@ var CS_DIRECTIONS = [
 var csSelections = { activities: [], strengths: [], directions: [] };
 
 function startCounsellorSession() {
+  // Teachers and counsellors only: the session is about a student, run by an educator.
+  if (!(navigatorRole === 'teacher' || navigatorRole === 'advisor')) {
+    var cc = document.getElementById('counsellorModeCard'); if (cc) cc.style.display = 'none';
+    return;
+  }
   csSelections = { activities: [], strengths: [], directions: [] };
   buildCsGrid('csActivitiesGrid', CS_ACTIVITIES, 'activities');
   buildCsGrid('csStrengthsGrid', CS_STRENGTHS, 'strengths');
