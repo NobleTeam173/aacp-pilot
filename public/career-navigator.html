@@ -10609,12 +10609,20 @@ MC_COURSES.forEach(function (g) { g.items.forEach(function (c) { MC_COURSE_BY_ID
 var MC_SUBJECT_NAMES = { ela: 'English Language Arts', math: 'Mathematics', sci: 'Sciences', soc: 'Social Studies' };
 
 // ── Career areas ──────────────────────────────────────────────────
+// Career Navigator focuses on aviation, aerospace and RPAS. Careers are grouped by area;
+// careers outside aviation (MC_EXTRA_CAREERS) are no longer offered, but a student who
+// already chose one keeps it in their plan, under "Other careers you chose".
 var MC_SECTORS = [
-  { id: 'aviation', name: 'Aviation & Aerospace' },
-  { id: 'engineering', name: 'Engineering' },
-  { id: 'healthcare', name: 'Healthcare' },
-  { id: 'trades', name: 'Skilled Trades' }
+  { id: 'flight_ops', name: 'Flight Operations' },
+  { id: 'rpas', name: 'RPAS & Drones' },
+  { id: 'maintenance', name: 'Maintenance & Avionics' },
+  { id: 'engine', name: 'Aircraft Engines' },
+  { id: 'engineering', name: 'Aerospace & Technology' },
+  { id: 'atc_nav', name: 'Air Traffic & Navigation' },
+  { id: 'airport_ops', name: 'Airport & Ground Ops' },
+  { id: 'other', name: 'Other careers you chose' }
 ];
+var MC_RPAS_IDS = ['uav'];
 var MC_EXTRA_CAREERS = [
   { id: 'eng_professional', sector: 'engineering', title: 'Professional Engineer', blurb: 'Mechanical, civil, electrical and other engineering degrees.' },
   { id: 'eng_technologist', sector: 'engineering', title: 'Engineering Technologist (Mechanical)', blurb: 'Hands-on design, testing and analysis with a 2-year diploma.' },
@@ -10854,11 +10862,19 @@ function mcEsc(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
 function mcToken() { try { return localStorage.getItem('navigatorToken'); } catch (e) { return null; } }
-function mcCareerList() {
-  var aviation = (typeof PATHWAYS !== 'undefined' ? PATHWAYS : []).map(function (p) { return { id: p.id, title: p.title, sector: 'aviation', avSector: p.sector, blurb: p.tagline || '' }; });
-  return aviation.concat(MC_EXTRA_CAREERS);
+// Every career Career Navigator knows, including retired non-aviation ones (for plans that have them).
+function mcAllCareers() {
+  var aviation = (typeof PATHWAYS !== 'undefined' ? PATHWAYS : []).map(function (p) {
+    return { id: p.id, title: p.title, sector: MC_RPAS_IDS.indexOf(p.id) >= 0 ? 'rpas' : p.sector, avSector: p.sector, blurb: p.tagline || '' };
+  });
+  return aviation.concat(MC_EXTRA_CAREERS.map(function (c) { return { id: c.id, title: c.title, sector: 'other', blurb: c.blurb, retired: true }; }));
 }
-function mcCareer(id) { return mcCareerList().filter(function (c) { return c.id === id; })[0] || null; }
+// Careers to browse and suggest: aviation, aerospace and RPAS, plus any retired career already in this plan.
+function mcCareerList() {
+  var chosen = typeof mcPlan !== 'undefined' && mcPlan && mcPlan.careers ? mcPlan.careers : [];
+  return mcAllCareers().filter(function (c) { return !c.retired || chosen.indexOf(c.id) >= 0; });
+}
+function mcCareer(id) { return mcAllCareers().filter(function (c) { return c.id === id; })[0] || null; }
 function mcCareerTitle(id) { var c = mcCareer(id); return c ? c.title : id; }
 function mcExploring() { return mcPlan.grade !== null && mcPlan.grade <= 9; }
 function mcSchoolYearStart() { var d = new Date(); return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; }
@@ -10866,7 +10882,7 @@ function mcYearLabel(start) { return start + '–' + String((start + 1) % 100).p
 
 function mcNormalize(p) {
   p = p || {};
-  var known = {}; mcCareerList().forEach(function (c) { known[c.id] = 1; });
+  var known = {}; mcAllCareers().forEach(function (c) { known[c.id] = 1; });
   var courses = {};
   Object.keys(p.courses || {}).forEach(function (k) { if (MC_COURSE_BY_ID[k] && (p.courses[k] === 'taken' || p.courses[k] === 'planned')) courses[k] = p.courses[k]; });
   var sIds = MC_STRENGTHS.map(function (s) { return s.id; }), aIds = MC_ACTIVITIES.map(function (a) { return a.id; });
@@ -11098,13 +11114,13 @@ function mcCareersHtml(courseFirst) {
   var anySuggested = mcShownSuggestions().length > 0;
   html += mcSection('Explore every career',
     '<div class="mc-search"><label class="mc-sr" for="mcCareerSearch">Search careers</label>' +
-      '<input type="search" id="mcCareerSearch" class="mc-search-input" placeholder="Search careers, e.g. nurse, pilot, electrician" autocomplete="off" value="' + mcEsc(mcCareerQuery) + '" oninput="mcSetCareerQuery(this.value)"></div>' +
-    '<div class="mc-chips mc-filter" role="group" aria-label="Filter by industry">' +
-      [{ id: 'all', name: 'All industries' }].concat(MC_SECTORS).map(function (s) {
+      '<input type="search" id="mcCareerSearch" class="mc-search-input" placeholder="Search careers, e.g. pilot, drone, avionics" autocomplete="off" value="' + mcEsc(mcCareerQuery) + '" oninput="mcSetCareerQuery(this.value)"></div>' +
+    '<div class="mc-chips mc-filter" role="group" aria-label="Filter by career area">' +
+      [{ id: 'all', name: 'All careers' }].concat(MC_SECTORS.filter(function (s) { return s.id !== 'other' || mcCareerList().some(function (c) { return c.retired; }); })).map(function (s) {
         return '<button type="button" class="mc-chip mc-chip-sm" aria-pressed="' + (mcSectorFilter === s.id) + '" onclick="mcSetSectorFilter(\'' + s.id + '\')">' + mcEsc(s.name) + '</button>';
       }).join('') + '</div>' +
     '<div id="mcCareerList">' + mcCareerListHtml() + '</div>',
-    'Every career is open to you, whether or not it was suggested.' + (anySuggested ? ' ★ marks the careers suggested above.' : ''));
+    'Aviation, aerospace and RPAS careers. Every career is open to you, whether or not it was suggested.' + (anySuggested ? ' ★ marks the careers suggested above.' : ''));
 
   html += '<section class="mc-step mc-preview" id="mcPreview">' + mcPreviewHtml() + '</section>';
   return html;
@@ -11401,7 +11417,7 @@ function mcShownSuggestions() {
 // Topics picked in both lists come first.
 function mcIdeasHtml() {
   var sugg = mcSuggestions();
-  if (!sugg.length) return '<p class="mc-empty">Pick a few things you enjoy or are good at above, and careers from every industry that match will appear here as you choose.</p>';
+  if (!sugg.length) return '<p class="mc-empty">Pick a few things you enjoy or are good at above, and aviation, aerospace and RPAS careers that match will appear here as you choose.</p>';
   var sectors = MC_SECTORS.filter(function (sec) { return sugg.some(function (s) { return s.sector === sec.id; }); });
   var perSector = mcShowAllSuggestions ? 99 : 3, hidden = 0;
   var groups = sectors.map(function (sec) {
