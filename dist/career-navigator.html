@@ -1585,6 +1585,48 @@ body[data-role="student"] #dashStudentNew{display:block!important}
 #sdJourney[hidden],#sdMap[hidden],#sdRoute[hidden],#sdTodo[hidden],#sdAsk[hidden]{display:none}
 .fp-sec{margin-bottom:20px}
 
+
+/* Career portfolio */
+.pf-root{gap:18px}
+.pf-stats{display:flex;gap:8px}
+.pf-stats div{min-width:74px;text-align:center;border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--fg3)}
+.pf-stats strong{display:block;font-size:20px;color:var(--crimson);line-height:1.2}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.pf-sec{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pf-h{margin:0;font-size:16px}
+.pf-sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.pf-note{margin:0;font-size:12.5px;color:var(--fg3)}
+.pf-empty{margin:0;font-size:13.5px;color:var(--fg3)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chip{display:inline-flex;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--crimson-soft);color:var(--crimson)}
+.pf-chip.alt{background:var(--surface2);color:var(--fg)}
+.pf-chip.soft{background:var(--surface2);color:var(--fg2,var(--fg));font-weight:500}
+.pf-chip.new{background:var(--crimson);color:#fff}
+.pf-goal{display:flex;align-items:center;gap:8px;color:var(--crimson);font-size:14px}
+.pf-goal strong{color:var(--fg)}
+.pf-stamps{margin:2px 0 4px}
+.pf-facts,.pf-list{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.pf-facts strong{color:var(--crimson)}
+.pf-review{border-left:3px solid var(--crimson);padding:2px 0 2px 12px}
+.pf-review p{margin:4px 0 0;font-size:13.5px;white-space:pre-wrap}
+.pf-review-meta{font-size:12px;color:var(--fg3)}
+.pf-years{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pf-years li{position:relative;padding:0 0 0 20px;border-left:3px solid var(--border);margin-left:6px;display:flex;flex-direction:column;gap:6px}
+.pf-years li::before{content:"";position:absolute;left:-9px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--surface);border:3px solid var(--border)}
+.pf-years li.now{border-left-color:var(--crimson)}
+.pf-years li.now::before{border-color:var(--crimson);background:var(--crimson)}
+.pf-year-h{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pf-year-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:start;font-size:13px}
+.pf-year-row>span{color:var(--fg3);font-size:12px;padding-top:4px}
+.pf-year-row em{font-style:normal;padding-top:3px}
+.pf-remove{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--fg3);text-decoration:underline;cursor:pointer}
+.pf-msg{margin:0;font-size:13px;color:var(--crimson);font-weight:600}
+.pf-print-h{font-size:12px;color:var(--fg3)}
+@media (max-width:640px){
+  .pf-grid{grid-template-columns:1fr}
+  .pf-stats div{min-width:0;flex:1}
+  .pf-year-row{grid-template-columns:1fr;gap:2px}
+}
 /* Grade-by-grade flight path */
 .gr-root{display:flex;flex-direction:column;gap:16px}
 .gr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -3658,6 +3700,8 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
     <button type="button" class="ctx-link" onclick="showTab('compare')"><strong>Compare careers</strong><span>Side by side</span></button>
   </div>
 
+  <section class="sd-card fp-sec pf-root" id="pfRoot" aria-label="My career portfolio" hidden></section>
+
   <!-- ── My Career Pathway Dashboard ─────────────────────────── -->
   <!-- ACIA™ panel: Pathway -->
   <div class="acia-panel" id="aciaPathway">
@@ -4525,7 +4569,7 @@ function showTab(id) {
   const btn = document.querySelector('[data-tab="' + id + '"]');
   if (btn) btn.classList.add('active');
   if (id === 'subscribe' && navigatorPlan === 'career_advisor') loadAdvisorDashboard();
-  if (id === 'subscribe') { renderPathwayDashboard(); renderAccountPlans(); }
+  if (id === 'subscribe') { renderPathwayDashboard(); renderAccountPlans(); if (typeof pfRender === 'function') pfRender(); }
   if (id === 'dashboard' && navigatorRole === 'student') renderStudentDashboard();
   if (id === 'dashboard' && navIsEducator()) navLoadEducatorStudents();
   if (id === 'discovery' && typeof discRenderEntry === 'function') discRenderEntry();
@@ -10766,7 +10810,7 @@ var MC_DIPLOMA = {
 // ── State ─────────────────────────────────────────────────────────
 // interests = "what I enjoy"; strengths = "what I'm good at". Kept separate on purpose:
 // a student can enjoy something before feeling confident in it.
-var mcPlan = { province: 'AB', grade: null, careers: [], courses: {}, interests: [], strengths: [], activities: [], missions: [] };
+var mcPlan = { province: 'AB', grade: null, careers: [], courses: {}, interests: [], strengths: [], activities: [], missions: [], milestones: [] };
 var mcLoaded = false, mcLoading = null, mcSaveTimer = null;
 var mcStage = null, mcStageChosen = false;
 
@@ -10798,7 +10842,8 @@ function mcNormalize(p) {
     interests: (p.interests || []).filter(function (s) { return sIds.indexOf(s) >= 0; }),
     strengths: (p.strengths || []).filter(function (s) { return sIds.indexOf(s) >= 0; }),
     activities: (p.activities || []).filter(function (a) { return aIds.indexOf(a) >= 0; }),
-    missions: (p.missions || []).filter(function (m) { return typeof GR_IDS === 'undefined' || GR_IDS.indexOf(m) >= 0; })
+    missions: (p.missions || []).filter(function (m) { return typeof GR_IDS === 'undefined' || GR_IDS.indexOf(m) >= 0; }),
+    milestones: (p.milestones || []).map(Number).filter(function (g) { return g >= 7 && g <= 12; })
   };
 }
 
@@ -10831,6 +10876,7 @@ function mcDefaultStage() { return 1; }
 function mcStatus(msg) { var el = document.getElementById('mcSaveStatus'); if (el) el.textContent = msg; }
 
 function mcSave() {
+  if (typeof grMilestones === 'function') { try { mcPlan.milestones = grMilestones(); } catch (e) {} }
   try { localStorage.setItem(MC_STORAGE_KEY, JSON.stringify(mcPlan)); } catch (e) {}
   var token = mcToken();
   if (!token) { mcStatus('Saved in this browser. Sign in to keep your plan with your account.'); return; }
@@ -12759,7 +12805,146 @@ function grInner(where) {
       '<div class="gr-next"><div class="gr-next-h">' + fpIcon('clock', 16) + ' ' + e(G.next.h) + '</div><p>' + e(G.next.b) + '</p></div>' +
     '</div>' +
     '<div class="gr-logbook"><div class="gr-logbook-h">My milestones</div><div class="gr-stamps">' + logbook + '</div></div>' +
-    '<div class="sr-only" aria-live="polite">' + (earned ? 'Grade ' + G.g + ' milestone reached.' : '') + '</div>';
+    '<div class="sr-only" aria-live="polite">' + (earned ? 'Grade ' + G.g + ' milestone reached.' : '') + '</div>' +
+    '<button type="button" class="btn-secondary" style="align-self:flex-start" onclick="showTab(\'subscribe\');setTimeout(function(){var p=document.getElementById(\'pfRoot\');if(p)p.scrollIntoView({block:\'start\'});},80)">Open my career portfolio</button>';
+}
+
+
+function grMilestones() { var c = grCtx(); return GR_GRADES.filter(function (G) { return grProgress(G, c).full; }).map(function (G) { return G.g; }); }
+
+// ── My Career Portfolio ──────────────────────────────────────────────────────
+// One growing record of the student's interests, strengths, career aspirations,
+// achievements and feedback, plus a snapshot for each school year (kept until the
+// student removes it or deletes their account). Counsellors and teachers see it only
+// through the student's own view-only sharing — never the ACIA™ section.
+var pfData = null, pfState = 'idle', pfMsg = '';
+async function pfLoad(force) {
+  var token = mcToken();
+  if (!token) { pfState = 'signedout'; return; }
+  if (pfState === 'loading' || (pfState === 'ok' && !force)) return;
+  pfState = 'loading';
+  try {
+    var res = await fetch(NAV_API + '/navigator/portfolio', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (res.status === 403) { pfState = 'locked'; return; }
+    if (!res.ok) { pfState = 'error'; return; }
+    pfData = await res.json(); pfState = 'ok';
+  } catch (e) { pfState = 'error'; }
+}
+function pfRender() {
+  var el = document.getElementById('pfRoot'); if (!el) return;
+  if (navigatorRole && navigatorRole !== 'student') { el.hidden = true; return; }
+  mcEnsureLoaded().then(function () {
+    el.hidden = false;
+    el.innerHTML = pfHtml(pfMine());
+    pfLoad().then(function () { el.innerHTML = pfHtml(pfMine()); });
+  });
+}
+function pfMine() {
+  var pw = typeof loadPathway === 'function' ? loadPathway() : {};
+  return { plan: mcPlan, goal: pw.primaryGoal ? pw.primaryGoal.id : null, saved: (pw.saved || []).map(function (x) { return x.id; }),
+    reviews: ((typeof navReviews !== 'undefined' && navReviews && navReviews.mine) || []).filter(function (r) { return r.status === 'completed'; }),
+    acia: typeof navAciaExplored === 'function' ? navAciaExplored() : [], snapshots: pfData ? pfData.snapshots : null, year: pfData ? pfData.schoolYear : null, viewer: false };
+}
+// Educator view: built only from what the student shared.
+function pfShared(v) {
+  var plan = v && v.coursePlan ? mcNormalize(v.coursePlan) : null;
+  return { plan: plan || mcNormalize({}), goal: v && v.pathway && v.pathway.primaryGoal ? v.pathway.primaryGoal.id : null,
+    saved: v && v.pathway ? (v.pathway.saved || []).map(function (x) { return x && x.id; }).filter(Boolean) : [],
+    reviews: ((v && v.reviews) || []).filter(function (r) { return r.status === 'completed'; }), acia: null,
+    snapshots: (v && v.portfolio) || [], year: null, viewer: true };
+}
+function pfTitles(ids) { return ids.map(function (id) { return fpShort(mcCareerTitle(id)); }); }
+function pfChips(list, cls) { return list.length ? '<div class="pf-chips">' + list.map(function (t) { return '<span class="pf-chip' + (cls ? ' ' + cls : '') + '">' + escHtml(t) + '</span>'; }).join('') + '</div>' : ''; }
+function pfYearLabel(y) { return y ? y.replace(/^(\d{4})-(\d{2})$/, '$1–$2') : ''; }
+function pfHtml(o) {
+  var e = escHtml, P = o.plan, you = function (a, b) { return o.viewer ? b : a; };
+  var careers = P.careers.slice(); o.saved.forEach(function (id) { if (id && careers.indexOf(id) < 0 && mcCareer(id)) careers.push(id); });
+  var goalT = o.goal && mcCareer(o.goal) ? mcCareerTitle(o.goal) : '';
+  var stages = GR_GRADES.map(function (G) { return { g: G.g, phase: G.phase, full: P.milestones.indexOf(G.g) >= 0 }; });
+  var nMil = stages.filter(function (x) { return x.full; }).length;
+  var acts = MC_ACTIVITIES.filter(function (a) { return P.activities.indexOf(a.id) >= 0; }).map(function (a) { return a.label; });
+  var goalsDone = P.missions.length + P.activities.length;
+  var courses = Object.keys(P.courses), taken = courses.filter(function (k) { return P.courses[k] === 'taken'; }).length;
+  var empty = function (t) { return '<p class="pf-empty">' + t + '</p>'; };
+  var sec = function (title, body, note) { return '<section class="pf-sec"><h3 class="pf-h">' + title + '</h3>' + (note ? '<p class="pf-note">' + note + '</p>' : '') + body + '</section>'; };
+
+  var head = '<div class="gr-head"><div><div class="sd-eyebrow">' + you('My career portfolio', 'Career portfolio') + '</div><h2 class="sd-h2">' +
+      you('Your growing career record', 'Their growing career record') + '</h2></div>' +
+      '<div class="pf-stats"><div><strong>' + (P.grade || '—') + '</strong>Grade</div><div><strong>' + careers.length + '</strong>Careers</div><div><strong>' + nMil + '</strong>Milestones</div></div></div>' +
+    '<p class="fp-lead">' + you('Everything you’ve discovered and achieved, in one place — it grows with you from Grade 7 to Grade 12.', 'What the student has shared: interests, strengths, career aspirations, milestones and how their plans have changed over time.') + '</p>';
+
+  var aspirations = sec('Career aspirations',
+    (goalT ? '<div class="pf-goal">' + fpIcon('star', 16) + '<span>' + you('Main goal', 'Main goal') + ': <strong>' + e(goalT) + '</strong></span></div>' : '') +
+    (careers.length ? pfChips(pfTitles(careers)) : empty(you('No careers yet — save careers as you explore, or add them in My Courses.', 'No careers chosen yet.'))));
+  var strengths = sec('Interests &amp; strengths',
+    (P.interests.length ? '<div class="pf-sub">Interests</div>' + pfChips(P.interests.map(mcTopicLabel)) : '') +
+    (P.strengths.length ? '<div class="pf-sub">Strengths</div>' + pfChips(P.strengths.map(mcTopicLabel), 'alt') : '') +
+    (!P.interests.length && !P.strengths.length ? empty(you('Try Career Discovery or Explore Your Strengths to add these.', 'None added yet.')) : ''));
+  var achievements = sec('Achievements',
+    '<div class="gr-stamps pf-stamps">' + stages.map(function (x) {
+      return '<span class="gr-stamp' + (x.full ? ' full' : '') + '"><span class="gr-stamp-in">' + (x.full ? fpIcon('check', 14) : '') + '<b>' + x.g + '</b></span><span class="gr-stamp-lbl">' + e(x.phase) + '</span></span>';
+    }).join('') + '</div>' +
+    '<ul class="pf-facts"><li><strong>' + goalsDone + '</strong> grade goal' + (goalsDone === 1 ? '' : 's') + ' ticked off</li><li><strong>' + taken + '</strong> high school course' + (taken === 1 ? '' : 's') + ' completed · <strong>' + (courses.length - taken) + '</strong> planned</li>' +
+      (o.reviews.length ? '<li><strong>' + o.reviews.length + '</strong> pathway review' + (o.reviews.length === 1 ? '' : 's') + ' received</li>' : '') + '</ul>' +
+    (acts.length ? '<div class="pf-sub">Activities</div><ul class="pf-list">' + acts.map(function (a) { return '<li>' + e(a) + '</li>'; }).join('') + '</ul>' : ''));
+  var discoveries = o.acia ? sec('Careers you’ve asked ACIA™ about',
+    o.acia.length ? pfChips(o.acia.slice(0, 12).map(function (x) { return fpShort(x.info.title); }), 'soft') : empty('Ask ACIA™ about a career and it will appear here.'),
+    'Only you can see this section — it’s never shared with teachers or counsellors.') : '';
+  var feedback = o.reviews.length ? sec('Feedback from teachers &amp; counsellors', o.reviews.slice(0, 3).map(function (r) {
+    return '<div class="pf-review"><div class="pf-review-meta">' + e(typeof navShareDate === 'function' ? navShareDate(r.completedAt) : '') + '</div><p>' + e(r.feedback || '') + '</p>' +
+      (r.steps && r.steps.length ? '<ul class="pf-list">' + r.steps.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+  }).join('')) : '';
+  var years = sec(you('How your plans have grown', 'How their plans have grown'), pfYearsHtml(o),
+    you('A snapshot is saved for each school year. It’s kept until you remove it or delete your account, and is only shared when you share your plan.', 'One snapshot per school year, from what the student shared.'));
+  var actions = o.viewer ? '' : '<div class="mc-actions" style="margin-top:0"><button class="btn-primary" type="button" onclick="pfPrint()">Print / save as PDF</button>' +
+    '<button class="btn-secondary" type="button" onclick="pfGoShare()">Share with a teacher or counsellor</button></div>' +
+    '<p class="pf-note" style="margin:0">Counsellors and teachers see your portfolio only if you share your plan with them. Your ACIA™ questions stay private.</p>' +
+    (pfMsg ? '<p class="pf-msg" aria-live="polite">' + e(pfMsg) + '</p>' : '');
+  return head + '<div class="pf-grid">' + aspirations + strengths + '</div>' + achievements + discoveries + feedback + years + actions;
+}
+function pfYearsHtml(o) {
+  var e = escHtml;
+  if (!o.viewer && pfState === 'signedout') return '<p class="pf-empty">Sign in to save a snapshot of your portfolio each school year.</p>';
+  if (!o.viewer && pfState === 'locked') return '<p class="pf-empty">Yearly snapshots are saved with Premium.</p>';
+  if (!o.viewer && pfState === 'error') return '<p class="pf-empty">We couldn’t load your yearly snapshots just now. Please try again later.</p>';
+  if (!o.viewer && pfState === 'loading' && !o.snapshots) return '<p class="pf-empty">Loading…</p>';
+  var list = o.snapshots || [];
+  if (!list.length) return '<p class="pf-empty">' + (o.viewer ? 'No snapshots yet.' : 'Your first snapshot is saved when you update your plan in My Courses.') + '</p>';
+  var prev = null;
+  return '<ol class="pf-years">' + list.map(function (sn) {
+    var d = sn.data || {}, cs = (d.careers || []).concat((d.saved || []).filter(function (x) { return (d.careers || []).indexOf(x) < 0; })).filter(function (id) { return mcCareer(id); });
+    var added = prev ? cs.filter(function (id) { return prev.indexOf(id) < 0; }) : [];
+    var current = !o.viewer && sn.year === o.year;
+    var h = '<li class="' + (current ? 'now' : '') + '"><div class="pf-year-h"><strong>' + e(pfYearLabel(sn.year)) + '</strong>' + (d.grade ? ' · Grade ' + d.grade : '') + (current ? ' <span class="sd-chip neutral">This year</span>' : '') + '</div>' +
+      (cs.length ? '<div class="pf-year-row"><span>Careers</span>' + pfChips(pfTitles(cs)) + '</div>' : '') +
+      (added.length ? '<div class="pf-year-row"><span>New this year</span>' + pfChips(pfTitles(added), 'new') + '</div>' : '') +
+      ((d.interests || []).length ? '<div class="pf-year-row"><span>Interests</span>' + pfChips(d.interests.filter(function (x) { return x; }).map(mcTopicLabel), 'soft') + '</div>' : '') +
+      '<div class="pf-year-row"><span>Milestones</span><em>' + ((d.milestones || []).length ? d.milestones.map(function (g) { return 'Grade ' + g; }).join(', ') : 'None yet') + '</em></div>' +
+      (!o.viewer && !current ? '<button type="button" class="pf-remove" onclick="pfRemoveYear(\'' + e(sn.year) + '\')">Remove this year’s snapshot</button>' : '') + '</li>';
+    prev = cs;
+    return h;
+  }).join('') + '</ol>';
+}
+async function pfRemoveYear(year) {
+  if (!/^\d{4}-\d{2}$/.test(year)) return;
+  if (!confirm('Remove your ' + pfYearLabel(year) + ' snapshot? This can’t be undone.')) return;
+  try {
+    var res = await fetch(NAV_API + '/navigator/portfolio/snapshots/' + encodeURIComponent(year), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + mcToken() } });
+    pfMsg = res.ok ? 'The ' + pfYearLabel(year) + ' snapshot was removed.' : 'We couldn’t remove that snapshot. Please try again.';
+  } catch (e) { pfMsg = 'We couldn’t remove that snapshot. Please try again.'; }
+  await pfLoad(true); pfRender();
+}
+function pfGoShare() { var el = document.getElementById('shareSection'); if (el && el.style.display !== 'none') el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else showTab('subscribe'); }
+function pfPrint() {
+  var w = window.open('', '_blank');
+  if (!w) { pfMsg = 'Allow pop-ups to print your portfolio.'; pfRender(); return; }
+  var css = Array.prototype.map.call(document.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n');
+  var sid = (typeof navStudentCode !== 'undefined' && navStudentCode) ? ' — ' + navStudentCode : '';
+  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Career Portfolio' + escHtml(sid) + '</title><style>' + css +
+    ' body{background:#fff;padding:24px} .pf-print .mc-actions,.pf-print .pf-remove,.pf-print .pf-note+.pf-msg{display:none} @media print{body{padding:0}}</style></head><body><div class="sd-card pf-root pf-print">' +
+    '<div class="pf-print-h">AACP™ Career Navigator' + escHtml(sid) + ' · ' + escHtml(new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })) + '</div>' +
+    pfHtml(pfMine()) + '</div></body></html>');
+  w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 300);
 }
 
 // ── Educator view: journey, class insights and the student's flight plan ──
@@ -12859,10 +13044,11 @@ function eduRecordPlanHtml(v) {
   var facts = [j.grade ? 'Grade ' + j.grade : 'Grade not set', goal ? 'Goal: ' + goal : 'No main goal yet'];
   var head = '<section class="sd-card fp-sec sr-journey"><div class="fp-journey-top"><div><div class="sd-eyebrow">Journey</div><h2 class="sd-h2">Where they are now</h2></div>' +
     '<span class="sd-chip neutral">' + escHtml(facts.join(' · ')) + '</span></div>' + eduRailHtml(j.steps) + '</section>';
-  if (!fpCtx) return head;
+  var pf = '<section class="sd-card fp-sec pf-root">' + pfHtml(pfShared(v)) + '</section>';
+  if (!fpCtx) return head + pf;
   var map = fpWith(function () { return fpMapHtml(mcInsights()); });
   var route = fpWith(function () { return fpRouteHtml(mcInsights()); });
-  return head + (map ? '<section class="sd-card fp-sec" id="srMap">' + map + '</section>' : '') + '<section class="sd-card fp-sec" id="srRoute">' + route + '</section>';
+  return head + (map ? '<section class="sd-card fp-sec" id="srMap">' + map + '</section>' : '') + '<section class="sd-card fp-sec" id="srRoute">' + route + '</section>' + pf;
 }
 
 function eduScrollStudents() {

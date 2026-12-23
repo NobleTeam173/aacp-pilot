@@ -2053,6 +2053,9 @@ async function runMigrations(db) {
   `).run();
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_nav_profile_user ON navigator_profiles(user_id)`).run().catch(() => {});
 
+  // navigator_portfolio_snapshots — one Career Portfolio snapshot per student per school year.
+  await db.prepare(PORTFOLIO_TABLE_SQL).run();
+
   // navigator_course_plans — "My Courses & Career Pathways" plan (grade, province, careers, courses) per user.
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS navigator_course_plans (
@@ -15518,7 +15521,8 @@ function sanitizeCoursePlan(raw) {
       if (COURSE_PLAN_ID_RE.test(k) && (v === 'taken' || v === 'planned')) courses[k] = v;
     }
   }
-  return { province, grade, careers, courses, interests: idList(raw.interests, 12), strengths: idList(raw.strengths, 12), activities: idList(raw.activities, 20), missions: idList(raw.missions, 40) };
+  return { province, grade, careers, courses, interests: idList(raw.interests, 12), strengths: idList(raw.strengths, 12), activities: idList(raw.activities, 20), missions: idList(raw.missions, 40),
+    milestones: Array.isArray(raw.milestones) ? [...new Set(raw.milestones.map(Number).filter(g => [7, 8, 9, 10, 11, 12].includes(g)))].sort((a, b) => a - b) : [] };
 }
 
 // The table is declared in runMigrations(); this is a cheap safety net so the
@@ -15604,7 +15608,101 @@ async function handleNavigatorCoursePlanUpdate(request, user, env) {
     ON CONFLICT(user_id) DO UPDATE SET plan_data = excluded.plan_data, updated_at = excluded.updated_at
   `).bind(crypto.randomUUID(), user.sub, data, now, now).run();
 
+  await upsertPortfolioSnapshot(env, user.sub).catch(e => console.error('portfolio snapshot failed', e?.message));
   return json({ success: true, plan, updatedAt: now });
+}
+
+// ── Career Portfolio: yearly snapshots ───────────────────────────────────────
+// One row per student per school year (Aug 1 – Jul 31, Calgary time), refreshed while
+// that year is current and kept afterwards, so students and the counsellors they share
+// with can see how interests and career goals change from Grade 7 to Grade 12.
+// Built only from the course plan and saved careers — never ACIA™ questions or interests.
+// Kept until the student deletes a past year or their account (owner decision 2026-12-23).
+// The table is guarded against DELETE like other navigator_* tables, so removal empties `data`.
+const PORTFOLIO_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS navigator_portfolio_snapshots (
+    id          TEXT PRIMARY KEY,
+    user_id     TEXT NOT NULL REFERENCES users(id),
+    school_year TEXT NOT NULL,
+    data        TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    UNIQUE (user_id, school_year)
+  )`;
+let portfolioTableReady = false;
+async function ensurePortfolioTable(db) {
+  if (portfolioTableReady) return;
+  await db.prepare(PORTFOLIO_TABLE_SQL).run();
+  portfolioTableReady = true;
+}
+const SCHOOL_YEAR_RE = /^\d{4}-\d{2}$/;
+function schoolYearNow(d = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', year: 'numeric', month: 'numeric' }).formatToParts(d).map(p => [p.type, p.value]));
+  const y = Number(parts.year), start = Number(parts.month) >= 8 ? y : y - 1;
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+}
+async function portfolioSnapshotData(env, userId) {
+  await ensureCoursePlanTable(env.DB);
+  const [course, profile] = await Promise.all([
+    env.DB.prepare(`SELECT plan_data FROM navigator_course_plans WHERE user_id = ?`).bind(userId).first(),
+    env.DB.prepare(`SELECT pathway_data FROM navigator_profiles WHERE user_id = ?`).bind(userId).first().catch(() => null),
+  ]);
+  let plan = null, pathway = null;
+  try { plan = course?.plan_data ? sanitizeCoursePlan(JSON.parse(course.plan_data)) : null; } catch { plan = null; }
+  try { pathway = profile?.pathway_data ? JSON.parse(profile.pathway_data) : null; } catch { pathway = null; }
+  const id = v => (typeof v === 'string' && COURSE_PLAN_ID_RE.test(v) ? v : null);
+  const saved = Array.isArray(pathway?.saved) ? [...new Set(pathway.saved.map(s => id(s?.id)).filter(Boolean))].slice(0, 30) : [];
+  const goal = id(pathway?.primaryGoal?.id);
+  if (!plan && !saved.length) return null;
+  const courses = plan ? Object.values(plan.courses) : [];
+  const data = {
+    grade: plan?.grade ?? null, careers: plan?.careers ?? [], saved, goal,
+    interests: plan?.interests ?? [], strengths: plan?.strengths ?? [], milestones: plan?.milestones ?? [],
+    goalsTicked: (plan?.missions?.length ?? 0) + (plan?.activities?.length ?? 0),
+    coursesTaken: courses.filter(v => v === 'taken').length, coursesPlanned: courses.filter(v => v === 'planned').length,
+  };
+  const empty = !data.grade && !data.careers.length && !saved.length && !data.interests.length && !data.strengths.length;
+  return empty ? null : data;
+}
+async function upsertPortfolioSnapshot(env, userId) {
+  const data = await portfolioSnapshotData(env, userId);
+  if (!data) return;
+  await ensurePortfolioTable(env.DB);
+  const now = new Date().toISOString();
+  await env.DB.prepare(`
+    INSERT INTO navigator_portfolio_snapshots (id, user_id, school_year, data, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id, school_year) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
+  `).bind(crypto.randomUUID(), userId, schoolYearNow(), JSON.stringify(data), now, now).run();
+}
+async function portfolioSnapshots(env, userId) {
+  await ensurePortfolioTable(env.DB);
+  const rows = await env.DB.prepare(
+    `SELECT school_year, data, updated_at FROM navigator_portfolio_snapshots WHERE user_id = ? ORDER BY school_year ASC LIMIT 20`
+  ).bind(userId).all();
+  return (rows.results ?? []).map(r => {
+    let d = null; try { d = JSON.parse(r.data); } catch { d = null; }
+    return d && Object.keys(d).length ? { year: r.school_year, updatedAt: r.updated_at, data: d } : null;
+  }).filter(Boolean);
+}
+// GET /navigator/portfolio — the student's yearly snapshots (refreshes this year's first).
+async function handleNavigatorPortfolioGet(request, user, env) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  const planErr = await requireCoursePlanAccess(env, user); if (planErr) return planErr;
+  const consentErr = await requireNavigatorConsent(env, user.sub, 'plans'); if (consentErr) return consentErr;
+  await upsertPortfolioSnapshot(env, user.sub).catch(e => console.error('portfolio snapshot failed', e?.message));
+  return json({ schoolYear: schoolYearNow(), snapshots: await portfolioSnapshots(env, user.sub) });
+}
+// DELETE /navigator/portfolio/snapshots/:year — the student removes a past year's snapshot.
+async function handleNavigatorPortfolioDelete(request, user, env, year) {
+  const authErr = requireAuth(user); if (authErr) return authErr;
+  if (!SCHOOL_YEAR_RE.test(year)) return err('Invalid school year');
+  if (year === schoolYearNow()) return err('This year’s snapshot updates with your plan. You can remove it after the school year ends.', 400);
+  await ensurePortfolioTable(env.DB);
+  const now = new Date().toISOString();
+  await env.DB.prepare(`UPDATE navigator_portfolio_snapshots SET data = '{}', updated_at = ? WHERE user_id = ? AND school_year = ?`).bind(now, user.sub, year).run();
+  await audit(env.DB, 'navigator_portfolio_snapshot_remove', user.sub, 'navigator_portfolio', { year });
+  return json({ success: true, year });
 }
 
 // ── AACP™ Student ID ─────────────────────────────────────────────────────────
@@ -15838,6 +15936,7 @@ async function handleNavigatorSharingView(request, user, env, shareId) {
     id: s.id, relationship: s.relationship, studentCode: student,
     pathway: p, pathwayUpdatedAt: profile?.updated_at ?? null,
     coursePlan, coursePlanUpdatedAt: course?.updated_at ?? null,
+    portfolio: await portfolioSnapshots(env, s.student_user_id).catch(() => []),
   });
 }
 
@@ -16653,6 +16752,7 @@ async function eraseNavigatorAccount(env, row, ctx, by) {
   // Career Navigator tables (guarded against deletes) — empty them instead.
   await run(`UPDATE navigator_profiles SET pathway_data = NULL, updated_at = ? WHERE user_id = ?`, now, row.id);
   await run(`UPDATE navigator_course_plans SET plan_data = '{}', updated_at = ? WHERE user_id = ?`, now, row.id);
+  await run(`UPDATE navigator_portfolio_snapshots SET data = '{}', updated_at = ? WHERE user_id = ?`, now, row.id);
   await run(`UPDATE navigator_subscriptions SET plan = 'free', status = 'canceled', cancel_at_period_end = 0, invites_remaining = 0, updated_at = ? WHERE user_id = ?`, now, row.id);
   await run(`UPDATE navigator_invite_codes SET status = 'revoked', updated_at = ? WHERE advisor_user_id = ?`, now, row.id);
   await run(`UPDATE navigator_plan_shares SET status = 'revoked', revoked_at = ?, revoked_by = 'deleted' WHERE (student_user_id = ? OR viewer_user_id = ?) AND status IN ('pending','active')`, now, row.id, row.id);
@@ -17466,7 +17566,7 @@ async function ensureNavigatorGuardPg(env) {
   }
   await run(`DROP TRIGGER IF EXISTS nav_guard_users ON users`);
   await run(`CREATE TRIGGER nav_guard_users BEFORE DELETE OR UPDATE OF role ON users FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
-  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes', 'navigator_pathway_reviews', 'navigator_acia_interests']) {
+  for (const t of ['navigator_accounts', 'navigator_profiles', 'navigator_subscriptions', 'navigator_course_plans', 'navigator_invite_codes', 'navigator_invite_redemptions', 'navigator_pilot_codes', 'navigator_plan_shares', 'navigator_student_codes', 'navigator_pathway_reviews', 'navigator_acia_interests', 'navigator_portfolio_snapshots']) {
     await run(`DROP TRIGGER IF EXISTS nav_guard_${t} ON ${t}`);
     await run(`CREATE TRIGGER nav_guard_${t} BEFORE DELETE ON ${t} FOR EACH ROW EXECUTE FUNCTION nav_guard_block()`);
   }
@@ -18739,6 +18839,8 @@ async function _routeRequest(request, env, ctx) {
     if (path === '/navigator/profile'      && request.method === 'PUT')  return handleNavigatorProfileUpdate(request, user, env);
     if (path === '/navigator/course-plan'  && request.method === 'GET')  return handleNavigatorCoursePlanGet(request, user, env);
     if (path === '/navigator/course-plan'  && request.method === 'PUT')  return handleNavigatorCoursePlanUpdate(request, user, env);
+    if (path === '/navigator/portfolio' && request.method === 'GET') return handleNavigatorPortfolioGet(request, user, env);
+    { const pm = path.match(/^\/navigator\/portfolio\/snapshots\/([^/]+)$/); if (pm && request.method === 'DELETE') return handleNavigatorPortfolioDelete(request, user, env, decodeURIComponent(pm[1])); }
     if (path === '/navigator/account/delete' && request.method === 'POST') return handleNavigatorAccountDelete(request, user, env, ctx);
     if (path === '/navigator/consent'          && request.method === 'GET')  return handleNavigatorConsentGet(request, user, env);
     if (path === '/navigator/consent'          && request.method === 'POST') return handleNavigatorConsentUpdate(request, user, env);
