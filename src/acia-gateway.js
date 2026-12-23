@@ -190,7 +190,7 @@ function kbAnswer(intent, careerId, ageBand) {
       return null;
     }
     case 'cost': {
-      if (cmp?.trainingCost) { let s = `**${title} — training cost**\nAbout ${fmt$(cmp.trainingCost.low)} to ${fmt$(cmp.trainingCost.high)}.`; if (cmp.trainingCost.note) s += ` ${cmp.trainingCost.note}.`;
+      if (cmp?.trainingCost) { let s = `**${title} — training cost**\nAbout ${fmt$(cmp.trainingCost.low)} to ${fmt$(cmp.trainingCost.high)}.`; if (cmp.trainingCost.note) s += ` ${cmp.trainingCost.note.replace(/\.\s*$/, '')}.`;
         if (cmp.paidPathway) s += `\n\nPaid or funded options: ${cmp.paidPathway}.`; return out(s); }
       if (f?.cost?.length) { for (const x of f.cost) if (x.url) cites.push({ label: 'Official cost information', url: x.url });
         return out(`**${title} — training cost**\n` + f.cost.map(x => '• ' + x.text).join('\n')); }
