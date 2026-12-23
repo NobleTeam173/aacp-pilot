@@ -2101,7 +2101,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
 
     <!-- Premium dashboard: readiness, next best step, For you, review, careers -->
     <section class="sd-card fp-sec" id="sdJourney" aria-label="Your journey" hidden></section>
-    <section class="sd-card fp-sec" id="sdGrades" aria-label="Your grade-by-grade flight path" hidden></section>
+    <section class="sd-card fp-sec" id="sdGrades" aria-label="Your grade-by-grade career path" hidden></section>
     <div class="sd-hero" id="sdHero"></div>
     <section class="sd-card fp-sec" id="sdMap" aria-label="How your pathways connect" hidden></section>
     <section class="sd-card fp-sec" id="sdRoute" aria-label="Your route" hidden></section>
@@ -12636,55 +12636,55 @@ function fpRender() {
 }
 
 
-// ── Grade-by-grade flight path (Grades 7–12) ─────────────────────────────────
-// Each grade is a stage of the student's flight, with a few missions. "auto" missions
+// ── Grade-by-grade career path (Grades 7–12) ─────────────────────────────────
+// Each grade is a stage of the student's career path, with a few goals. "auto" goals
 // complete from the student's own plan; the others the student ticks (ticks are saved
 // in mcPlan.missions, or mcPlan.activities for missions shared with My Courses activities).
-// Finishing a grade's missions earns its logbook stamp. No points, rankings, streaks or
+// Finishing a grade's goals reaches its milestone. No points, rankings, streaks or
 // comparisons with other students — progress is the student's own, and nothing is "missed".
 var GR_GRADES = [
-  { g: 7, phase: 'Pre-flight check', theme: 'Explore what you enjoy', missions: [
+  { g: 7, phase: 'Discover', theme: 'Explore what you enjoy', missions: [
     { id: 'g7_discover', t: 'Discover your interests', s: 'Try Career Discovery or Explore Your Strengths.', auto: function (c) { return mcPlan.interests.length > 0 || mcPlan.strengths.length > 0; }, go: "showTab('discovery')" },
     { id: 'g7_careers', t: 'Choose 3 careers you’re curious about', s: 'Add them in My Courses — you can change them any time.', auto: function (c) { return mcPlan.careers.length >= 3; }, go: "showTab('courses')" },
     { act: 'aviation_learn', t: 'Learn how aircraft and airports work', s: 'Explore Careers has a profile for each aviation job.', go: "showTab('explore')" },
     { id: 'g7_acia', t: 'Ask ACIA™ about a career', s: 'Ask what the job is like on a typical day.', auto: function (c) { return c.asked; }, go: "showTab('chat')" },
     { act: 'explore_math', t: 'Try a math or science club, contest or puzzle', s: 'Strong math and science skills keep many careers open.' }
   ], next: { h: 'Getting ready for Grade 8', b: 'Keep building your math, science and English skills. Option classes, clubs and activities are a great way to try something new.' } },
-  { g: 8, phase: 'Taxi', theme: 'Try new things', missions: [
+  { g: 8, phase: 'Explore', theme: 'Try new things', missions: [
     { id: 'g8_compare', t: 'Compare two careers side by side', s: 'See pay, training and what each job involves.', go: "showTab('compare')" },
     { act: 'hands_on', t: 'Try a hands-on project or a CTS / shop class', s: 'Building things shows you what you enjoy.' },
     { act: 'coding', t: 'Learn some coding or digital skills', s: 'Useful in almost every aviation and aerospace career.' },
     { act: 'talk_worker', t: 'Talk to someone who works in a career you like', s: 'Ask what they studied and what a day is like.' },
     { id: 'g8_strengths', t: 'Choose your strengths', s: 'Pick at least 3 in My Courses.', auto: function (c) { return mcPlan.strengths.length >= 3; }, go: "showTab('courses')" }
   ], next: { h: 'Getting ready for Grade 9', b: 'Grade 9 is your last year before high school. During the year you’ll learn about Grade 10 course options — a good time to think about which careers you’d like to keep open.' } },
-  { g: 9, phase: 'Line up for take-off', theme: 'Get ready for high school', missions: [
+  { g: 9, phase: 'Prepare', theme: 'Get ready for high school', missions: [
     { id: 'g9_diploma', t: 'Learn how the Alberta High School Diploma works', s: 'My Courses shows the 100-credit requirements.', go: "showTab('courses')" },
     { id: 'g9_math', t: 'Find out which math your careers ask for', s: 'Each route in My Courses lists the math it needs by Grade 12.', go: "showTab('courses')" },
     { act: 'talk_counsellor', t: 'Talk with a teacher or counsellor about Grade 10 courses', s: 'Bring your career list — it helps them help you.' },
     { id: 'g9_plan10', t: 'Plan your Grade 10 courses', s: 'Mark them as planned in My Courses.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g9_review', t: 'Ask for a pathway review', s: 'Share your plan with a teacher or counsellor for feedback.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], next: { h: 'Getting ready for Grade 10', b: 'In Grade 10 you start earning credits toward the Alberta High School Diploma (100 credits). The math and English courses you choose — for example Mathematics 10C or 10-3, English Language Arts 10-1 or 10-2 — lead to different Grade 11 and 12 courses.' } },
-  { g: 10, phase: 'Take-off', theme: 'Explore the subjects that connect to your future', missions: [
+  { g: 10, phase: 'Build foundations', theme: 'Explore the subjects that connect to your future', missions: [
     { id: 'g10_mark', t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g10_plan11', t: 'Plan your Grade 11 courses', s: 'Choose 20-level courses that lead to the ones your careers ask for.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
     { id: 'g10_rap', t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
     { id: 'g10_sch', t: 'Look through scholarships and funding', s: 'Some awards are open to high school students.', go: "showTab('scholarships')" },
     { id: 'g10_review', t: 'Ask for a pathway review', s: 'Get written feedback and next steps on your plan.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], next: { h: 'Getting ready for Grade 11', b: 'Grade 11 (20-level) courses lead to the Grade 12 (30-level) courses that many programs ask for. Check what your careers need before you choose.' } },
-  { g: 11, phase: 'Climb', theme: 'Keep your career options open', missions: [
+  { g: 11, phase: 'Plan', theme: 'Keep your career options open', missions: [
     { id: 'g11_mark', t: 'Mark your Grade 11 courses', s: 'Keep your plan up to date in My Courses.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
     { id: 'g11_plan12', t: 'Plan the Grade 12 courses your routes ask for', s: 'Completes when your plan includes every course your chosen routes list.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g11_routes', t: 'Compare routes after high school', s: 'University, college, apprenticeship or employer training.', go: "showTab('education')" },
     { id: 'g11_sch', t: 'Note scholarship deadlines', s: 'Many awards have one application round a year.', go: "showTab('scholarships')" },
     { id: 'g11_review', t: 'Ask for a pathway review', s: 'A second opinion before you choose Grade 12 courses.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], next: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your 30-level courses and apply to programs. Many programs open applications in the fall — check each program’s dates.' } },
-  { g: 12, phase: 'Final approach', theme: 'Take your next step towards your future career', missions: [
+  { g: 12, phase: 'Transition', theme: 'Take your next step towards your future career', missions: [
     { id: 'g12_courses', t: 'Plan every Grade 12 course your routes ask for', s: 'My Courses shows what each route lists.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g12_confirm', t: 'Confirm admission requirements on each program’s official page', s: 'Requirements and averages can change each year.', go: "showTab('courses')" },
     { id: 'g12_dates', t: 'Note application dates and deadlines', s: 'Add them to your calendar.', go: "showTab('education')" },
     { id: 'g12_sch', t: 'Apply for a scholarship or bursary', s: 'Check eligibility and deadlines on each official page.', go: "showTab('scholarships')" },
     { id: 'g12_apply', t: 'Apply to a program, apprenticeship or training', s: 'Your next step after high school.' }
-  ], next: { h: 'After high school', b: 'Take off into college, university, an apprenticeship, employer training or work. Your plan comes with you.' } }
+  ], next: { h: 'After high school', b: 'Your next step could be college, university, an apprenticeship, employer training or work. Your plan comes with you.' } }
 ];
 var GR_IDS = []; GR_GRADES.forEach(function (G) { G.missions.forEach(function (m) { if (m.id && !m.auto) GR_IDS.push(m.id); }); });
 var grSel = null, grJustEarned = null;
@@ -12716,8 +12716,8 @@ function grRefresh() { document.querySelectorAll('[data-gr]').forEach(function (
 function grHtml(where) { return '<div class="gr-root" data-gr="' + where + '">' + grInner(where) + '</div>'; }
 function grInner(where) {
   var e = escHtml, now = mcPlan.grade, c = grCtx();
-  if (!now) return '<div class="gr-head"><div><div class="sd-eyebrow">Grade by grade</div><h2 class="sd-h2">Your flight path through school</h2></div></div>' +
-    '<p class="fp-lead">Choose your grade in My Courses to see your missions for each grade, from Grade 7 to Grade 12.</p>' +
+  if (!now) return '<div class="gr-head"><div><div class="sd-eyebrow">Grade by grade</div><h2 class="sd-h2">Your grade-by-grade career path</h2></div></div>' +
+    '<p class="fp-lead">Choose your grade in My Courses to see your goals for each grade, from Grade 7 to Grade 12.</p>' +
     '<button class="btn-primary" type="button" style="align-self:flex-start" onclick="showTab(\'courses\')">Choose my grade</button>';
   var sel = grSel && grSel >= 7 && grSel <= 12 ? grSel : now;
   var stamps = GR_GRADES.filter(function (G) { return grProgress(G, c).full; }).length;
@@ -12726,11 +12726,10 @@ function grInner(where) {
   var nodes = GR_GRADES.map(function (G, i) {
     var pr = grProgress(G, c), cls = [G.g < now ? 'past' : G.g === now ? 'now' : 'future', pr.full ? 'full' : '', G.g === sel ? 'sel' : ''].join(' ');
     var pct = Math.round(pr.done / pr.total * 100);
-    return '<li class="' + cls + '" style="--off:' + (n - i) * step + 'px"><button type="button" onclick="grPick(' + G.g + ')" aria-pressed="' + (G.g === sel) + '" aria-label="Grade ' + G.g + ', ' + e(G.phase) + ', ' + pr.done + ' of ' + pr.total + ' missions">' +
+    return '<li class="' + cls + '" style="--off:' + (n - i) * step + 'px"><button type="button" onclick="grPick(' + G.g + ')" aria-pressed="' + (G.g === sel) + '" aria-label="Grade ' + G.g + ', ' + e(G.phase) + ', ' + pr.done + ' of ' + pr.total + ' goals">' +
       '<span class="gr-ring" style="--p:' + pct + '%"><span class="gr-num">' + (pr.full ? fpIcon('check', 18) : G.g) + '</span></span>' +
-      (G.g === now ? '<span class="gr-plane" aria-hidden="true">' + fpIcon('plane', 20) + '</span>' : '') +
       '<span class="gr-lbl">Grade ' + G.g + '</span><span class="gr-sub">' + (G.g === now ? 'You are here' : e(G.phase)) + '</span></button></li>';
-  }).join('') + '<li class="gr-dest" style="--off:0px"><div><span class="gr-ring gr-ring-dest"><span class="gr-num">' + fpIcon('plane', 18) + '</span></span><span class="gr-lbl">Take off</span><span class="gr-sub">After high school</span></div></li>';
+  }).join('') + '<li class="gr-dest" style="--off:0px"><div><span class="gr-ring gr-ring-dest"><span class="gr-num">' + fpIcon('star', 18) + '</span></span><span class="gr-lbl">Your career</span><span class="gr-sub">After high school</span></div></li>';
   var G = GR_GRADES.filter(function (x) { return x.g === sel; })[0], pr = grProgress(G, c);
   var when = sel < now ? 'An earlier stage — open any time if you’d like to revisit it.' : sel > now ? 'Coming up — a preview of what this grade holds.' : 'Your grade now.';
   var missions = G.missions.map(function (m, i) {
@@ -12743,24 +12742,24 @@ function grInner(where) {
   var earned = grJustEarned === G.g;
   var logbook = GR_GRADES.map(function (X) {
     var full = grProgress(X, c).full;
-    return '<span class="gr-stamp' + (full ? ' full' : '') + (earned && X.g === G.g ? ' pop' : '') + '" title="Grade ' + X.g + ' · ' + e(X.phase) + (full ? ' — stamp earned' : '') + '">' +
+    return '<span class="gr-stamp' + (full ? ' full' : '') + (earned && X.g === G.g ? ' pop' : '') + '" title="Grade ' + X.g + ' · ' + e(X.phase) + (full ? ' — milestone reached' : '') + '">' +
       '<span class="gr-stamp-in">' + (full ? fpIcon('check', 14) : '') + '<b>' + X.g + '</b></span><span class="gr-stamp-lbl">' + e(X.phase) + '</span></span>';
   }).join('');
-  return '<div class="gr-head"><div><div class="sd-eyebrow">Grade by grade</div><h2 class="sd-h2">Your flight path through school</h2></div>' +
-      '<span class="sd-chip neutral">' + stamps + ' of ' + n + ' logbook stamps</span></div>' +
-    '<p class="fp-lead">Each grade is a stage of your flight. Complete its missions to earn a stamp in your logbook — pick any grade to look back or ahead.</p>' +
+  return '<div class="gr-head"><div><div class="sd-eyebrow">Grade by grade</div><h2 class="sd-h2">Your grade-by-grade career path</h2></div>' +
+      '<span class="sd-chip neutral">' + stamps + ' of ' + n + ' milestones reached</span></div>' +
+    '<p class="fp-lead">Each grade is a step toward your future career. Complete its goals to reach a milestone — pick any grade to look back or ahead.</p>' +
     '<div class="gr-pathwrap"><svg class="gr-line" viewBox="0 0 100 ' + (22 + n * step + 4) + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + path.join(' ') + '"/></svg>' +
       '<ol class="gr-path" style="--cols:' + (n + 1) + '">' + nodes + '</ol></div>' +
     '<div class="gr-panel' + (sel === now ? ' is-now' : '') + '">' +
       '<div class="gr-panel-head"><div><div class="gr-kicker">Grade ' + G.g + ' · ' + e(G.phase) + '</div><h3 class="gr-theme">' + e(G.theme) + '</h3><p class="gr-when">' + when + '</p></div>' +
-        '<div class="gr-meter" role="img" aria-label="' + pr.done + ' of ' + pr.total + ' missions complete"><span style="width:' + Math.round(pr.done / pr.total * 100) + '%"></span></div>' +
-        '<div class="gr-count">' + pr.done + ' of ' + pr.total + ' missions</div></div>' +
+        '<div class="gr-meter" role="img" aria-label="' + pr.done + ' of ' + pr.total + ' goals complete"><span style="width:' + Math.round(pr.done / pr.total * 100) + '%"></span></div>' +
+        '<div class="gr-count">' + pr.done + ' of ' + pr.total + ' goals</div></div>' +
       '<ul class="gr-missions">' + missions + '</ul>' +
-      (pr.full ? '<p class="gr-earned' + (earned ? ' pop' : '') + '">' + fpIcon('check', 16) + ' Grade ' + G.g + ' stamp earned — great flying!</p>' : '') +
-      '<div class="gr-next"><div class="gr-next-h">' + fpIcon('plane', 16) + ' ' + e(G.next.h) + '</div><p>' + e(G.next.b) + '</p></div>' +
+      (pr.full ? '<p class="gr-earned' + (earned ? ' pop' : '') + '">' + fpIcon('check', 16) + ' Grade ' + G.g + ' milestone reached — well done!</p>' : '') +
+      '<div class="gr-next"><div class="gr-next-h">' + fpIcon('clock', 16) + ' ' + e(G.next.h) + '</div><p>' + e(G.next.b) + '</p></div>' +
     '</div>' +
-    '<div class="gr-logbook"><div class="gr-logbook-h">My logbook</div><div class="gr-stamps">' + logbook + '</div></div>' +
-    '<div class="sr-only" aria-live="polite">' + (earned ? 'Grade ' + G.g + ' stamp earned.' : '') + '</div>';
+    '<div class="gr-logbook"><div class="gr-logbook-h">My milestones</div><div class="gr-stamps">' + logbook + '</div></div>' +
+    '<div class="sr-only" aria-live="polite">' + (earned ? 'Grade ' + G.g + ' milestone reached.' : '') + '</div>';
 }
 
 // ── Educator view: journey, class insights and the student's flight plan ──
