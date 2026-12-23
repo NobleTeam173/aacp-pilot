@@ -819,6 +819,8 @@ video.photo-img{background:#000}
 .ind-chips{margin:0 0 8px}
 .ind-n{opacity:.6;font-weight:500;margin-left:2px}
 .ind-note{font-size:13px;color:var(--fg2);margin:0 0 18px}
+.mc-row-qual{display:block;font-size:11.5px;color:var(--fg2);margin-top:2px}
+.mc-row-qual.trade{color:var(--crimson)}
 .pathway-ind,.mc-row-ind{display:block;font-size:11.5px;color:var(--fg3);margin-top:3px;letter-spacing:.01em}
 .edu-insight-preview{background:transparent;border:1.5px dashed var(--border)}
 .edu-preview-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px}
@@ -4790,8 +4792,32 @@ const CAREER_INDUSTRIES = {
   aerospace_mfg: ['aerospace', 'defence'], aerospace_eng: ['aerospace', 'rpas', 'defence'], aviation_tech: ['aviation', 'aerospace'], space_systems: ['aerospace'],
   gas_turbine: ['aerospace', 'aviation', 'defence'], engine_mechanic: ['aviation', 'aerospace'],
   engine_component_tech: ['aerospace', 'defence'], engine_assembly_tech: ['aerospace', 'defence'],
-  eng_professional: ['aerospace', 'defence'], eng_technologist: ['aerospace', 'defence']
+  eng_professional: ['aerospace', 'defence'], eng_technologist: ['aerospace', 'defence'],
+  defence_tech: ['defence', 'aerospace'],
+  // General trades used in aerospace and defence manufacturing (not a standalone industry).
+  welder: ['aerospace', 'defence'], electrician: ['aerospace', 'defence']
 };
+// How each career is qualified, so general trade certificates are never confused with
+// aviation licences. Sources: Red Seal trades list; Transport Canada AME licensing; ALIS.
+const CAREER_QUAL = {
+  welder: { kind: 'trade', label: 'General trade certificate (Red Seal trade) — not an aviation licence',
+    note: 'Welder is a general trade: you earn an Alberta journeyperson certificate through apprenticeship, and Welder is a Red Seal trade. It is not a Transport Canada aviation licence — repairing aircraft structures is licensed separately (Aircraft Maintenance Engineer licence, S rating).',
+    sources: [ { label: 'Red Seal trades list', url: 'https://red-seal.ca/eng/trades/trades-list.shtml' },
+               { label: 'Transport Canada: AME licensing', url: 'https://tc.canada.ca/en/aviation/licensing-aircraft-maintenance-engineers-ames/obtaining-aircraft-maintenance-engineer-ame-licence/canadian-ame-licensing-general-information' } ] },
+  electrician: { kind: 'trade', label: 'General trade certificate (Red Seal trade) — not an aviation licence',
+    note: 'Electrician is a general trade: you earn an Alberta journeyperson certificate through apprenticeship, and Construction Electrician is a Red Seal trade. It does not qualify you to work on aircraft — aircraft electrical and electronic systems are avionics work, licensed by Transport Canada (Aircraft Maintenance Engineer licence, E rating).',
+    sources: [ { label: 'Red Seal trades list', url: 'https://red-seal.ca/eng/trades/trades-list.shtml' },
+               { label: 'Transport Canada: AME licensing', url: 'https://tc.canada.ca/en/aviation/licensing-aircraft-maintenance-engineers-ames/obtaining-aircraft-maintenance-engineer-ame-licence/canadian-ame-licensing-general-information' } ] },
+  defence_tech: { kind: 'diploma', label: '2-year technology diploma — technologist certification (CET) is optional',
+    note: 'Electronics engineering technologists need at least a related 2-year diploma of technology. Registering as a Certified Engineering Technologist (CET) with ASET is needed only to use that title. Some defence-industry jobs also need a Government of Canada security screening, which the employer requests through the Contract Security Program.',
+    sources: [ { label: 'ALIS: Electronics engineering technologist', url: 'https://alis.alberta.ca/occinfo/occupations-in-alberta/occupation-profiles/electronics-engineering-technologist/' },
+               { label: 'Government of Canada: security screening for government contracts', url: 'https://www.canada.ca/en/public-services-procurement/services/industrial-security/security-requirements-contracting/security-screening-government-contracts.html' } ] }
+};
+function careerQualLabel(id) {
+  if (CAREER_QUAL[id]) return CAREER_QUAL[id].label;
+  var p = (typeof PATHWAYS !== 'undefined' ? PATHWAYS : []).filter(function (x) { return x.id === id; })[0];
+  return p && p.licenceType ? 'Licence or certification: ' + p.licenceType : '';
+}
 function careerIndustries(id) { return CAREER_INDUSTRIES[id] || []; }
 function industryName(id) { var x = INDUSTRIES.filter(function (i) { return i.id === id; })[0]; return x ? x.name : ''; }
 function industryNames(id) { return careerIndustries(id).map(industryName).join(' · '); }
@@ -9551,38 +9577,6 @@ const COMPARE_CAREERS = [
     free:false,
   },
   {
-    id:'defence_systems', title:'Defence Systems Operator', sector:'Defence & Security', col:'#c0392b',
-    tagline:'Operate surveillance, UAV, and aerospace systems in the Canadian Armed Forces or defence industry.',
-    entryRequire:'CAF enlistment or defence industry clearance; relevant technical background',
-    timeToEntry:'1–3 years via CAF; 2–5 years via industry pathway',
-    trainingCost:{low:0,high:15000,note:'CAF pathway fully funded. Industry pathway varies by program.'},
-    paidPathway:'CAF: fully employer-funded training with paid salary throughout. Some defence primes sponsor technical training.',
-    education:'CAF Basic Military Training + trade training; or aerospace/electronics diploma for industry roles',
-    jobDemand:'Growing — NORAD modernization and CAF investment in autonomous systems (RPAS, ISR)',
-    jobDemandLevel:4,
-    demand_note:'NORAD SATCOM modernization, CAF RPAS acquisition, and C4ISR expansion driving demand',
-    demand_sources:'DND RPAS Strategy 2024; NACC Defence Sector Report; Public Safety Canada LMI',
-    licences:['Reliability Status / Secret Clearance','CAF trade qualifications','DND system endorsements'],
-    progression:[
-      {stage:'Basic Training / Recruit',years:'0–6 mo',cert:'BMQ',detail:'Basic Military Qualification at Borden, ON. All CAF trades.',certs:[]},
-      {stage:'Trade Qualification',years:'6–18 mo',cert:'Trade cert',detail:'Technical trade training at RCAF / Army / Navy trade school.',certs:[]},
-      {stage:'Systems Operator',years:'1–5 yrs',cert:'Platform endorsement',detail:'Qualified on specific aircraft, sensor, or surveillance platform.',certs:[]},
-      {stage:'Senior Operator / Supervisor',years:'5–10 yrs',cert:'TS clearance',detail:'Supervisory authority; possibly TS clearance for sensitive platforms.',certs:[]},
-      {stage:'Systems / Program Specialist',years:'10+ yrs',cert:'Program management',detail:'Technical authority, acquisition support, or civilian transition.',certs:[]},
-    ],
-    entryRoutes:[
-      {route:'CAF Regular Force Enlistment',duration:'1–3 yrs to trade-qualified',cost:'Fully funded',funded:true,note:'Most direct. Paid training, salary, benefits throughout. 3–9 yr initial service commitment.'},
-      {route:'CAF Reserve Force',duration:'2–4 yrs part-time',cost:'Partially funded',funded:true,note:'Part-time commitment with trade qualification. Flexible alongside civilian education.'},
-      {route:'Defence Industry (Civilian)',duration:'2–5 yrs',cost:'$10K–$15K',funded:false,note:'Electronics diploma + clearance sponsorship by L3, Thales, MDA, CAE, or Rheinmetall.'},
-    ],
-    salary:{entry:58000,year5:84000,year10:112000,senior:150000},
-    cum10:900000,
-    roi:{cost:0,breakEven:0},
-    regions:{AB:{entry:58000,y10:112000},BC:{entry:60000,y10:115000},ON:{entry:62000,y10:120000},QC:{entry:56000,y10:108000}},
-    salaryNote:'CAF Regular Force pay scales (DCBA collective agreement, public). NCM trades entry: ~$54–68K depending on trade. Senior NCM / civilian equivalent: $95–130K. Source: Treasury Board of Canada; DND Public Accounts; Job Bank Canada NOC 44201.',
-    free:false,
-  },
-  {
     id:'space_systems', title:'Space Systems Analyst', sector:'Aerospace & Technology', col:'#00bcd4',
     tagline:"Support satellite operations, mission planning, and space systems engineering for Canada's growing new space sector.",
     entryRequire:"Bachelor's in Engineering, Physics, or Computer Science; clearance for government roles",
@@ -10663,11 +10657,12 @@ var MC_SUBJECT_NAMES = { ela: 'English Language Arts', math: 'Mathematics', sci:
 var MC_SECTORS = INDUSTRIES.map(function (i) { return { id: i.id, name: i.name }; }).concat([{ id: 'other', name: 'Other careers you chose' }]);
 var MC_EXTRA_CAREERS = [
   { id: 'eng_professional', sector: 'engineering', title: 'Professional Engineer', blurb: 'Mechanical, civil, electrical and other engineering degrees.' },
+  { id: 'defence_tech', sector: 'engineering', title: 'Defence Systems Technician (Electronics)', blurb: 'Build, test and repair electronic systems for companies that make and support aerospace and defence equipment; 2-year diploma.' },
   { id: 'eng_technologist', sector: 'engineering', title: 'Engineering Technologist (Mechanical)', blurb: 'Hands-on design, testing and analysis with a 2-year diploma.' },
   { id: 'registered_nurse', sector: 'healthcare', title: 'Registered Nurse', blurb: 'Plan, deliver and coordinate patient care; 4-year degree.' },
   { id: 'practical_nurse', sector: 'healthcare', title: 'Licensed Practical Nurse', blurb: 'Provide nursing care as part of a health team; college diploma.' },
-  { id: 'electrician', sector: 'trades', title: 'Electrician', blurb: 'Install and maintain electrical systems; 4-period apprenticeship.' },
-  { id: 'welder', sector: 'trades', title: 'Welder', blurb: 'Join and cut metal for construction and industry; 3-period apprenticeship.' },
+  { id: 'electrician', sector: 'trades', title: 'Electrician', blurb: 'Install and maintain electrical systems in buildings and facilities, including aerospace and defence manufacturing sites; 4-period apprenticeship.' },
+  { id: 'welder', sector: 'trades', title: 'Welder', blurb: 'Join and cut metal parts, including in aerospace and defence manufacturing; 3-period apprenticeship.' },
   { id: 'millwright', sector: 'trades', title: 'Industrial Mechanic (Millwright)', blurb: 'Install and repair industrial machinery; 4-period apprenticeship.' },
   { id: 'auto_tech', sector: 'trades', title: 'Automotive Service Technician', blurb: 'Diagnose and repair vehicles; 4-period apprenticeship.' },
   { id: 'heavy_equipment_tech', sector: 'trades', title: 'Heavy Equipment Technician', blurb: 'Maintain construction, farm and mining equipment; 4-period apprenticeship.' }
@@ -10684,6 +10679,8 @@ var MC_CAREER_FACTS = {
   eng_professional: { profile: 'mechanical-engineer', occ: 'Mechanical engineer', salary: '$103,650 average salary ($50.41/hr)', outlook: 'Cold', employed: '8,685',
     cost: [ { text: 'University of Calgary Schulich School of Engineering: $963.03 per 3-unit course (domestic, 2026–27).', url: 'https://calendar.ucalgary.ca/pages/b15b7e973a234197aded0daf61f34b9a' },
             { text: 'University of Alberta: estimate costs with the university’s cost calculator.', url: 'https://costcalculator.registrar.ualberta.ca/costcalculator/' } ] },
+  defence_tech: { profile: 'electronics-engineering-technologist', occ: 'Electronics engineering technologist (NOC 22310)', salary: '$88,459 average salary ($42.93/hr)', outlook: 'Balanced', employed: '4,960',
+    cost: [ { text: 'SAIT lists diploma tuition per credit in its domestic fee table.', url: 'https://www.sait.ca/tuition-and-financial-aid/tuition-and-fees/domestic-fee-table' } ] },
   eng_technologist: { profile: 'mechanical-engineering-technologist', occ: 'Mechanical engineering technologist', salary: '$89,221 average salary ($43.18/hr)', outlook: 'Balanced', employed: '3,125',
     cost: [ { text: 'SAIT: $231 per credit (domestic, 2026/27).', url: 'https://www.sait.ca/tuition-and-financial-aid/tuition-and-fees/domestic-fee-table' } ] },
   registered_nurse: { profile: 'registered-nurse', occ: 'Registered nurse', salary: '$73,823 average salary ($47.38/hr)', outlook: 'Hot', employed: '43,880',
@@ -10732,6 +10729,7 @@ var MC_CAREER_TOPICS = {
   engine_assembly_tech: ['hands_on', 'math'],
   eng_professional: ['math', 'science', 'tech'],
   eng_technologist: ['math', 'tech', 'hands_on'],
+  defence_tech: ['tech', 'math', 'science', 'hands_on'],
   registered_nurse: ['helping', 'science', 'communication'],
   practical_nurse: ['helping', 'science', 'communication'],
   electrician: ['hands_on', 'math', 'tech'],
@@ -10766,7 +10764,7 @@ var MC_TRADE_ALTS = [
 var MC_TRADE_CHECK_NOTE = 'Trade Secrets lists these minimums. It doesn’t say whether a different course at the same or a higher level (e.g. Math 20-1 instead of Math 20-3) is accepted — confirm with Alberta Apprenticeship and Industry Training.';
 function mcTrade(id, careerId, name, reqs, periods) {
   return { id: id, type: 'apprenticeship', name: name + ' apprenticeship', inst: 'Alberta Apprenticeship and Industry Training', careers: [careerId],
-    routes: [{ reqs: reqs }], notes: [periods + ' periods of classroom instruction plus on-the-job training.', MC_TRADE_CHECK_NOTE],
+    routes: [{ reqs: reqs }], notes: [periods + ' periods of classroom instruction plus on-the-job training.', MC_TRADE_CHECK_NOTE].concat(CAREER_QUAL[careerId] ? [CAREER_QUAL[careerId].note] : []),
     recommended: [{ text: 'For the Registered Apprenticeship Program in high school: HCS3010 Workplace Safety Practices and Career Internship 10 are recommended (HCS3000 is required for RAP).', url: MC_RAP.url }],
     alts: MC_TRADE_ALTS, url: 'https://tradesecrets.alberta.ca/trades-in-alberta/profiles/' + id.split('_').pop() + '/' };
 }
@@ -10808,6 +10806,11 @@ var MC_PROGRAMS = [
     notes: ['SAIT asks for one Grade 12 science course but doesn’t list which; Alberta’s Grade 12 sciences (Biology 30, Chemistry 30, Physics 30, Science 30) are counted here — confirm your course with SAIT.', 'Applicants must also demonstrate English language proficiency.'],
     url: 'https://www.sait.ca/programs-and-courses/certificates/gas-turbine-technician' },
 
+  { id: 'sait_eet', type: 'college', name: 'Electronics Engineering Technology (diploma)', inst: 'SAIT', careers: ['defence_tech'],
+    routes: [ { reqs: [ { any: ['math30_1', 'math30_2'], minText: '60% in Mathematics 30-1 or 75% in Mathematics 30-2' }, { any: ['ela30_1', 'ela30_2'], min: 60 }, { any: ['phys20'], min: 60 } ] } ],
+    notes: ['Applicants must also demonstrate English language proficiency. Two-year diploma.',
+            'Some defence-industry jobs also need a Government of Canada security screening, which the employer requests through the Contract Security Program.'],
+    url: 'https://www.sait.ca/programs-and-courses/diplomas/electronics-engineering-technology' },
   { id: 'sait_met', type: 'college', name: 'Mechanical Engineering Technology (diploma)', inst: 'SAIT', careers: ['eng_technologist'],
     routes: [
       { name: 'With Physics 20 + Chemistry 20', reqs: [ { any: ['math30_1', 'math30_2'], minText: '60% in Mathematics 30-1 or 75% in Mathematics 30-2' }, { any: ['ela30_1', 'ela30_2'], min: 60 }, { any: ['phys20'], min: 60 }, { any: ['chem20'], min: 60 } ] },
@@ -11233,7 +11236,8 @@ function mcCareerListHtml() {
         '<span class="mc-row-check" aria-hidden="true">' + (on ? '✓' : '+') + '</span>' +
         '<span class="mc-row-text"><span class="mc-row-title">' + (isSug ? '<span class="mc-star" aria-hidden="true">★</span> ' : '') + mcEsc(c.title) + (isSug ? '<span class="mc-sr"> (suggested)</span>' : '') + '</span>' +
         (c.blurb ? '<span class="mc-row-blurb">' + mcEsc(c.blurb) + '</span>' : '') +
-        (c.industries.length ? '<span class="mc-row-ind">' + mcEsc(c.industries.map(industryName).join(' · ')) + '</span>' : '') + '</span></button>';
+        (c.industries.length ? '<span class="mc-row-ind">' + mcEsc(c.industries.map(industryName).join(' · ')) + '</span>' : '') +
+        (careerQualLabel(c.id) ? '<span class="mc-row-qual' + (CAREER_QUAL[c.id] && CAREER_QUAL[c.id].kind === 'trade' ? ' trade' : '') + '">' + mcEsc(careerQualLabel(c.id)) + '</span>' : '') + '</span></button>';
     }).join('');
     var more = list.length > limit ? '<button type="button" class="mc-link-btn" onclick="mcExpandSector(\'' + sec.id + '\')">Show all ' + list.length + ' ' + mcEsc(sec.name) + ' careers</button>'
       : (mcExpandedSectors[sec.id] && !q && mcSectorFilter !== sec.id && list.length > MC_LIST_PREVIEW ? '<button type="button" class="mc-link-btn" onclick="mcExpandSector(\'' + sec.id + '\')">Show fewer</button>' : '');

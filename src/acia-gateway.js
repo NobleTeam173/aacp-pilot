@@ -71,6 +71,7 @@ const ALIASES = {
   engine_mechanic: ['aircraft engine mechanic', 'engine mechanic', 'jet engine mechanic', 'engine overhaul'],
   engine_component_tech: ['engine component technician', 'engine component', 'component technician', 'component repair'],
   engine_assembly_tech: ['engine assembly technician', 'engine assembly', 'engine assembler', 'engine build'],
+  defence_tech: ['defence systems technician', 'defense systems technician', 'defence technician', 'defense technician', 'electronics technologist', 'electronics technician', 'electronics engineering'],
   dispatcher: ['dispatcher', 'flight dispatch', 'dispatch'], space_systems: ['space', 'satellite', 'astronaut', 'rocket'],
   eng_professional: ['engineer', 'engineering', 'mechanical engineer', 'civil engineer', 'electrical engineer'],
   eng_technologist: ['technologist', 'engineering technologist'], registered_nurse: ['nurse', 'nursing', 'registered nurse', 'rn'],
@@ -167,6 +168,8 @@ function kbAnswer(intent, careerId, ageBand) {
       let s = `**${title}**\n${what}`;
       if (av?.licenceType) s += `\n\nLicensing: ${av.licenceType} (${av.licenceSource}).`;
       if (av?.education) s += `\nTraining: ${av.education}.`;
+      const q = (KB.careerQual || {})[careerId];
+      if (q) { s += `\n\n${q.note}`; for (const x of q.sources || []) cites.push({ label: x.label, url: x.url }); }
       s += `\n\nYou can ask me about pay, training, high school courses or how to get started.`;
       return out(s);
     }

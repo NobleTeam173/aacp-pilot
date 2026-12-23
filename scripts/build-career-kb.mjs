@@ -33,10 +33,11 @@ function sliceRange(fromMarker, toDeclMarker) {
 const src = [
   sliceDecl('const INDUSTRIES = ['),
   sliceDecl('const CAREER_INDUSTRIES = {'),
+  sliceDecl('const CAREER_QUAL = {'),
   sliceDecl('const PATHWAYS = ['),
   sliceDecl('const COMPARE_CAREERS = ['),
   sliceRange('var MC_CHECKED =', 'var MC_PROGRAMS = ['),
-  'this.__kb = { INDUSTRIES, CAREER_INDUSTRIES, PATHWAYS, COMPARE_CAREERS, MC_CHECKED, MC_FACTS_CHECKED, MC_COURSES, MC_SUBJECT_NAMES, MC_SECTORS, MC_EXTRA_CAREERS, MC_CAREER_FACTS, MC_ALIS, MC_TYPES, MC_PROGRAMS };',
+  'this.__kb = { INDUSTRIES, CAREER_INDUSTRIES, CAREER_QUAL, PATHWAYS, COMPARE_CAREERS, MC_CHECKED, MC_FACTS_CHECKED, MC_COURSES, MC_SUBJECT_NAMES, MC_SECTORS, MC_EXTRA_CAREERS, MC_CAREER_FACTS, MC_ALIS, MC_TYPES, MC_PROGRAMS };',
 ].join('\n');
 const ctx = {};
 vm.createContext(ctx);
@@ -50,6 +51,7 @@ const kb = {
   sectors: plain(k.MC_SECTORS),
   industries: plain(k.INDUSTRIES),        // the four priority industries ACIA™ covers
   careerIndustries: plain(k.CAREER_INDUSTRIES), // career id → industries; no entry = outside scope
+  careerQual: plain(k.CAREER_QUAL),       // trade vs aviation licence vs diploma, with sources
   subjects: plain(k.MC_SUBJECT_NAMES),
   routeTypes: plain(k.MC_TYPES),
   aviation: plain(k.PATHWAYS),            // 15 aviation & aerospace pathways (Transport Canada etc.)
