@@ -17438,10 +17438,12 @@ async function handleAdminNavigatorStats(request, user, env) {
   const one = (sql, ...a) => db.prepare(sql).bind(...a).first().then(r => Number(r?.n || 0)).catch(() => 0);
   const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
   await ensureNavEducatorTables(db);
-  const eduRows = await q(`SELECT CASE WHEN v.status IN ('verified','declined') THEN v.status WHEN p.created_at IS NULL OR p.created_at < ? THEN 'legacy' ELSE 'pending' END AS k, COUNT(*) AS n
-      FROM navigator_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN navigator_educator_verification v ON v.user_id = p.user_id
-      WHERE p.navigator_role IN ('teacher','advisor') AND u.role IN (${R}) AND u.status <> 'deleted'
-      GROUP BY CASE WHEN v.status IN ('verified','declined') THEN v.status WHEN p.created_at IS NULL OR p.created_at < ? THEN 'legacy' ELSE 'pending' END`, NAV_EDUCATOR_VERIFY_FROM, NAV_EDUCATOR_VERIFY_FROM);
+  // Status worked out once per row, then counted (Postgres won't GROUP BY an expression holding a parameter).
+  const eduRows = await q(`SELECT k, COUNT(*) AS n FROM (
+      SELECT CASE WHEN v.status IN ('verified','declined') THEN v.status WHEN p.created_at IS NULL OR p.created_at < ? THEN 'legacy' ELSE 'pending' END AS k
+        FROM navigator_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN navigator_educator_verification v ON v.user_id = p.user_id
+       WHERE p.navigator_role IN ('teacher','advisor') AND u.role IN (${R}) AND u.status <> 'deleted') t
+      GROUP BY k`, NAV_EDUCATOR_VERIFY_FROM);
   const [total, new30, verified, byType, plans, paid, canceled30, shares, reviews, interests] = await Promise.all([
     one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted'`),
     one(`SELECT COUNT(*) AS n FROM users WHERE role IN (${R}) AND status <> 'deleted' AND created_at > ?`, since30),
