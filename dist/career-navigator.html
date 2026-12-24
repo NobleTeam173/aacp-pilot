@@ -1297,6 +1297,7 @@ body:not([data-role="teacher"]):not([data-role="advisor"]) .tab-panel{padding-bo
 .mc-group-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
 .mc-course{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);flex-wrap:wrap}
 .mc-course-name{font-size:14px;color:var(--fg)}
+.mc-course-name small.mc-prereq{display:block;margin-left:0;font-size:11px;color:var(--fg3);margin-top:2px;font-weight:400}
 .mc-course-name small{color:var(--fg3);margin-left:6px}
 .mc-seg{display:inline-flex;border:1px solid var(--border2);border-radius:var(--radius-sm);overflow:hidden}
 .mc-seg button{background:transparent;border:0;color:var(--fg2);padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit}
@@ -3845,6 +3846,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
         <span>Province</span>
         <select id="mcProvince" onchange="mcSet('province', this.value)">
           <option value="AB">Alberta</option>
+          <option value="ON">Ontario</option>
           <option value="" disabled>Other provinces — coming soon</option>
         </select>
       </label>
@@ -6559,7 +6561,7 @@ function navPlanHtml(v) {
     var c = v.coursePlan;
     h += '<h4>Course plan</h4>';
     if (c) {
-      h += '<p class="share-meta" style="margin:0 0 6px">' + (c.grade ? 'Grade ' + c.grade : 'Grade not set') + (c.province === 'AB' ? ' · Alberta' : '') + (v.coursePlanUpdatedAt ? ' · updated ' + escHtml(navShareDate(v.coursePlanUpdatedAt)) : '') + '</p>';
+      h += '<p class="share-meta" style="margin:0 0 6px">' + (c.grade ? 'Grade ' + c.grade : 'Grade not set') + (c.province === 'AB' ? ' · Alberta' : c.province === 'ON' ? ' · Ontario' : '') + (v.coursePlanUpdatedAt ? ' · updated ' + escHtml(navShareDate(v.coursePlanUpdatedAt)) : '') + '</p>';
       var taken = [], planned = [];
       Object.keys(c.courses || {}).forEach(function (k) {
         var nm = (typeof MC_COURSE_BY_ID !== 'undefined' && MC_COURSE_BY_ID[k]) ? MC_COURSE_BY_ID[k].name : k;
@@ -11225,7 +11227,7 @@ var MC_ACTIVITIES = [
   { id: 'design_activity', label: 'Try a science or engineering design activity' },
   { id: 'coding', label: 'Learn some coding or digital skills' },
   { id: 'aviation_learn', label: 'Learn how aircraft and airports work' },
-  { id: 'hands_on', label: 'Try a hands-on project or a CTS / shop class' },
+  { id: 'hands_on', label: 'Try a hands-on project or a shop or technology class' },
   { id: 'health_learn', label: 'Learn about health careers (e.g. a first aid course)' },
   { id: 'talk_counsellor', label: 'Talk with a teacher or school counsellor about Grade 10 courses' },
   { id: 'talk_worker', label: 'Talk to someone who works in a career you like' }
@@ -11377,6 +11379,102 @@ var MC_DIPLOMA = {
 // ── State ─────────────────────────────────────────────────────────
 // interests = "what I enjoy"; strengths = "what I'm good at". Kept separate on purpose:
 // a student can enjoy something before feeling confident in it.
+// ── Ontario (first step: career-related courses only) ─────────────────
+// Every course, type and prerequisite is from the Ontario Ministry of Education's Curriculum and
+// Resources site (Course Descriptions and Prerequisites, updated August 2026), checked MC_ON_CHECKED.
+// No Ontario programs or OSSD checklist yet — those come in later steps, each verified first.
+// prereqText is the Ministry's wording; prereq is set only when there's one earlier course in this list.
+var MC_ON_CHECKED = '2026-12-24';
+var MC_ON_SRC = 'https://www.dcp.edu.gov.on.ca/en/course-descriptions-and-prerequisites/';
+function mcOn(code, name, grade, type, prereqText, prereq, any) {
+  return { id: 'on_' + code.toLowerCase(), code: code, name: name + ' (' + code + ')', level: grade, lvl: grade, type: type, prereqText: prereqText,
+    prereq: prereq ? 'on_' + prereq : null, prereqAny: (any || (prereq ? [prereq] : [])).map(function (c) { return 'on_' + c; }) };
+}
+var MC_COURSES_ON = [
+  { group: 'English', src: 'english', items: [
+    mcOn('ENL1W', 'English', 9, 'De-streamed', 'None'),
+    mcOn('ENG2D', 'English', 10, 'Academic', 'Grade 9 English, De-streamed (2023), or Grade 9 English, Academic (2007)', 'ENL1W'),
+    mcOn('ENG2P', 'English', 10, 'Applied', 'Grade 9 English, De-streamed (2023), or Grade 9 English, Academic (2007)', 'ENL1W'),
+    mcOn('ENG3U', 'English', 11, 'University Preparation', 'Grade 10 English, Academic', 'ENG2D'),
+    mcOn('ENG3C', 'English', 11, 'College Preparation', 'Grade 10 English, Applied', 'ENG2P'),
+    mcOn('ENG3E', 'English', 11, 'Workplace Preparation', 'Grade 10 English, Applied', 'ENG2P'),
+    mcOn('ENG4U', 'English', 12, 'University Preparation', 'Grade 11 English, University Preparation', 'ENG3U'),
+    mcOn('ENG4C', 'English', 12, 'College Preparation', 'Grade 11 English, College Preparation', 'ENG3C'),
+    mcOn('ENG4E', 'English', 12, 'Workplace Preparation', 'Grade 11 English, Workplace Preparation', 'ENG3E'),
+    mcOn('EBT4O', 'Business and Technological Communication', 12, 'Open', 'Grade 11 English, University, College, or Workplace Preparation', null, ['ENG3U', 'ENG3C', 'ENG3E'])
+  ]},
+  { group: 'Mathematics', src: 'mathematics', items: [
+    mcOn('MTH1W', 'Mathematics', 9, 'De-streamed', 'None'),
+    mcOn('MPM2D', 'Principles of Mathematics', 10, 'Academic', 'Grade 9 Mathematics, De-streamed (2021), or Grade 9 Principles of Mathematics, Academic (2005)', 'MTH1W'),
+    mcOn('MFM2P', 'Foundations of Mathematics', 10, 'Applied', 'Grade 9 Mathematics, De-streamed (2021), or Grade 9 Foundations of Mathematics, Applied (2005)', 'MTH1W'),
+    mcOn('MCR3U', 'Functions', 11, 'University Preparation', 'Principles of Mathematics, Grade 10, Academic', 'MPM2D'),
+    mcOn('MCF3M', 'Functions and Applications', 11, 'University/College Preparation', 'Principles of Mathematics, Grade 10, Academic, or Foundations of Mathematics, Grade 10, Applied', null, ['MPM2D', 'MFM2P']),
+    mcOn('MBF3C', 'Foundations for College Mathematics', 11, 'College Preparation', 'Foundations of Mathematics, Grade 10, Applied', 'MFM2P'),
+    mcOn('MEL3E', 'Mathematics for Work and Everyday Life', 11, 'Workplace Preparation', 'Grade 9 Mathematics, De-streamed (2021), or Principles of Mathematics, Grade 9, Academic, or Foundations of Mathematics, Grade 9, Applied, or a Grade 10 Mathematics LDCC (locally developed compulsory credit) course', 'MTH1W'),
+    mcOn('MHF4U', 'Advanced Functions', 12, 'University Preparation', 'Functions, Grade 11, University Preparation, or Mathematics for College Technology, Grade 12, College Preparation', null, ['MCR3U', 'MCT4C']),
+    mcOn('MCV4U', 'Calculus and Vectors', 12, 'University Preparation', 'Advanced Functions, Grade 12, University Preparation, must be taken prior to or concurrently with Calculus and Vectors', 'MHF4U'),
+    mcOn('MDM4U', 'Mathematics of Data Management', 12, 'University Preparation', 'Functions, Grade 11, University Preparation, or Functions and Applications, Grade 11, University/College Preparation', null, ['MCR3U', 'MCF3M']),
+    mcOn('MCT4C', 'Mathematics for College Technology', 12, 'College Preparation', 'Functions and Applications, Grade 11, University/College Preparation, or Functions, Grade 11, University Preparation', null, ['MCF3M', 'MCR3U']),
+    mcOn('MAP4C', 'Foundations for College Mathematics', 12, 'College Preparation', 'Foundations for College Mathematics, Grade 11, College Preparation, or Functions and Applications, Grade 11, University/College Preparation', null, ['MBF3C', 'MCF3M']),
+    mcOn('MEL4E', 'Mathematics for Work and Everyday Life', 12, 'Workplace Preparation', 'Mathematics for Work and Everyday Life, Grade 11, Workplace Preparation', 'MEL3E')
+  ]},
+  { group: 'Science', src: 'science', items: [
+    mcOn('SNC1W', 'Science', 9, 'De-streamed', 'None'),
+    mcOn('SNC2D', 'Science', 10, 'Academic', 'Grade 9 Science', 'SNC1W'),
+    mcOn('SNC2P', 'Science', 10, 'Applied', 'Grade 9 Science', 'SNC1W'),
+    mcOn('SPH3U', 'Physics', 11, 'University Preparation', 'Grade 10 Science, Academic', 'SNC2D'),
+    mcOn('SPH4U', 'Physics', 12, 'University Preparation', 'Grade 11 Physics, University Preparation', 'SPH3U'),
+    mcOn('SPH4C', 'Physics', 12, 'College Preparation', 'Grade 10 Science, Academic or Applied', null, ['SNC2D', 'SNC2P']),
+    mcOn('SCH3U', 'Chemistry', 11, 'University Preparation', 'Grade 10 Science, Academic', 'SNC2D'),
+    mcOn('SCH4U', 'Chemistry', 12, 'University Preparation', 'Grade 11 Chemistry, University Preparation', 'SCH3U'),
+    mcOn('SCH4C', 'Chemistry', 12, 'College Preparation', 'Grade 10 Science, Academic or Applied', null, ['SNC2D', 'SNC2P']),
+    mcOn('SES4U', 'Earth and Space Science', 12, 'University Preparation', 'Grade 10 Science, Academic', 'SNC2D'),
+    mcOn('SNC4M', 'Science', 12, 'University/College Preparation', 'Grade 10 Science, Academic, or any Grade 11 university, university/college, or college preparation course in science', null, ['SNC2D', 'SPH3U', 'SCH3U'])
+  ]},
+  { group: 'Computer Studies', src: 'computer-studies', items: [
+    mcOn('ICD2O', 'Digital Technology and Innovations in the Changing World', 10, 'Open', 'None'),
+    mcOn('ICS3U', 'Introduction to Computer Science', 11, 'University Preparation', 'None'),
+    mcOn('ICS3C', 'Introduction to Computer Programming', 11, 'College Preparation', 'None'),
+    mcOn('ICS4U', 'Computer Science', 12, 'University Preparation', 'Introduction to Computer Science, Grade 11, University Preparation', 'ICS3U'),
+    mcOn('ICS4C', 'Computer Programming', 12, 'College Preparation', 'Introduction to Computer Programming, Grade 11, College Preparation', 'ICS3C')
+  ]},
+  { group: 'Technological Education', src: 'tech-ed', items: [
+    mcOn('TAS1O', 'Technology and the Skilled Trades', 9, 'Open', 'None'),
+    mcOn('TAS2O', 'Technology and the Skilled Trades', 10, 'Open', 'None'),
+    mcOn('TTJ3C', 'Transportation Technology', 11, 'College Preparation', 'None'),
+    mcOn('TTJ4C', 'Transportation Technology', 12, 'College Preparation', 'Transportation Technology, Grade 11, College Preparation', 'TTJ3C'),
+    mcOn('TTJ4E', 'Transportation Technology: Vehicle Maintenance', 12, 'Workplace Preparation', 'None'),
+    mcOn('TEJ3M', 'Computer Engineering Technology', 11, 'University/College Preparation', 'None'),
+    mcOn('TEJ4M', 'Computer Engineering Technology', 12, 'University/College Preparation', 'Computer Engineering Technology, Grade 11, University/College Preparation', 'TEJ3M'),
+    mcOn('TDJ3M', 'Technological Design', 11, 'University/College Preparation', 'None'),
+    mcOn('TDJ4M', 'Technological Design', 12, 'University/College Preparation', 'Technological Design, Grade 11, University/College Preparation', 'TDJ3M'),
+    mcOn('TMJ3M', 'Manufacturing Engineering Technology', 11, 'University/College Preparation', 'None'),
+    mcOn('TMJ4M', 'Manufacturing Engineering Technology', 12, 'University/College Preparation', 'Manufacturing Engineering Technology, Grade 11, University/College Preparation', 'TMJ3M'),
+    mcOn('TMJ3C', 'Manufacturing Technology', 11, 'College Preparation', 'None'),
+    mcOn('TMJ4C', 'Manufacturing Technology', 12, 'College Preparation', 'Manufacturing Technology, Grade 11, College Preparation', 'TMJ3C')
+  ]}
+];
+MC_COURSES_ON.forEach(function (g) { var sj = { 'English': 'ela', 'Mathematics': 'math', 'Science': 'sci', 'Computer Studies': 'cs', 'Technological Education': 'tech' }[g.group];
+  g.items.forEach(function (c) { c.subj = sj; c.src = g.src; MC_COURSE_BY_ID[c.id] = c; }); });
+var MC_COURSES_AB = MC_COURSES, MC_PROGRAMS_AB = MC_PROGRAMS, MC_DIPLOMA_AB = MC_DIPLOMA;
+var MC_PROVINCES = { AB: 'Alberta', ON: 'Ontario' };
+function mcIsOn() { return mcPlan.province === 'ON'; }
+function mcProvName() { return MC_PROVINCES[mcPlan.province] || 'Alberta'; }
+function mcCourseProvince(id) { return id.indexOf('on_') === 0 ? 'ON' : 'AB'; }
+// Ontario has no verified programs or diploma checklist yet, so career matching shows none.
+function mcApplyProvince() {
+  var on = mcIsOn();
+  MC_COURSES = on ? MC_COURSES_ON : MC_COURSES_AB;
+  MC_PROGRAMS = on ? [] : MC_PROGRAMS_AB;
+  MC_DIPLOMA = on ? { reqs: [], other: [] } : MC_DIPLOMA_AB;
+}
+function mcOnNoteHtml(what) {
+  return '<div class="mc-note" style="margin:0 0 10px">' + what + '</div>';
+}
+function mcOnSourceHtml() {
+  return '<div class="mc-source">Source: Ontario Ministry of Education, <a href="' + MC_ON_SRC + 'mathematics" target="_blank" rel="noopener">Course Descriptions and Prerequisites</a> (updated August 2026) · checked ' + MC_ON_CHECKED + '. Your school decides which courses it offers.</div>';
+}
+
 var mcPlan = { province: 'AB', grade: null, careers: [], courses: {}, interests: [], strengths: [], activities: [], missions: [], milestones: [] };
 var mcLoaded = false, mcLoading = null, mcSaveTimer = null;
 var mcStage = null, mcStageChosen = false;
@@ -11409,10 +11507,11 @@ function mcNormalize(p) {
   p = p || {};
   var known = {}; mcAllCareers().forEach(function (c) { known[c.id] = 1; });
   var courses = {};
-  Object.keys(p.courses || {}).forEach(function (k) { if (MC_COURSE_BY_ID[k] && (p.courses[k] === 'taken' || p.courses[k] === 'planned')) courses[k] = p.courses[k]; });
+  var prov = p.province === 'ON' ? 'ON' : 'AB';
+  Object.keys(p.courses || {}).forEach(function (k) { if (MC_COURSE_BY_ID[k] && mcCourseProvince(k) === prov && (p.courses[k] === 'taken' || p.courses[k] === 'planned')) courses[k] = p.courses[k]; });
   var sIds = MC_STRENGTHS.map(function (s) { return s.id; }), aIds = MC_ACTIVITIES.map(function (a) { return a.id; });
   return {
-    province: 'AB',
+    province: prov,
     grade: [7, 8, 9, 10, 11, 12].indexOf(Number(p.grade)) >= 0 ? Number(p.grade) : null,
     careers: (p.careers || []).filter(function (c) { return known[c]; }),
     courses: courses,
@@ -11477,7 +11576,17 @@ function mcSet(key, value) {
     // Step numbers mean different things in the two flows, so restart at step 1 when the flow changes.
     if (!mcStageChosen || wasCourseFirst !== mcCourseFirst()) mcStage = mcDefaultStage();
   }
-  if (key === 'province') mcPlan.province = 'AB';
+  if (key === 'province') {
+    var next = value === 'ON' ? 'ON' : 'AB';
+    if (next !== mcPlan.province) {
+      var other = Object.keys(mcPlan.courses).filter(function (k) { return mcCourseProvince(k) !== next; });
+      if (other.length && !confirm('Switch to ' + MC_PROVINCES[next] + '? The ' + other.length + ' ' + mcProvName() + ' course' + (other.length > 1 ? 's' : '') + ' you marked will be cleared. Your careers and everything else stay.')) {
+        var sel = document.getElementById('mcProvince'); if (sel) sel.value = mcPlan.province; return;
+      }
+      other.forEach(function (k) { delete mcPlan.courses[k]; });
+      mcPlan.province = next; mcStage = mcDefaultStage();
+    }
+  }
   mcSave(); mcRender();
 }
 function mcToggleList(list, id) { var i = mcPlan[list].indexOf(id); if (i >= 0) mcPlan[list].splice(i, 1); else mcPlan[list].push(id); mcSave(); mcRender(); }
@@ -11544,7 +11653,11 @@ function mcMissingChain(id) {
   // Earlier courses still to take, stopping at the first one already marked
   // (having ELA 20-1 means ELA 10-1 is done too).
   var chain = []; var c = MC_COURSE_BY_ID[id];
-  while (c && c.prereq) { c = MC_COURSE_BY_ID[c.prereq]; if (!c || mcPlan.courses[c.id]) break; chain.unshift(c); }
+  while (c && (c.prereq || (c.prereqAny && c.prereqAny.length))) {
+    if (c.prereqAny && c.prereqAny.some(function (x) { return mcPlan.courses[x]; })) break;
+    if (!c.prereq) break;
+    c = MC_COURSE_BY_ID[c.prereq]; if (!c || mcPlan.courses[c.id]) break; chain.unshift(c);
+  }
   return chain;
 }
 function mcProgramsFor(careerId) { return MC_PROGRAMS.filter(function (p) { return p.careers.indexOf(careerId) >= 0; }); }
@@ -11559,8 +11672,10 @@ function mcNeutral() { return mcExploring() && mcMarkedCount() === 0; }
 // ── Rendering ─────────────────────────────────────────────────────
 function mcRender() {
   var panel = document.getElementById('tab-courses'); if (!panel) return;
+  mcApplyProvince();
   if (!mcStage) mcStage = mcDefaultStage();
   var g = document.getElementById('mcGrade'); if (g) g.value = mcPlan.grade ? String(mcPlan.grade) : '';
+  var pv = document.getElementById('mcProvince'); if (pv) pv.value = mcPlan.province;
   var mode = document.getElementById('mcModeNote');
   var stageMsg = mcPlan.grade && typeof SD_STAGE !== 'undefined' && SD_STAGE ? SD_STAGE[sdStage(mcPlan.grade)] : null;
   if (mode) mode.textContent = mcPlan.grade === null ? 'Choose your grade to tailor the plan.' :
@@ -11675,11 +11790,14 @@ function mcRenderStages() {
 // Course-first step 1: mark courses, check the diploma, then see careers.
 function mcCoursesFirstHtml() {
   var n = mcMarkedCount(), open = n ? mcCourseResults().filter(function (r) { return r.group === 'open'; }).length : 0;
-  return mcPlanSummaryHtml() + mcSection('My high school courses', mcCoursesHtml(), 'Mark the Alberta courses you’ve taken and the ones you’re planning or considering. Tags show which of your careers each course connects to.') +
+  return mcPlanSummaryHtml() + mcSection('My high school courses', mcCoursesHtml(), 'Mark the ' + mcProvName() + ' courses you’ve taken and the ones you’re planning or considering.' + (mcIsOn() ? ' Each course shows the prerequisite the Ontario Ministry of Education lists for it.' : ' Tags show which of your careers each course connects to.')) +
+    (mcIsOn() ? '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's are' : ' is') + ' saved in your plan.' : 'Mark the courses you’ve taken and the ones you’re planning.') + '</div>' +
+      '<p class="mc-hint" style="margin:4px 0 0">Ontario college, university and apprenticeship requirements are being added one at a time, each checked against the official page. For now, explore careers and talk with your counsellor about which courses each one needs.</p></div>' +
+      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">Explore careers</button></section>' :
     '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's' : '') + ' already meet the course requirements for ' + open + ' career' + (open === 1 ? '' : 's') + '.' : 'Mark a few courses to see which careers they open.') + '</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">See every career and the courses each one asks for.</p></div>' +
-      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>' +
-    mcSection('Alberta High School Diploma', mcDiplomaHtml()) +
+      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>') +
+    mcSection(mcDipTitle(), mcDiplomaHtml()) +
     mcSection('My grade-by-grade journey', grHtml('mc') + '<div class="mc-sub" style="margin-top:22px">Year by year</div>' + mcJourneyHtml());
 }
 
@@ -11785,7 +11903,7 @@ function mcPreviewHtml() {
       detail = 'e.g. ' + p.courses.join(', ') + ' — ' + p.progs.map(function (x) { return x.inst; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
     } else if (p.kind === 'diploma') line = 'No specific courses required — finish your high school diploma.';
     else if (p.kind === 'free') line = 'No high school courses required.';
-    else line = 'We haven’t verified an Alberta route yet — ask your counsellor.';
+    else line = 'We haven’t verified an ' + mcProvName() + ' route yet — ask your counsellor.';
     var visual = '<svg class="mc-preview-icon" viewBox="0 0 24 24" aria-hidden="true">' + (MC_SECTOR_ICONS[c.sector] || '') + '</svg>';
     return '<div class="mc-preview-row">' + visual +
       '<div class="mc-preview-text"><div class="mc-preview-title">' + mcEsc(c.title) + '</div><div class="mc-preview-line">' + mcEsc(line) + '</div>' +
@@ -11831,6 +11949,7 @@ var MC_RESULT_GROUPS = [
 var mcResultsExpanded = {};
 function mcToggleResultGroup(id) { mcResultsExpanded[id] = !mcResultsExpanded[id]; mcRenderStages(); }
 function mcCourseResultsHtml() {
+  if (mcIsOn()) return mcOnNoteHtml('We haven’t added Ontario college, university and apprenticeship requirements yet, so we can’t match your courses to careers. Each one will be checked against its official page first. You can still choose careers below and save them to your plan.');
   if (!mcMarkedCount()) {
     return '<p class="mc-empty">Mark your current or planned courses in step 1 to see which careers they open.</p>' +
       '<div class="mc-actions" style="margin-top:8px"><button class="btn-primary" type="button" onclick="mcGoStage(1, true)">Mark my courses</button></div>';
@@ -11847,7 +11966,7 @@ function mcCourseResultsHtml() {
       items.slice(0, limit).map(mcResultCardHtml).join('') +
       (items.length > 4 ? '<button type="button" class="mc-link-btn" onclick="mcToggleResultGroup(\'' + g.id + '\')">' + (mcResultsExpanded[g.id] ? 'Show fewer' : 'Show all ' + items.length) + '</button>' : '') + '</div>';
   }).join('') +
-  '<p class="mc-note">Careers we haven’t verified an Alberta route for yet are still in the full list below.</p>';
+  '<p class="mc-note">Careers we haven’t verified an ' + mcProvName() + ' route for yet are still in the full list below.</p>';
 }
 function mcResultCardHtml(r) {
   var c = mcCareer(r.id), on = mcPlan.careers.indexOf(r.id) >= 0, status;
@@ -11990,8 +12109,8 @@ function mcRenderStage2() {
   var parts = {
     plan: mcSection('What my careers need by Grade 12', mcSubjectPlanHtml(), exploring ? 'A plan for Grades 10–12 based on the verified requirements of the careers you chose.' : ''),
     journey: mcSection('My grade-by-grade journey', grHtml('mc') + '<div class="mc-sub" style="margin-top:22px">Year by year</div>' + mcJourneyHtml()),
-    diploma: mcSection('Alberta High School Diploma', mcDiplomaHtml()),
-    tracker: mcSection('My high school courses', mcCoursesHtml(), 'Mark the Alberta courses you’ve taken and the ones you’re planning.')
+    diploma: mcSection(mcDipTitle(), mcDiplomaHtml()),
+    tracker: mcSection('My high school courses', mcCoursesHtml(), 'Mark the ' + mcProvName() + ' courses you’ve taken and the ones you’re planning.')
   };
   var html = exploring ? parts.plan + parts.journey + parts.diploma +
       '<section class="mc-step"><details class="mc-details" style="margin:0;border:0;padding:0"><summary>Already choosing courses? Mark them here</summary><div style="margin-top:12px">' + mcCoursesHtml() + '</div></details></section>'
@@ -12035,6 +12154,7 @@ function mcPlanWithChain(id) {
 
 // "Courses your careers ask for" — one row per course group, with one-tap planning.
 function mcPlanSummaryHtml() {
+  if (mcIsOn()) return '';
   if (!mcPlan.careers.length) {
     return '<section class="mc-step mc-connect"><div class="mc-connect-head"><div><div class="mc-q-title">Connect your courses to careers</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">Choose a few careers and we’ll show which of your courses they ask for, and which to plan next.</p></div>' +
@@ -12085,7 +12205,7 @@ function mcCourseTags(c, L) {
   return t ? '<span class="mc-tags">' + t + '</span>' : '';
 }
 function mcCourseFilterHtml(L) {
-  if (!mcPlan.careers.length) return '';
+  if (!mcPlan.careers.length || mcIsOn()) return '';
   var n = MC_COURSES.reduce(function (a, g) { return a + g.items.filter(function (c) { return mcCourseRelevant(c.id, L); }).length; }, 0);
   return '<div class="mc-filter" role="group" aria-label="Show courses">' +
     '<button type="button" aria-pressed="' + (mcCourseFilter === 'mine') + '" onclick="mcSetCourseFilter(\'mine\')">For my careers (' + n + ')</button>' +
@@ -12130,17 +12250,18 @@ function mcYearCourses(g, L) {
   return out.length ? '<div class="mc-yr-list">' + out.join('') + '</div>' : '';
 }
 function mcCoursesHtml() {
-  var L = mcCourseLinks(), mine = mcCourseFilter === 'mine' && mcPlan.careers.length;
+  var L = mcCourseLinks(), mine = mcCourseFilter === 'mine' && mcPlan.careers.length && !mcIsOn();
   return mcCourseFilterHtml(L) + MC_COURSES.map(function (grp) {
     var items = grp.items.filter(function (c) { return !mine || mcCourseRelevant(c.id, L); });
     if (!items.length) return '';
     return '<div class="mc-group"><div class="mc-group-title">' + mcEsc(grp.group) + '</div>' + items.map(function (c) {
       var v = mcPlan.courses[c.id] || '';
       function b(val, label) { return '<button type="button" data-v="' + val + '" aria-pressed="' + (v === val) + '" onclick="mcSetCourse(\'' + c.id + '\',\'' + val + '\')">' + label + '</button>'; }
-      return '<div class="mc-course' + (L.direct[c.id] || L.leads[c.id] ? ' rel' : '') + '"><span class="mc-course-name">' + mcEsc(c.name) + '<small>Grade ' + c.level + '</small>' + mcCourseTags(c, L) + '</span>' +
+      return '<div class="mc-course' + (L.direct[c.id] || L.leads[c.id] ? ' rel' : '') + '"><span class="mc-course-name">' + mcEsc(c.name) + '<small>Grade ' + c.level + (c.type ? ' · ' + mcEsc(c.type) : '') + '</small>' +
+        (c.prereqText ? '<small class="mc-prereq">Prerequisite: ' + mcEsc(c.prereqText) + '</small>' : '') + mcCourseTags(c, L) + '</span>' +
         '<span class="mc-seg" role="group" aria-label="' + mcEsc(c.name) + '">' + b('', 'Not taking') + b('taken', 'Taken') + b('planned', 'Planned') + '</span></div>';
     }).join('') + '</div>';
-  }).join('');
+  }).join('') + (mcIsOn() ? mcOnSourceHtml() : '');
 }
 // Subject-by-career matrix derived only from verified requirements.
 function mcSubjectNeeds() {
@@ -12182,7 +12303,7 @@ function mcSubjectPlanHtml() {
     html += '<p class="mc-note">Where a career has several programs, each one’s main admission route is listed. Step 3 shows minimum grades, alternative routes and sources.</p>';
   }
   var none = mcPlan.careers.filter(function (c) { return !mcProgramsFor(c).length; });
-  if (none.length) html += '<p class="mc-note">No verified Alberta route yet for: ' + mcEsc(none.map(mcCareerTitle).join(', ')) + '.</p>';
+  if (none.length) html += '<p class="mc-note">No verified ' + mcProvName() + ' route yet for: ' + mcEsc(none.map(mcCareerTitle).join(', ')) + '.</p>';
   html += mcStreamAdviceHtml();
   return html;
 }
@@ -12224,16 +12345,24 @@ function mcJourneyHtml() {
   var start = mcSchoolYearStart(), g0 = mcPlan.grade, items = [], L = mcCourseLinks();
   for (var g = g0; g <= 12; g++) {
     var yr = mcYearLabel(start + (g - g0)), t = '', b = '';
+    if (mcIsOn() && g >= 9) {
+      if (g === 9) { t = 'Begin high school'; b = 'Grade 9 English, math and science are the same course for everyone (ENL1W, MTH1W, SNC1W). Technology and the Skilled Trades (TAS1O) is a hands-on way to try technical work.'; }
+      else if (g === 10) { t = 'Choose your path'; b = 'Grade 10 is where English, math and science split into academic (D) and applied (P) courses. Check which Grade 11 courses each one leads to before you choose.'; }
+      else if (g === 11) { t = 'Build'; b = 'Take the Grade 11 university (U), college (C), university/college (M) or workplace (E) courses that lead to the Grade 12 courses you want. Physics, chemistry and most computer studies and technology courses start here.'; }
+      else { t = 'Finish & apply'; b = 'Complete your Grade 12 courses and check each program’s admission page for the courses and marks it asks for.'; }
+    } else
     if (g <= 8) { t = 'Explore'; b = 'Build confidence in math, science, reading and communication. Try activities that match your interests and find out what you enjoy.'; }
     else if (g === 9) { t = 'Prepare'; b = 'Learn about Grade 10 course options and their prerequisites. Talk with your counsellor about which math, English and science sequences keep your careers open.'; }
     else if (g === 10) { t = 'Begin high school'; b = 'Choose your Grade 10 courses (e.g. which math and English stream). Senior high students aged 15+ can ask about the Registered Apprenticeship Program.'; }
     else if (g === 11) { t = 'Build'; b = 'Take the 20-level courses that lead to the 30-level courses your routes need. Review your plan before choosing Grade 12 courses.'; }
     else { t = 'Finish & apply'; b = 'Complete the 30-level courses your routes require and apply. Many programs open applications in the fall (e.g. Mount Royal: Oct. 1).'; }
-    items.push('<li class="' + (g === g0 ? 'now' : '') + '"><div class="mc-tl-title">Grade ' + g + ' — ' + t + ' (' + yr + ')</div><div class="mc-tl-body">' + b + '</div>' + (g >= 10 ? mcYearCourses(g, L) : '') + '</li>');
+    items.push('<li class="' + (g === g0 ? 'now' : '') + '"><div class="mc-tl-title">Grade ' + g + ' — ' + t + ' (' + yr + ')</div><div class="mc-tl-body">' + b + '</div>' + (g >= (mcIsOn() ? 9 : 10) ? mcYearCourses(g, L) : '') + '</li>');
   }
   return '<ol class="mc-timeline">' + items.join('') + '</ol>';
 }
+function mcDipTitle() { return mcIsOn() ? 'Ontario Secondary School Diploma (OSSD)' : 'Alberta High School Diploma'; }
 function mcDiplomaHtml() {
+  if (mcIsOn()) return '<p class="mc-hint" style="margin:0">An OSSD checklist is coming in a later update. Your guidance counsellor can confirm which diploma requirements apply to you.</p>';
   var neutral = mcNeutral();
   var reqs = MC_DIPLOMA.reqs.map(function (q) {
     var st = neutral ? 'info' : mcReqState(q);
@@ -12254,10 +12383,10 @@ function mcRenderStage3() {
     html += mcSection('Routes after high school', mcPlan.careers.map(function (cid) {
       var progs = mcProgramsFor(cid);
       var body = progs.length ? progs.map(mcProgramHtml).join('') :
-        '<p class="mc-empty">We haven’t verified an Alberta route for this career yet, so we’re not showing requirements. Ask your counsellor, or explore the Education &amp; Training tab.</p>';
+        '<p class="mc-empty">We haven’t verified an ' + mcProvName() + ' route for this career yet, so we’re not showing requirements. Ask your counsellor, or explore the Education &amp; Training tab.</p>';
       return '<div class="mc-career" data-career="' + cid + '"><div class="mc-career-title">' + mcEsc(mcCareerTitle(cid)) + '</div>' + body + mcCareerActionsHtml(cid, 'routes') + '</div>';
     }).join(''), mcNeutral() ? 'What you’ll need by the end of Grade 12. Mark courses in step 2 to see how you’re tracking.' : '');
-    html += mcSection('Keep my options open', mcOptionsHtml());
+    if (!mcIsOn()) html += mcSection('Keep my options open', mcOptionsHtml());
   }
   html += mcSection('What if I change my mind?',
     '<ul class="mc-list"><li><strong>If a career isn’t for you:</strong> go back to step ' + mcCareerStep() + ' and add others — your courses carry over.</li>' +
@@ -12396,15 +12525,15 @@ function mcAskAcia(kind, cid) {
   var g = mcPlan.grade ? 'Grade ' + mcPlan.grade + ' ' : '';
   var marked = Object.keys(mcPlan.courses).map(function (k) { return MC_COURSE_BY_ID[k].name; });
   var q = kind === 'career'
-    ? 'I’m a ' + g + 'student in Alberta interested in this career: ' + mcCareerTitle(cid) + '. ' +
+    ? 'I’m a ' + g + 'student in ' + mcProvName() + ' interested in this career: ' + mcCareerTitle(cid) + '. ' +
       (marked.length ? 'My current and planned courses are ' + marked.join(', ') + '. ' : '') +
       'What does the work involve, which courses do I need for admission, and what are my options after high school?'
     : kind === 'interests'
-    ? 'I’m a ' + g + 'student in Alberta. ' +
+    ? 'I’m a ' + g + 'student in ' + mcProvName() + '. ' +
       (mcPlan.interests.length ? 'I enjoy ' + mcPlan.interests.map(function (s) { return mcTopicLabel(s).toLowerCase(); }).join(', ') + '. ' : '') +
       (mcPlan.strengths.length ? 'I’m good at ' + mcPlan.strengths.map(function (s) { return mcTopicLabel(s).toLowerCase(); }).join(', ') + '. ' : '') +
       'Which careers should I explore?'
-    : 'I’m a ' + g + 'student in Alberta' + (careers ? ' interested in ' + careers : '') + '. Which high school courses should I plan for, and what are my options if I change my mind?';
+    : 'I’m a ' + g + 'student in ' + mcProvName() + '' + (careers ? ' interested in ' + careers : '') + '. Which high school courses should I plan for, and what are my options if I change my mind?';
   showTab('chat');
   var input = document.getElementById('chatInput');
   if (input) { input.value = q; input.focus(); }
@@ -12445,7 +12574,7 @@ function mcRenderSummaryCards() {
 function mcPlanText() {
   var L = [];
   L.push('My Courses & Career Pathways — AACP Career Navigator');
-  L.push('Province: Alberta' + (mcPlan.grade ? ' · Grade ' + mcPlan.grade : ''));
+  L.push('Province: ' + mcProvName() + (mcPlan.grade ? ' · Grade ' + mcPlan.grade : ''));
   if (mcPlan.interests.length) L.push('I enjoy: ' + mcPlan.interests.map(mcTopicLabel).join(', '));
   if (mcPlan.strengths.length) L.push('I’m good at: ' + mcPlan.strengths.map(mcTopicLabel).join(', '));
   L.push('Careers: ' + (mcPlan.careers.length ? mcPlan.careers.map(mcCareerTitle).join(', ') : 'none selected'));
@@ -12458,7 +12587,7 @@ function mcPlanText() {
   mcPlan.careers.forEach(function (cid) {
     L.push(''); L.push('== ' + mcCareerTitle(cid) + ' ==');
     var progs = mcProgramsFor(cid);
-    if (!progs.length) { L.push('No verified Alberta route yet — discuss options with a counsellor.'); return; }
+    if (!progs.length) { L.push('No verified ' + mcProvName() + ' route yet — discuss options with a counsellor.'); return; }
     progs.forEach(function (p) {
       var best = mcBestRoute(p);
       L.push(p.inst + ' — ' + p.name + ' [' + MC_TYPES[p.type] + ']' + (mcNeutral() ? '' : best.s.gaps ? ' (' + best.s.gaps + ' course' + (best.s.gaps > 1 ? 's' : '') + ' to plan)' : best.s.checks ? ' (check with source)' : best.s.plans ? ' (on track if planned courses are completed)' : ''));
@@ -12479,8 +12608,8 @@ function mcPlanText() {
   if (d.warnings.length) { L.push(''); d.warnings.forEach(function (w) { L.push('Keep options open: ' + w); }); }
   if (mcPlan.activities.length) { L.push(''); L.push('Next activities: ' + mcPlan.activities.map(function (a) { return MC_ACTIVITIES.filter(function (x) { return x.id === a; })[0].label; }).join('; ')); }
   L.push('');
-  L.push('Alberta High School Diploma requirements: ' + MC_DIPLOMA.url);
-  L.push('Admission and entrance requirements change and admission is often competitive. Confirm with each institution, Alberta Apprenticeship and Industry Training, and your school counsellor.');
+  if (!mcIsOn()) L.push('Alberta High School Diploma requirements: ' + MC_DIPLOMA.url); else L.push('Ontario course descriptions and prerequisites: ' + MC_ON_SRC);
+  L.push('Admission and entrance requirements change and admission is often competitive. Confirm with each institution' + (mcIsOn() ? '' : ', Alberta Apprenticeship and Industry Training,') + ' and your school counsellor.');
   return L.join('\n');
 }
 // ── Plan insights ─────────────────────────────────────────────────
@@ -12582,7 +12711,7 @@ function mcInsightSentences(ins) {
     if (top && top.careers.length > 1) out.push('Biggest opportunity: ' + top.label + ' moves ' + top.careers.length + ' of your careers forward.');
     if (ins.plannedCount) out.push('You have ' + ins.plannedCount + ' planned course' + (ins.plannedCount > 1 ? 's' : '') + ' — finishing ' + (ins.plannedCount > 1 ? 'them' : 'it') + ' keeps you on track.');
   }
-  if (ins.noroute.length) out.push(mcJoinWords(ins.noroute.map(function (c) { return c.title; })) + (ins.noroute.length > 1 ? ' have' : ' has') + ' no verified Alberta program yet — talk with your counsellor about options.');
+  if (ins.noroute.length) out.push(mcJoinWords(ins.noroute.map(function (c) { return c.title; })) + (ins.noroute.length > 1 ? ' have' : ' has') + ' no verified ' + mcProvName() + ' program yet — talk with your counsellor about options.');
   return out;
 }
 function mcShortUrl(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
@@ -12596,7 +12725,7 @@ function mcReportHtml() {
   Object.keys(mcPlan.courses).forEach(function (k) { (mcPlan.courses[k] === 'taken' ? taken : planned).push(MC_COURSE_BY_ID[k].name); });
   var h = '';
   h += '<header class="r-head"><div class="r-brand"><span class="r-logo">A</span><div><div class="r-org">AACP™ Career Navigator</div><div class="r-title">Career &amp; Course Plan Report</div></div></div>' +
-    '<div class="r-meta">' + (sid ? 'Student ID <strong>' + e(sid) + '</strong><br>' : '') + (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + 'Alberta<br>' + e(today) + '</div></header>';
+    '<div class="r-meta">' + (sid ? 'Student ID <strong>' + e(sid) + '</strong><br>' : '') + (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + mcProvName() + '<br>' + e(today) + '</div></header>';
 
   // Summary
   var countOnly = ins.neutral || !ins.withRoute.length || !mcPlan.grade || mcPlan.grade <= 9;
@@ -12641,7 +12770,7 @@ function mcReportHtml() {
       h += '<div class="r-facts">' + cell('Salary', f.salary) + cell('Outlook', f.outlook) + cost + '</div>';
     }
     var progs = mcProgramsFor(c.cid);
-    if (!progs.length) h += '<p class="r-small">No verified Alberta program yet — discuss options with your counsellor.</p>';
+    if (!progs.length) h += '<p class="r-small">No verified ' + mcProvName() + ' program yet — discuss options with your counsellor.</p>';
     progs.forEach(function (p) {
       h += '<div class="r-prog"><div class="r-prog-name">' + e(p.inst + ' — ' + p.name) + ' <span class="r-small">' + e(MC_TYPES[p.type]) + '</span></div>';
       p.routes.forEach(function (r) {
@@ -12660,7 +12789,7 @@ function mcReportHtml() {
 
   // Counsellor talking points
   var talk = [];
-  ins.noroute.forEach(function (c) { talk.push('Training options for ' + c.title + ' (no verified Alberta program yet).'); });
+  ins.noroute.forEach(function (c) { talk.push('Training options for ' + c.title + ' (no verified ' + mcProvName() + ' program yet).'); });
   ins.checks.forEach(function (c) { c.checks.forEach(function (q) { talk.push('Whether ' + mcReqLabel(q) + ' meets ' + (c.prog ? c.prog.inst : 'the program') + '’s requirement.'); }); });
   if (ins.careers.some(function (c) { return c.prog && c.prog.notes.some(function (n) { return /competitive/i.test(n); }); })) talk.push('Admission averages — some programs are competitive.');
   if (talk.length) h += '<h2>Talk with your counsellor about</h2><ul class="r-list">' + talk.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
@@ -12740,7 +12869,7 @@ function sdHeroHtml() {
   var e = escHtml, locked = navigatorPlan === 'free' || navigatorPlan === 'expired';
   var ins = mcInsights();
   var stage = sdStage(mcPlan.grade), st = SD_STAGE[stage];
-  var eyebrow = (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + 'Alberta';
+  var eyebrow = (mcPlan.grade ? 'Grade ' + mcPlan.grade + ' · ' : '') + mcProvName();
   var left, right;
   if (!ins.careers.length) {
     left = '<div><div class="sd-eyebrow">' + e(eyebrow) + '</div><h1 class="sd-h1">Let’s map your path into aviation.</h1></div>' +
@@ -12757,14 +12886,14 @@ function sdHeroHtml() {
   var groups = early ? [
       { list: ins.withRoute, color: 'var(--crimson)', label: 'With high school course prerequisites' },
       { list: by('open'), color: 'var(--fg3)', label: 'No specific subject prerequisites', note: 'check education, age and eligibility' },
-      { list: by('noroute'), color: 'var(--surface3)', label: 'No verified Alberta route yet' }
+      { list: by('noroute'), color: 'var(--surface3)', label: 'No verified ' + mcProvName() + ' route yet' }
     ] : [
       { list: by('ready'), color: 'var(--ok-fg)', label: 'Course requirements met' },
       { list: by('ontrack'), color: 'var(--gold-text)', label: 'On track with planned courses' },
       { list: by('check'), color: '#d9822b', label: 'Confirm with the institution' },
       { list: by('gaps'), color: 'var(--crimson)', label: 'Courses to consider' },
       { list: by('open'), color: 'var(--fg3)', label: 'No specific subject prerequisites', note: 'check education, age and eligibility' },
-      { list: by('noroute'), color: 'var(--surface3)', label: 'No verified Alberta route yet' }
+      { list: by('noroute'), color: 'var(--surface3)', label: 'No verified ' + mcProvName() + ' route yet' }
     ];
   // Early grades always show the first two rows so the split is clear; later only non-empty rows.
   groups = groups.filter(function (g, i) { return g.list.length || (early && i < 2) || (!early && (i === 0 || i === 3)); });
@@ -12804,7 +12933,7 @@ function sdHeroHtml() {
       '<div class="sd-why" id="sdWhy" hidden>' + sdWhyHtml(n, ins) + '</div>';
   } else if (ins.noroute.length) {
     right = '<div><span class="sd-next-eyebrow">' + sdIcon('bolt') + 'Your next best step</span><h2>Talk with your counsellor about ' + e(ins.noroute[0].title) + '</h2>' +
-      '<p>It has no verified Alberta program yet, so a counsellor can help you find a route.</p></div>' +
+      '<p>It has no verified ' + mcProvName() + ' program yet, so a counsellor can help you find a route.</p></div>' +
       '<div class="sd-next-actions"><button type="button" class="sd-btn-light" onclick="showTab(\'subscribe\')">Share my plan</button><button type="button" class="sd-btn-ghost" onclick="mcPrintPlan()">My plan report</button></div>';
   } else {
     var nextTitle = stage === 'transition' ? 'Check admission details for your pathway' : (stage === 'discover' || by('open').length === ins.careers.length) ? 'Explore your career pathway' : 'Compare your career pathways';
@@ -13342,35 +13471,35 @@ var GR_GRADES = [
   ], next: { h: 'Getting ready for Grade 8', b: 'Keep building your math, science and English skills. Option classes, clubs and activities are a great way to try something new.' } },
   { g: 8, phase: 'Explore', theme: 'Try new things', missions: [
     { id: 'g8_compare', t: 'Compare two careers side by side', s: 'See pay, training and what each job involves.', go: "showTab('compare')" },
-    { act: 'hands_on', t: 'Try a hands-on project or a CTS / shop class', s: 'Building things shows you what you enjoy.' },
+    { act: 'hands_on', on: { t: 'Try a hands-on project or a technology class' }, t: 'Try a hands-on project or a CTS / shop class', s: 'Building things shows you what you enjoy.' },
     { act: 'coding', t: 'Learn some coding or digital skills', s: 'Useful in almost every aviation and aerospace career.' },
     { act: 'talk_worker', t: 'Talk to someone who works in a career you like', s: 'Ask what they studied and what a day is like.' },
     { id: 'g8_strengths', t: 'Choose your strengths', s: 'Pick at least 3 in My Courses.', auto: function (c) { return mcPlan.strengths.length >= 3; }, go: "showTab('courses')" },
     { id: 'g8_missions', t: 'Complete all three career missions', s: 'Meet pilots, maintenance engineers, engine technicians and more.', auto: function (c) { return c.missions >= 3; }, go: 'cmStart(cmNext())' }
-  ], next: { h: 'Getting ready for Grade 9', b: 'Grade 9 is your last year before high school. During the year you’ll learn about Grade 10 course options — a good time to think about which careers you’d like to keep open.' } },
+  ], nextOn: { h: 'Getting ready for Grade 9', b: 'In Ontario, Grade 9 is your first year of high school. English, math and science are the same course for everyone in Grade 9.' }, next: { h: 'Getting ready for Grade 9', b: 'Grade 9 is your last year before high school. During the year you’ll learn about Grade 10 course options — a good time to think about which careers you’d like to keep open.' } },
   { g: 9, phase: 'Prepare', theme: 'Get ready for high school', missions: [
-    { id: 'g9_diploma', t: 'Learn how the Alberta High School Diploma works', s: 'My Courses shows the 100-credit requirements.', go: "showTab('courses')" },
-    { id: 'g9_math', t: 'Find out which math your careers ask for', s: 'Each route in My Courses lists the math it needs by Grade 12.', go: "showTab('courses')" },
+    { id: 'g9_diploma', on: { t: 'Find out how the Ontario Secondary School Diploma works', s: 'Ask your guidance counsellor which diploma requirements apply to you.' }, t: 'Learn how the Alberta High School Diploma works', s: 'My Courses shows the 100-credit requirements.', go: "showTab('courses')" },
+    { id: 'g9_math', on: { s: 'Ask your counsellor, and check each program’s admission page for the math it asks for.' }, t: 'Find out which math your careers ask for', s: 'Each route in My Courses lists the math it needs by Grade 12.', go: "showTab('courses')" },
     { act: 'talk_counsellor', t: 'Talk with a teacher or counsellor about Grade 10 courses', s: 'Bring your career list — it helps them help you.' },
     { id: 'g9_plan10', t: 'Plan your Grade 10 courses', s: 'Mark them as planned in My Courses.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g9_review', t: 'Ask for a pathway review', s: 'Share your plan with a teacher or counsellor for feedback.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
-  ], next: { h: 'Getting ready for Grade 10', b: 'In Grade 10 you start earning credits toward the Alberta High School Diploma (100 credits). The math and English courses you choose — for example Mathematics 10C or 10-3, English Language Arts 10-1 or 10-2 — lead to different Grade 11 and 12 courses.' } },
+  ], nextOn: { h: 'Getting ready for Grade 10', b: 'In Grade 10, English, math and science split into academic (D) and applied (P) courses. Check which Grade 11 courses each one leads to before you choose.' }, next: { h: 'Getting ready for Grade 10', b: 'In Grade 10 you start earning credits toward the Alberta High School Diploma (100 credits). The math and English courses you choose — for example Mathematics 10C or 10-3, English Language Arts 10-1 or 10-2 — lead to different Grade 11 and 12 courses.' } },
   { g: 10, phase: 'Build foundations', theme: 'Explore the subjects that connect to your future', missions: [
-    { id: 'g10_mark', t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
-    { id: 'g10_plan11', t: 'Plan your Grade 11 courses', s: 'Choose 20-level courses that lead to the ones your careers ask for.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
-    { id: 'g10_rap', t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
+    { id: 'g10_mark', on: { s: 'My Courses shows each course’s prerequisite.' }, t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
+    { id: 'g10_plan11', on: { s: 'Choose Grade 11 courses that lead to the Grade 12 courses your careers ask for.' }, t: 'Plan your Grade 11 courses', s: 'Choose 20-level courses that lead to the ones your careers ask for.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
+    { id: 'g10_rap', on: { t: 'Find out about co-op and the Ontario Youth Apprenticeship Program (OYAP)', s: 'Ask your guidance counsellor what your school offers.', url: null }, t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
     { id: 'g10_sch', t: 'Look through scholarships and funding', s: 'Some awards are open to high school students.', go: "showTab('scholarships')" },
     { id: 'g10_review', t: 'Ask for a pathway review', s: 'Get written feedback and next steps on your plan.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
-  ], next: { h: 'Getting ready for Grade 11', b: 'Grade 11 (20-level) courses lead to the Grade 12 (30-level) courses that many programs ask for. Check what your careers need before you choose.' } },
+  ], nextOn: { h: 'Getting ready for Grade 11', b: 'Grade 11 courses are university (U), college (C), university/college (M) or workplace (E) courses, and they lead to the Grade 12 courses many programs ask for. Check what your careers need before you choose.' }, next: { h: 'Getting ready for Grade 11', b: 'Grade 11 (20-level) courses lead to the Grade 12 (30-level) courses that many programs ask for. Check what your careers need before you choose.' } },
   { g: 11, phase: 'Plan', theme: 'Keep your career options open', missions: [
     { id: 'g11_mark', t: 'Mark your Grade 11 courses', s: 'Keep your plan up to date in My Courses.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
-    { id: 'g11_plan12', t: 'Plan the Grade 12 courses your routes ask for', s: 'Completes when your plan includes every course your chosen routes list.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
+    { id: 'g11_plan12', on: { t: 'Plan your Grade 12 courses', s: 'Completes when your plan has careers and Grade 12 courses.' }, t: 'Plan the Grade 12 courses your routes ask for', s: 'Completes when your plan includes every course your chosen routes list.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g11_routes', t: 'Compare routes after high school', s: 'University, college, apprenticeship or employer training.', go: "showTab('education')" },
     { id: 'g11_sch', t: 'Note scholarship deadlines', s: 'Many awards have one application round a year.', go: "showTab('scholarships')" },
     { id: 'g11_review', t: 'Ask for a pathway review', s: 'A second opinion before you choose Grade 12 courses.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
-  ], next: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your 30-level courses and apply to programs. Many programs open applications in the fall — check each program’s dates.' } },
+  ], nextOn: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your final courses and apply to programs. Check each program’s admission page for its dates and requirements.' }, next: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your 30-level courses and apply to programs. Many programs open applications in the fall — check each program’s dates.' } },
   { g: 12, phase: 'Transition', theme: 'Take your next step towards your future career', missions: [
-    { id: 'g12_courses', t: 'Plan every Grade 12 course your routes ask for', s: 'My Courses shows what each route lists.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
+    { id: 'g12_courses', on: { t: 'Plan your Grade 12 courses', s: 'Check each program’s admission page for the courses it asks for.' }, t: 'Plan every Grade 12 course your routes ask for', s: 'My Courses shows what each route lists.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g12_confirm', t: 'Confirm admission requirements on each program’s official page', s: 'Requirements and averages can change each year.', go: "showTab('courses')" },
     { id: 'g12_dates', t: 'Note application dates and deadlines', s: 'Add them to your calendar.', go: "showTab('education')" },
     { id: 'g12_sch', t: 'Apply for a scholarship or bursary', s: 'Check eligibility and deadlines on each official page.', go: "showTab('scholarships')" },
@@ -13381,7 +13510,8 @@ var GR_IDS = []; GR_GRADES.forEach(function (G) { G.missions.forEach(function (m
 var grSel = null, grJustEarned = null, grPathway = null;
 function grCtx() {
   var at = {};
-  Object.keys(mcPlan.courses).forEach(function (id) { var c = MC_COURSE_BY_ID[id]; if (c) at[c.lvl >= 30 ? 30 : c.lvl >= 20 ? 20 : 10] = true; });
+  Object.keys(mcPlan.courses).forEach(function (id) { var c = MC_COURSE_BY_ID[id]; if (!c) return;
+    if (c.code) { if (c.level >= 10) at[c.level === 12 ? 30 : c.level === 11 ? 20 : 10] = true; } else at[c.lvl >= 30 ? 30 : c.lvl >= 20 ? 20 : 10] = true; });
   var ins = mcInsights();
   var mine = (typeof navReviews !== 'undefined' && navReviews && navReviews.mine) || [];
   return { at: at, asked: typeof navAciaExplored === 'function' && navAciaExplored().length > 0,
@@ -13424,8 +13554,9 @@ function grInner(where) {
   }).join('') + '<li class="gr-dest" style="--off:0px"><div><span class="gr-ring gr-ring-dest"><span class="gr-num">' + fpIcon('star', 18) + '</span></span><span class="gr-lbl">Your career</span><span class="gr-sub">After high school</span></div></li>';
   var G = GR_GRADES.filter(function (x) { return x.g === sel; })[0], pr = grProgress(G, c);
   var when = sel < now ? 'An earlier stage — open any time if you’d like to revisit it.' : sel > now ? 'Coming up — a preview of what this grade holds.' : 'Your grade now.';
-  var missions = G.missions.map(function (m, i) {
-    var done = grMissionDone(m, c), go = m.go ? '<button type="button" class="gr-go" onclick="' + m.go + '">Go</button>' : m.url ? '<a class="gr-go" href="' + e(m.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' : '';
+  var missions = G.missions.map(function (m0, i) {
+    var m = mcIsOn() && m0.on ? Object.assign({}, m0, m0.on) : m0;
+    var done = grMissionDone(m0, c), go = m.go ? '<button type="button" class="gr-go" onclick="' + m.go + '">Go</button>' : m.url ? '<a class="gr-go" href="' + e(m.url) + '" target="_blank" rel="noopener noreferrer">Official page</a>' : '';
     var box = '<span class="gr-box" aria-hidden="true">' + (done ? fpIcon('check', 14) : '') + '</span>';
     var text = '<span class="gr-mt"><span class="gr-t">' + e(m.t) + '</span><span class="gr-s">' + e(m.s) + (m.auto ? ' <em>' + (done ? 'Done — ticked from your plan.' : 'Ticks itself when done.') + '</em>' : '') + '</span></span>';
     return '<li class="gr-m' + (done ? ' done' : '') + '">' + (m.auto ? '<div class="gr-mi">' + box + text + '</div>'
@@ -13448,7 +13579,7 @@ function grInner(where) {
         '<div class="gr-count">' + pr.done + ' of ' + pr.total + ' goals</div></div>' +
       '<ul class="gr-missions">' + missions + '</ul>' +
       (pr.full ? '<p class="gr-earned' + (earned ? ' pop' : '') + '">' + fpIcon('check', 16) + ' Grade ' + G.g + ' milestone reached — well done!</p>' : '') +
-      '<div class="gr-next"><div class="gr-next-h">' + fpIcon('clock', 16) + ' ' + e(G.next.h) + '</div><p>' + e(G.next.b) + '</p></div>' +
+      '<div class="gr-next"><div class="gr-next-h">' + fpIcon('clock', 16) + ' ' + e(((mcIsOn() && G.nextOn) || G.next).h) + '</div><p>' + e(((mcIsOn() && G.nextOn) || G.next).b) + '</p></div>' +
     '</div>' +
     '<div class="gr-logbook"><div class="gr-logbook-h">My milestones</div><div class="gr-stamps">' + logbook + '</div></div>' +
     '<div class="sr-only" aria-live="polite">' + (earned ? 'Grade ' + G.g + ' milestone reached.' : '') + '</div>' +

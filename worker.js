@@ -15605,7 +15605,7 @@ const COURSE_PLAN_ID_RE = /^[a-z0-9_-]{1,40}$/;
 
 function sanitizeCoursePlan(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const province = raw.province === 'AB' ? 'AB' : null;
+  const province = raw.province === 'AB' || raw.province === 'ON' ? raw.province : null;
   const grade = [7, 8, 9, 10, 11, 12].includes(Number(raw.grade)) ? Number(raw.grade) : null;
   const idList = (v, max) => Array.isArray(v)
     ? [...new Set(v.filter(x => typeof x === 'string' && COURSE_PLAN_ID_RE.test(x)))].slice(0, max)
