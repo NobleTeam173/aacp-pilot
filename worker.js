@@ -17323,7 +17323,7 @@ const NAV_EDU_EMAILS = {
       eP('To protect the students who use Career Navigator, we confirm every educator account before educator tools are turned on. These tools include Guided Career Discovery, plans that students share with you, and plan reviews.') +
       eP('To help us confirm your account, please reply with:') +
       eUlNav(['the name of your school or organization;', 'your role (for example, teacher, guidance counsellor or career advisor);',
-        'a way we can check your role, such as a reply from your school or organization email address, or a phone number for your school’s main office.']) +
+        'a way we can check your role, such as a reply from your school or organization email address, or a phone number for your school&rsquo;s main office.']) +
       eP('Until your account is confirmed, you can keep using Career Navigator in the student view.') + eP('Thank you,<br>' + NAV_EDU_SIGN),
     text: () => `Hello,\n\nThank you for creating a teacher or career advisor account on AACP Career Navigator.\n\nTo protect the students who use Career Navigator, we confirm every educator account before educator tools are turned on. These tools include Guided Career Discovery, plans that students share with you, and plan reviews.\n\nTo help us confirm your account, please reply with:\n- the name of your school or organization;\n- your role (for example, teacher, guidance counsellor or career advisor);\n- a way we can check your role, such as a reply from your school or organization email address, or a phone number for your school's main office.\n\nUntil your account is confirmed, you can keep using Career Navigator in the student view.\n\nThank you,\n${NAV_EDU_SIGN_TXT}`,
   },
@@ -17336,17 +17336,17 @@ const NAV_EDU_EMAILS = {
       eUlNav(['<strong>Guided Career Discovery:</strong> a guided conversation to explore careers with a student. Nothing is saved or sent.',
         '<strong>Shared plans:</strong> you can view the career plans that students choose to share with you. Students decide who sees their plan and can stop sharing at any time.',
         '<strong>Plan reviews:</strong> when a student asks, you can leave encouraging feedback and suggested next steps.']) +
-      eP('If you’re already signed in, sign out and back in to see the changes.') + eBtn('Open Career Navigator', NAVIGATOR_URL) +
+      eP('If you&rsquo;re already signed in, sign out and back in to see the changes.') + eBtn('Open Career Navigator', NAVIGATOR_URL) +
       eP('Thank you for supporting students as they explore careers in aviation, aerospace, RPAS and the defence industry.') + eP(NAV_EDU_SIGN),
     text: () => `Hello,\n\nThank you for your patience. Your teacher or career advisor account on AACP Career Navigator is now confirmed.\n\nThe next time you sign in, your educator tools will be turned on:\n- Guided Career Discovery: a guided conversation to explore careers with a student. Nothing is saved or sent.\n- Shared plans: you can view the career plans that students choose to share with you. Students decide who sees their plan and can stop sharing at any time.\n- Plan reviews: when a student asks, you can leave encouraging feedback and suggested next steps.\n\nIf you're already signed in, sign out and back in to see the changes: ${NAVIGATOR_URL}\n\nThank you for supporting students as they explore careers in aviation, aerospace, RPAS and the defence industry.\n\n${NAV_EDU_SIGN_TXT}`,
   },
   declined: {
-    label: 'We couldn’t confirm the account', allowed: ['declined'],
+    label: "We couldn't confirm the account", allowed: ['declined'],
     subject: 'About your AACP Career Navigator educator account',
     html: () => eP('Hello,') +
       eP('Thank you for your interest in AACP Career Navigator.') +
-      eP('We weren’t able to confirm your account as a teacher or career advisor account. To protect students, educator tools stay turned off for now. You can keep using Career Navigator in the student view, and your account and saved work are not affected.') +
-      eP('If you work at a school or organization that supports students, please reply with your school or organization name and a way for us to check your role, such as a reply from your school or organization email address. We’ll be glad to take another look.') +
+      eP('We weren&rsquo;t able to confirm your account as a teacher or career advisor account. To protect students, educator tools stay turned off for now. You can keep using Career Navigator in the student view, and your account and saved work are not affected.') +
+      eP('If you work at a school or organization that supports students, please reply with your school or organization name and a way for us to check your role, such as a reply from your school or organization email address. We&rsquo;ll be glad to take another look.') +
       eP('Thank you,<br>' + NAV_EDU_SIGN),
     text: () => `Hello,\n\nThank you for your interest in AACP Career Navigator.\n\nWe weren't able to confirm your account as a teacher or career advisor account. To protect students, educator tools stay turned off for now. You can keep using Career Navigator in the student view, and your account and saved work are not affected.\n\nIf you work at a school or organization that supports students, please reply with your school or organization name and a way for us to check your role, such as a reply from your school or organization email address. We'll be glad to take another look.\n\nThank you,\n${NAV_EDU_SIGN_TXT}`,
   },
