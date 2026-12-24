@@ -11456,16 +11456,47 @@ var MC_COURSES_ON = [
 ];
 MC_COURSES_ON.forEach(function (g) { var sj = { 'English': 'ela', 'Mathematics': 'math', 'Science': 'sci', 'Computer Studies': 'cs', 'Technological Education': 'tech' }[g.group];
   g.items.forEach(function (c) { c.subj = sj; c.src = g.src; MC_COURSE_BY_ID[c.id] = c; }); });
+// Ontario programs — step 3 (2026-12-24). Each read on the institution's own admission page.
+// The national NAV CANADA and Transport Canada routes are the same in every province, so they're shared.
+var MC_ON_PROG_CHECKED = '2026-12-24';
+var MC_ON_ENG12CU = { any: ['on_eng4c', 'on_eng4u'], label: 'Grade 12 English (C or U)' };
+var MC_ON_MATH_CENTENNIAL = { any: ['on_mcf3m', 'on_mcr3u', 'on_mct4c', 'on_map4c', 'on_mhf4u', 'on_mcv4u', 'on_mdm4u'], label: 'Grade 11 math (M or U) or Grade 12 math (C or U)' };
+var MC_PROGRAMS_ON = [
+  { id: 'on_seneca_fpr', type: 'university', name: 'Honours Bachelor of Aviation Technology (FPR)', inst: 'Seneca Polytechnic', careers: ['pilot'], checked: MC_ON_PROG_CHECKED,
+    routes: [{ reqs: [ { any: ['on_eng4u'], min: 65 }, { any: ['on_mcv4u'], min: 65 }, { any: ['on_mhf4u'], min: 65 }, { any: ['on_sph4u'], min: 65 } ] }],
+    notes: ['OSSD (or equivalent, or a mature applicant), including six Grade 12 U or M courses with an overall average of at least 65%, and an average of at least 70% across the four required courses.',
+            'Before starting, you need a Transport Canada Category 1 medical certificate and must meet Transport Canada’s Aviation Language Proficiency requirements. You may also be asked to complete an online supplemental assessment (a fee applies).',
+            'A Transport Canada approved Integrated Airline Transport Pilot training program; flight training is included in tuition. From fall 2027 it runs at Seneca’s Peterborough Campus.'],
+    url: 'https://www.senecapolytechnic.ca/programs/fulltime/FPR/admission-requirements.html' },
+  { id: 'on_centennial_ame', type: 'college', name: 'Aircraft Maintenance – Aviation Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['ame'], checked: MC_ON_PROG_CHECKED,
+    routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.',
+            'Two years at the Downsview Campus (Bombardier Centre for Aerospace and Aviation). Accredited by Transport Canada and the Canadian Council for Aviation and Aerospace (CCAA).'],
+    alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
+    url: 'https://www.centennialcollege.ca/programs-courses/full-time/aircraft-maintenance-aviation-technician' },
+  { id: 'on_centennial_avionics', type: 'college', name: 'Avionics Maintenance – Aviation Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['avionics'], checked: MC_ON_PROG_CHECKED,
+    routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.',
+            'At the Downsview Campus (Bombardier Centre for Aerospace and Aviation).'],
+    alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
+    url: 'https://www.centennialcollege.ca/programs-courses/full-time/avionics-maintenance-aviation-technician' },
+  { id: 'on_tmu_aero', type: 'university', name: 'Aerospace Engineering – BEng (Hons)', inst: 'Toronto Metropolitan University', careers: ['aerospace_eng', 'eng_professional'], checked: MC_ON_PROG_CHECKED,
+    routes: [{ reqs: [ { any: ['on_eng4u'], min: 70, label: 'English (ENG4U preferred)' }, { any: ['on_mhf4u'], min: 70 }, { any: ['on_mcv4u'], min: 70 }, { any: ['on_sph4u'], min: 70 }, { any: ['on_sch4u'], min: 70 } ] }],
+    notes: ['OSSD, including six Grade 12 U or M courses with an overall average of at least 70% to be considered. Admission is competitive: TMU lists 85–90% as the average needed in previous years.',
+            'A grades-only program: admission decisions are based on academic performance. Co-op is available.'],
+    url: 'https://www.torontomu.ca/programs/undergraduate/aerospace-engineering/' }
+].concat(MC_PROGRAMS.filter(function (p) { return ['navcan_atc', 'navcan_fss', 'tc_drone'].indexOf(p.id) >= 0; }));
+
 var MC_COURSES_AB = MC_COURSES, MC_PROGRAMS_AB = MC_PROGRAMS, MC_DIPLOMA_AB = MC_DIPLOMA;
 var MC_PROVINCES = { AB: 'Alberta', ON: 'Ontario' };
 function mcIsOn() { return mcPlan.province === 'ON'; }
 function mcProvName() { return MC_PROVINCES[mcPlan.province] || 'Alberta'; }
 function mcCourseProvince(id) { return id.indexOf('on_') === 0 ? 'ON' : 'AB'; }
-// Ontario has no verified programs or diploma checklist yet, so career matching shows none.
+// Ontario has its own verified programs (more added one at a time); no diploma checklist yet.
 function mcApplyProvince() {
   var on = mcIsOn();
   MC_COURSES = on ? MC_COURSES_ON : MC_COURSES_AB;
-  MC_PROGRAMS = on ? [] : MC_PROGRAMS_AB;
+  MC_PROGRAMS = on ? MC_PROGRAMS_ON : MC_PROGRAMS_AB;
   MC_DIPLOMA = on ? { reqs: [], other: [] } : MC_DIPLOMA_AB;
 }
 // Ontario Specialist High Skills Major (SHSM) — Aviation and Aerospace. From the Ministry's
@@ -11668,7 +11699,7 @@ function mcStickyOffset() {
 // ── Analysis ──────────────────────────────────────────────────────
 function mcCourseNames(ids) { return ids.map(function (c) { return MC_COURSE_BY_ID[c].name; }); }
 function mcReqLabel(req) {
-  if (req.diploma) return 'Alberta High School Diploma (or equivalency)';
+  if (req.diploma) return mcIsOn() ? 'Ontario Secondary School Diploma (OSSD) or equivalent' : 'Alberta High School Diploma (or equivalency)';
   if (req.label) return req.label + ' (' + mcCourseNames(req.any).join(', ') + ')';
   return mcCourseNames(req.any).join(' or ');
 }
@@ -11837,13 +11868,10 @@ function mcRenderStages() {
 // Course-first step 1: mark courses, check the diploma, then see careers.
 function mcCoursesFirstHtml() {
   var n = mcMarkedCount(), open = n ? mcCourseResults().filter(function (r) { return r.group === 'open'; }).length : 0;
-  return mcPlanSummaryHtml() + mcSection('My high school courses', mcCoursesHtml(), 'Mark the ' + mcProvName() + ' courses you’ve taken and the ones you’re planning or considering.' + (mcIsOn() ? ' Each course shows the prerequisite the Ontario Ministry of Education lists for it.' : ' Tags show which of your careers each course connects to.')) +
-    (mcIsOn() ? '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's are' : ' is') + ' saved in your plan.' : 'Mark the courses you’ve taken and the ones you’re planning.') + '</div>' +
-      '<p class="mc-hint" style="margin:4px 0 0">Ontario college, university and apprenticeship requirements are being added one at a time, each checked against the official page. For now, explore careers and talk with your counsellor about which courses each one needs.</p></div>' +
-      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">Explore careers</button></section>' :
+  return mcPlanSummaryHtml() + mcSection('My high school courses', mcCoursesHtml(), 'Mark the ' + mcProvName() + ' courses you’ve taken and the ones you’re planning or considering.' + (mcIsOn() ? ' Each course shows its Ontario Ministry of Education prerequisite, and tags show which of your careers it connects to.' : ' Tags show which of your careers each course connects to.')) +
     '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's' : '') + ' already meet the course requirements for ' + open + ' career' + (open === 1 ? '' : 's') + '.' : 'Mark a few courses to see which careers they open.') + '</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">See every career and the courses each one asks for.</p></div>' +
-      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>') +
+      '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>' +
     (mcIsOn() ? mcSection('Specialist High Skills Major: Aviation and Aerospace', mcShsmHtml()) : '') +
     mcSection(mcDipTitle(), mcDiplomaHtml()) +
     mcSection('My grade-by-grade journey', grHtml('mc') + '<div class="mc-sub" style="margin-top:22px">Year by year</div>' + mcJourneyHtml());
@@ -11910,6 +11938,7 @@ function mcSubjectWord(id) {
   var c = MC_COURSE_BY_ID[id];
   if (c.subj === 'ela') return 'English';
   if (c.subj === 'math') return 'mathematics';
+  if (c.code) { var k = c.code.slice(0, 3); if (k === 'SPH') return 'physics'; if (k === 'SCH') return 'chemistry'; if (k === 'SBI') return 'biology'; if (c.subj === 'sci') return 'science'; }
   if (/^bio/.test(id)) return 'biology';
   if (/^chem/.test(id)) return 'chemistry';
   if (/^phys/.test(id)) return 'physics';
@@ -11997,7 +12026,6 @@ var MC_RESULT_GROUPS = [
 var mcResultsExpanded = {};
 function mcToggleResultGroup(id) { mcResultsExpanded[id] = !mcResultsExpanded[id]; mcRenderStages(); }
 function mcCourseResultsHtml() {
-  if (mcIsOn()) return mcOnNoteHtml('We haven’t added Ontario college, university and apprenticeship requirements yet, so we can’t match your courses to careers. Each one will be checked against its official page first. You can still choose careers below and save them to your plan.');
   if (!mcMarkedCount()) {
     return '<p class="mc-empty">Mark your current or planned courses in step 1 to see which careers they open.</p>' +
       '<div class="mc-actions" style="margin-top:8px"><button class="btn-primary" type="button" onclick="mcGoStage(1, true)">Mark my courses</button></div>';
@@ -12203,7 +12231,6 @@ function mcPlanWithChain(id) {
 
 // "Courses your careers ask for" — one row per course group, with one-tap planning.
 function mcPlanSummaryHtml() {
-  if (mcIsOn()) return '';
   if (!mcPlan.careers.length) {
     return '<section class="mc-step mc-connect"><div class="mc-connect-head"><div><div class="mc-q-title">Connect your courses to careers</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">Choose a few careers and we’ll show which of your courses they ask for, and which to plan next.</p></div>' +
@@ -12254,7 +12281,7 @@ function mcCourseTags(c, L) {
   return t ? '<span class="mc-tags">' + t + '</span>' : '';
 }
 function mcCourseFilterHtml(L) {
-  if (!mcPlan.careers.length || mcIsOn()) return '';
+  if (!mcPlan.careers.length) return '';
   var n = MC_COURSES.reduce(function (a, g) { return a + g.items.filter(function (c) { return mcCourseRelevant(c.id, L); }).length; }, 0);
   return '<div class="mc-filter" role="group" aria-label="Show courses">' +
     '<button type="button" aria-pressed="' + (mcCourseFilter === 'mine') + '" onclick="mcSetCourseFilter(\'mine\')">For my careers (' + n + ')</button>' +
@@ -12299,7 +12326,7 @@ function mcYearCourses(g, L) {
   return out.length ? '<div class="mc-yr-list">' + out.join('') + '</div>' : '';
 }
 function mcCoursesHtml() {
-  var L = mcCourseLinks(), mine = mcCourseFilter === 'mine' && mcPlan.careers.length && !mcIsOn();
+  var L = mcCourseLinks(), mine = mcCourseFilter === 'mine' && mcPlan.careers.length;
   return mcCourseFilterHtml(L) + MC_COURSES.map(function (grp) {
     var items = grp.items.filter(function (c) { return !mine || mcCourseRelevant(c.id, L); });
     if (!items.length) return '';
@@ -12435,7 +12462,7 @@ function mcRenderStage3() {
         '<p class="mc-empty">We haven’t verified an ' + mcProvName() + ' route for this career yet, so we’re not showing requirements. Ask your counsellor, or explore the Education &amp; Training tab.</p>';
       return '<div class="mc-career" data-career="' + cid + '"><div class="mc-career-title">' + mcEsc(mcCareerTitle(cid)) + '</div>' + body + mcCareerActionsHtml(cid, 'routes') + '</div>';
     }).join(''), mcNeutral() ? 'What you’ll need by the end of Grade 12. Mark courses in step 2 to see how you’re tracking.' : '');
-    if (!mcIsOn()) html += mcSection('Keep my options open', mcOptionsHtml());
+    html += mcSection('Keep my options open', mcOptionsHtml());
   }
   html += mcSection('What if I change my mind?',
     '<ul class="mc-list"><li><strong>If a career isn’t for you:</strong> go back to step ' + mcCareerStep() + ' and add others — your courses carry over.</li>' +
@@ -12499,7 +12526,7 @@ function mcProgramHtml(prog) {
     routes + prog.notes.map(function (n) { return '<div class="mc-note">' + mcEsc(n) + '</div>'; }).join('') +
     linkList(prog.recommended, 'Recommended preparation (not required)', 'mc-recommended') +
     linkList(prog.alts, 'Alternatives') +
-    '<div class="mc-source">Source: <a href="' + mcEsc(prog.url) + '" target="_blank" rel="noopener">' + mcEsc(prog.inst) + '</a> · checked ' + MC_CHECKED + '</div></div>';
+    '<div class="mc-source">Source: <a href="' + mcEsc(prog.url) + '" target="_blank" rel="noopener">' + mcEsc(prog.inst) + '</a> · checked ' + (prog.checked || MC_CHECKED) + '</div></div>';
 }
 
 function mcOptionsData() {
@@ -13528,13 +13555,13 @@ var GR_GRADES = [
   ], nextOn: { h: 'Getting ready for Grade 9', b: 'In Ontario, Grade 9 is your first year of high school. English, math and science are the same course for everyone in Grade 9.' }, next: { h: 'Getting ready for Grade 9', b: 'Grade 9 is your last year before high school. During the year you’ll learn about Grade 10 course options — a good time to think about which careers you’d like to keep open.' } },
   { g: 9, phase: 'Prepare', theme: 'Get ready for high school', missions: [
     { id: 'g9_diploma', on: { t: 'Find out how the Ontario Secondary School Diploma works', s: 'Ask your guidance counsellor which diploma requirements apply to you.' }, t: 'Learn how the Alberta High School Diploma works', s: 'My Courses shows the 100-credit requirements.', go: "showTab('courses')" },
-    { id: 'g9_math', on: { s: 'Ask your counsellor, and check each program’s admission page for the math it asks for.' }, t: 'Find out which math your careers ask for', s: 'Each route in My Courses lists the math it needs by Grade 12.', go: "showTab('courses')" },
+    { id: 'g9_math', t: 'Find out which math your careers ask for', s: 'Each route in My Courses lists the math it needs by Grade 12.', go: "showTab('courses')" },
     { act: 'talk_counsellor', t: 'Talk with a teacher or counsellor about Grade 10 courses', s: 'Bring your career list — it helps them help you.' },
     { id: 'g9_plan10', t: 'Plan your Grade 10 courses', s: 'Mark them as planned in My Courses.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g9_review', t: 'Ask for a pathway review', s: 'Share your plan with a teacher or counsellor for feedback.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], nextOn: { h: 'Getting ready for Grade 10', b: 'In Grade 10, English, math and science split into academic (D) and applied (P) courses. Check which Grade 11 courses each one leads to before you choose.' }, next: { h: 'Getting ready for Grade 10', b: 'In Grade 10 you start earning credits toward the Alberta High School Diploma (100 credits). The math and English courses you choose — for example Mathematics 10C or 10-3, English Language Arts 10-1 or 10-2 — lead to different Grade 11 and 12 courses.' } },
   { g: 10, phase: 'Build foundations', theme: 'Explore the subjects that connect to your future', missions: [
-    { id: 'g10_mark', on: { s: 'My Courses shows each course’s prerequisite.' }, t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
+    { id: 'g10_mark', t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g10_plan11', on: { s: 'Choose Grade 11 courses that lead to the Grade 12 courses your careers ask for.' }, t: 'Plan your Grade 11 courses', s: 'Choose 20-level courses that lead to the ones your careers ask for.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
     { id: 'g10_rap', on: { t: 'Find out about the Aviation and Aerospace SHSM, co-op and OYAP', s: 'Ask your guidance counsellor what your school offers. My Courses explains the SHSM.', url: null, go: "showTab('courses')" }, t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
     { id: 'g10_sch', t: 'Look through scholarships and funding', s: 'Some awards are open to high school students.', go: "showTab('scholarships')" },
@@ -13542,13 +13569,13 @@ var GR_GRADES = [
   ], nextOn: { h: 'Getting ready for Grade 11', b: 'Grade 11 courses are university (U), college (C), university/college (M) or workplace (E) courses, and they lead to the Grade 12 courses many programs ask for. Check what your careers need before you choose.' }, next: { h: 'Getting ready for Grade 11', b: 'Grade 11 (20-level) courses lead to the Grade 12 (30-level) courses that many programs ask for. Check what your careers need before you choose.' } },
   { g: 11, phase: 'Plan', theme: 'Keep your career options open', missions: [
     { id: 'g11_mark', t: 'Mark your Grade 11 courses', s: 'Keep your plan up to date in My Courses.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
-    { id: 'g11_plan12', on: { t: 'Plan your Grade 12 courses', s: 'Completes when your plan has careers and Grade 12 courses.' }, t: 'Plan the Grade 12 courses your routes ask for', s: 'Completes when your plan includes every course your chosen routes list.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
+    { id: 'g11_plan12', t: 'Plan the Grade 12 courses your routes ask for', s: 'Completes when your plan includes every course your chosen routes list.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g11_routes', t: 'Compare routes after high school', s: 'University, college, apprenticeship or employer training.', go: "showTab('education')" },
     { id: 'g11_sch', t: 'Note scholarship deadlines', s: 'Many awards have one application round a year.', go: "showTab('scholarships')" },
     { id: 'g11_review', t: 'Ask for a pathway review', s: 'A second opinion before you choose Grade 12 courses.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], nextOn: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your final courses and apply to programs. Check each program’s admission page for its dates and requirements.' }, next: { h: 'Getting ready for Grade 12', b: 'In Grade 12 you complete your 30-level courses and apply to programs. Many programs open applications in the fall — check each program’s dates.' } },
   { g: 12, phase: 'Transition', theme: 'Take your next step towards your future career', missions: [
-    { id: 'g12_courses', on: { t: 'Plan your Grade 12 courses', s: 'Check each program’s admission page for the courses it asks for.' }, t: 'Plan every Grade 12 course your routes ask for', s: 'My Courses shows what each route lists.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
+    { id: 'g12_courses', t: 'Plan every Grade 12 course your routes ask for', s: 'My Courses shows what each route lists.', auto: function (c) { return c.allPlanned; }, go: "showTab('courses')" },
     { id: 'g12_confirm', t: 'Confirm admission requirements on each program’s official page', s: 'Requirements and averages can change each year.', go: "showTab('courses')" },
     { id: 'g12_dates', t: 'Note application dates and deadlines', s: 'Add them to your calendar.', go: "showTab('education')" },
     { id: 'g12_sch', t: 'Apply for a scholarship or bursary', s: 'Check eligibility and deadlines on each official page.', go: "showTab('scholarships')" },
