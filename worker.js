@@ -17188,7 +17188,7 @@ async function navAdminPermissions(env, user) {
 }
 function navAdminRequiredPermission(path) {
   if (path === '/admin/navigator/me') return null;
-  if (path === '/admin/navigator/lookup' || path === '/admin/navigator/educator-verification') return 'support_lookup';
+  if (path === '/admin/navigator/lookup' || path === '/admin/navigator/educator-verification' || path === '/admin/navigator/educator-queue') return 'support_lookup';
   if (path === '/admin/navigator/educator-domains') return 'owner';
   if (path.startsWith('/admin/navigator/privacy-requests') || path === '/admin/navigator-consent') return 'privacy_requests';
   if (path.startsWith('/admin/navigator/access') || path === '/admin/navigator/monitoring' || path === '/admin/navigator/audit' || path.startsWith('/admin/navigator-gateway/')) return 'owner';
@@ -17251,6 +17251,7 @@ async function routeNavigatorAdmin(request, user, env, ctx, path) {
   if (path === '/admin/navigator/stats'                       && m === 'GET')  return handleAdminNavigatorStats(request, user, env);
   if (path === '/admin/navigator/lookup'                      && m === 'GET')  return handleAdminNavigatorLookup(request, user, env);
   if (path === '/admin/navigator/educator-verification'       && m === 'POST') return handleAdminNavEducatorDecision(request, user, env);
+  if (path === '/admin/navigator/educator-queue'              && m === 'GET')  return handleAdminNavEducatorQueue(request, user, env);
   if (path === '/admin/navigator/educator-domains'            && (m === 'GET' || m === 'POST')) return handleAdminNavEducatorDomains(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'GET')  return handleAdminNavPrivacyList(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'POST') return handleAdminNavPrivacyCreate(request, user, env);
@@ -17284,7 +17285,29 @@ async function handleAdminNavigatorMe(request, user, env) {
     supportReasons: NAV_SUPPORT_REASONS, privacyTypes: NAV_PRIVACY_TYPES, identityMethods: NAV_PRIVACY_ID_METHODS, suppressBelow: NAV_SUPPRESS_BELOW });
 }
 
-// POST /admin/navigator/educator-verification — { q, decision: confirm|decline|reset, ticket?, note? }
+// GET /admin/navigator/educator-queue — teacher / career advisor accounts that aren't confirmed yet.
+// Owner-approved exception (2026-12-24) to "no user lists": educator accounts only, never students;
+// masked email, no export, every view audited. Needs the Account Support Lookup permission.
+async function handleAdminNavEducatorQueue(request, user, env) {
+  const db = env.DB, R = NAVIGATOR_ROLES_SQL;
+  await ensureNavEducatorTables(db);
+  const rows = await db.prepare(`SELECT u.id, u.email, u.email_verified, p.navigator_role, p.created_at
+      FROM navigator_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN navigator_educator_verification v ON v.user_id = p.user_id
+      WHERE p.navigator_role IN ('teacher','advisor') AND u.role IN (${R}) AND u.status <> 'deleted'
+        AND (v.status IS NULL OR v.status NOT IN ('verified','erased'))
+      ORDER BY p.created_at DESC LIMIT 200`).all().then(r => r.results || []).catch(() => []);
+  const out = [];
+  for (const r of rows) {
+    const st = await navEducatorState(env, r.id); // also confirms accounts on an approved domain
+    if (st.status === 'verified' || st.status === 'not_educator') continue;
+    out.push({ ref: r.id, accountId: await navStudentId(env, r.id), emailMasked: navMaskEmail(r.email), emailVerified: !!Number(r.email_verified),
+      type: r.navigator_role, createdAt: r.created_at, status: st.status });
+  }
+  await navAdminAudit(env, user, 'educator_queue_view', { purpose: 'account_activation', outcome: 'listed', details: { count: out.length } });
+  return json({ accounts: out });
+}
+
+// POST /admin/navigator/educator-verification — { q | ref, decision: confirm|decline|reset, ticket?, note? }
 // Confirms (or declines) ONE teacher / career advisor account, found by exact email or AACP™ ID.
 // Same rules as Account Support Lookup: reason "Account activation", ticket or note, audited.
 async function handleAdminNavEducatorDecision(request, user, env) {
@@ -17293,8 +17316,14 @@ async function handleAdminNavEducatorDecision(request, user, env) {
   if (!['confirm', 'decline', 'reset'].includes(decision)) return err('Choose confirm, decline or reset.');
   const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
   if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters) describing how the educator was confirmed.');
-  const r = await navResolveAccount(env, b.q);
-  if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  let r;
+  if (b.ref) {
+    const row = /^[A-Za-z0-9-]{1,64}$/.test(String(b.ref)) ? await env.DB.prepare(`SELECT id, email, role, status FROM users WHERE id = ?`).bind(String(b.ref)).first().catch(() => null) : null;
+    r = { by: 'educator_list', row: row && NAVIGATOR_ROLES.has(row.role) && row.status !== 'deleted' ? row : null };
+  } else {
+    r = await navResolveAccount(env, b.q);
+    if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  }
   const target = r.row;
   const state = target ? await navEducatorState(env, target.id) : null;
   if (!target || state.status === 'not_educator') {

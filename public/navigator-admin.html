@@ -139,7 +139,7 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
     <div class="stat-grid" id="statGrid"><p class="muted">Loading…</p></div>
     <div class="form-row" style="margin-top:16px;gap:20px">
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Accounts by type</div><table><tbody id="ovTypes"></tbody></table></div>
-      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Educator accounts</div><table><tbody id="ovEdu"></tbody></table><p class="muted" style="margin-top:6px">Confirm one account at a time in Account Support Lookup (reason: Account activation).</p></div>
+      <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Educator accounts</div><table><tbody id="ovEdu"></tbody></table><p class="muted" style="margin-top:6px">Confirm them in “Educator accounts to confirm” or Account Support Lookup.</p></div>
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Plans</div><table><tbody id="ovPlans"></tbody></table></div>
       <div><div class="card-title" style="font-size:15px;margin-bottom:8px">Career interest trends</div><table><tbody id="ovTrends"></tbody></table><p class="muted" style="margin-top:6px">Careers with fewer than <span class="supN2">10</span> interested students aren’t shown.</p></div>
     </div>
@@ -164,6 +164,19 @@ label { font-size:12px; color:var(--fg3); display:block; margin-bottom:4px; }
   </div>
 
   <!-- Privacy requests -->
+  <!-- Educator accounts to confirm: teacher / career advisor accounts only (owner-approved exception, audited) -->
+  <div class="card" id="eduQueueCard" data-perm="support_lookup">
+    <div class="card-title">Educator accounts to confirm</div>
+    <p class="note">Teacher and career advisor accounts that aren’t confirmed yet. Student accounts never appear here. Emails are masked and each time you open the list it’s recorded in the audit log. Confirm an account only after checking the person works at a school or organization, and record how you checked.</p>
+    <div class="form-row">
+      <div><label for="eqTicket">Ticket reference</label><input id="eqTicket" autocomplete="off" spellcheck="false"></div>
+      <div style="flex:2"><label for="eqNote">Or a note on how you checked (10+ characters)</label><input id="eqNote" autocomplete="off"></div>
+      <div style="flex:0 0 auto;align-self:flex-end;min-width:0"><button class="btn btn-primary" onclick="eqLoad()">Show accounts</button></div>
+    </div>
+    <span id="eqMsg" style="font-size:13px"></span>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Account ID</th><th>Email</th><th>Type</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody id="eqTbody"><tr><td colspan="6" class="muted" style="text-align:center;padding:16px">Select “Show accounts” to load the list.</td></tr></tbody></table></div>
+  </div>
+
   <div class="card" id="privacyCard" data-perm="privacy_requests">
     <div class="card-title">Privacy requests</div>
     <p class="note">For access, correction, consent-withdrawal and deletion requests that students can’t complete themselves (they can delete their own account in Career Navigator at any time). Verify the requester’s identity and authority before completing a request. Every step is recorded.</p>
@@ -416,7 +429,7 @@ function signOut(msg) {
   adminToken = null; adminMe = null; clearTimeout(idleTimer);
   sessionStorage.removeItem(TOKEN_KEY);
   if (typeof clearLookup === 'function') clearLookup();
-  ['prTbody', 'agTbody', 'monTbody', 'auditTbody'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+  ['prTbody', 'agTbody', 'monTbody', 'auditTbody', 'eqTbody', 'edTbody'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
   loginError(typeof msg === 'string' ? msg : '');
   document.getElementById('mainContent').style.display = 'none';
   document.getElementById('loginWrap').style.display = '';
@@ -555,6 +568,25 @@ async function doLookup() {
   } catch (e) { if (adminToken) fail(e.message || 'Connection error — please try again.'); }
 }
 const EDU_LK = { pending: 'Awaiting confirmation (student view only)', legacy: 'Created before checks began — working, please confirm', verified: 'Confirmed', declined: 'Not confirmed (student view only)', reset: 'Awaiting confirmation (student view only)' };
+const EQ_TYPE = { teacher: 'Teacher', advisor: 'Career Advisor' };
+async function eqLoad() {
+  const m = document.getElementById('eqMsg'); m.textContent = '';
+  try {
+    const d = await adminApi('/admin/navigator/educator-queue');
+    document.getElementById('eqTbody').innerHTML = d.accounts.length ? d.accounts.map(a => `<tr><td>${escHtml(a.accountId || '—')}</td><td>${escHtml(a.emailMasked)}${a.emailVerified ? '' : ' <span class="flag">email not verified</span>'}</td>
+      <td>${escHtml(EQ_TYPE[a.type] || a.type)}</td><td style="font-size:12px">${lkDate(a.createdAt)}</td><td style="font-size:12px">${escHtml(EDU_LK[a.status] || a.status)}</td>
+      <td style="white-space:nowrap"><button class="btn btn-sm btn-primary" onclick="eqDecide('${escHtml(a.ref)}','confirm')">Confirm</button> <button class="btn btn-sm btn-danger" onclick="eqDecide('${escHtml(a.ref)}','decline')">Not confirmed</button></td></tr>`).join('')
+      : '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">No educator accounts are waiting for confirmation.</td></tr>';
+  } catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
+}
+async function eqDecide(ref, decision) {
+  const m = document.getElementById('eqMsg');
+  const ticket = document.getElementById('eqTicket').value.trim(), note = document.getElementById('eqNote').value.trim();
+  if (!ticket && note.length < 10) { m.className = 'bad'; m.textContent = 'Add a ticket reference, or a note (10+ characters) on how you checked this educator.'; return; }
+  if (decision === 'decline' && !confirm('Keep this account in the student view? Educator tools stay locked.')) return;
+  try { await adminApi('/admin/navigator/educator-verification', 'POST', { ref, decision, ticket, note }); m.className = 'ok'; m.textContent = decision === 'confirm' ? 'Confirmed.' : 'Saved: not confirmed.'; eqLoad(); }
+  catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
+}
 async function eduDecide(decision) {
   const m = document.getElementById('eduMsg');
   if (decision !== 'confirm' && !confirm(decision === 'decline' ? 'Keep this account in the student view? Educator tools stay locked.' : 'Set this account back to awaiting confirmation?')) return;

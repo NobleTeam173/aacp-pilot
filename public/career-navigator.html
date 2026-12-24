@@ -6040,11 +6040,8 @@ function navApplyEducatorStatus(role, status) {
     } else if (navEducatorStatus === 'declined') {
       el.innerHTML = '<strong>We couldn’t confirm this ' + who + ' account</strong>' +
         '<p>Educator tools stay locked, and you can keep using Career Navigator in the student view. If you work at a school or organization, email ' + contact + ' from the address you signed up with.</p>';
-    } else if (navEducatorStatus === 'legacy') {
-      el.innerHTML = '<strong>Help us confirm your ' + who + ' account</strong>' +
-        '<p>We now confirm every educator account to protect students. Your tools keep working — please email ' + contact + ' from the address you signed up with, and include your school or organization.</p>';
     }
-    el.style.display = navEducatorStatus && navEducatorStatus !== 'verified' ? '' : 'none';
+    el.style.display = locked ? '' : 'none';
   }
   return locked ? 'student' : role;
 }

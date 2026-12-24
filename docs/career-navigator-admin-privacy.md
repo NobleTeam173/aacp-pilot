@@ -74,6 +74,25 @@ Career Navigator serves children and minors. Admins manage the platform from agg
 - Each admin is limited to 60 lookups an hour and 200 a day.
 - After 10 searches in an hour that find no account, that admin's lookups pause for the hour. The pause is recorded and flagged, to prevent guessing.
 
+## 3a. Educator account confirmation (added 2026-12-23/24)
+
+Anyone could choose "teacher" or "career advisor" at sign-up, so educator tools stay locked until the account is confirmed. Until then the account has the student view, and the server refuses shared-plan access, plan reviews, invite codes and the Career Advisor plan.
+
+**How accounts are confirmed**
+- Automatically, for a verified email on an approved school or school-board domain. The owner keeps this list in the admin page. Personal email providers can't be added, and only staff domains should be.
+- Otherwise by an admin with the Account Support Lookup permission, through either:
+  - Account Support Lookup with the reason "Account activation"; or
+  - the list below.
+- Every decision needs a ticket reference or a note on how the person was checked, and is recorded in the signed audit.
+
+**Owner-approved exception to "no user lists" (2026-12-24): "Educator accounts to confirm"**
+- Shows teacher and career advisor accounts that aren't confirmed yet. Student accounts never appear.
+- Shows the Account ID, masked email, account type, created date and confirmation status. No plans, activity, students or full emails.
+- Needs the Account Support Lookup permission. Each time the list is opened it is recorded in the audit (`educator_queue_view`, with the count).
+- No export. At most 200 rows. The list is cleared on sign-out.
+
+**Existing accounts:** educator accounts created before 2026-12-23 keep working and appear in the list as "Created before checks began" until they are confirmed or declined.
+
 ## 4. Privacy requests
 
 - Supported request types: access, correction, consent withdrawal and deletion. Self-service deletion in Career Navigator is unchanged.
