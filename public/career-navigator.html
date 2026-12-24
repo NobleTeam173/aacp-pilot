@@ -12436,9 +12436,85 @@ function mcJourneyHtml() {
   }
   return '<ol class="mc-timeline">' + items.join('') + '</ol>';
 }
+// ── Ontario Secondary School Diploma (OSSD) ──────────────────────
+// From ontario.ca "Earning your high school diploma" (updated November 18, 2026), checked MC_OSSD_CHECKED.
+// Requirements depend on the year a student started Grade 9. We tick only what My Courses can see
+// (English, math, science, computer studies, technological education); everything else is shown
+// as information for the student and their counsellor to confirm.
+var MC_OSSD_CHECKED = '2026-12-24';
+var MC_OSSD_URL = 'https://www.ontario.ca/page/earning-your-high-school-diploma';
+var mcOssdSetView = null; // 'pre2024' | '2024' — a view choice, not saved
+function mcOssdStartYear() { return mcPlan.grade === null ? null : mcSchoolYearStart() - (mcPlan.grade - 9); }
+function mcOssdSet() { if (mcOssdSetView) return mcOssdSetView; var y = mcOssdStartYear(); return y !== null && y <= 2023 ? 'pre2024' : '2024'; }
+function mcOssdView(v) { mcOssdSetView = v; mcRender(); }
+function mcOssdCourses(test) {
+  return Object.keys(mcPlan.courses).map(function (id) { return MC_COURSE_BY_ID[id]; }).filter(function (c) { return c && c.code && test(c); });
+}
+function mcOssdState(list, need) {
+  var taken = list.filter(function (c) { return mcPlan.courses[c.id] === 'taken'; }).length;
+  return taken >= need ? 'ok' : list.length >= need ? 'plan' : 'gap';
+}
+function mcOssdHtml() {
+  var set = mcOssdSet(), newSet = set === '2024', y = mcOssdStartYear(), neutral = mcNeutral();
+  function row(st, label, sub) {
+    if (neutral && st !== 'info') st = 'info';
+    var icon = { ok: '✓', plan: '◷', gap: '+', info: '•' }[st];
+    return '<div class="mc-req ' + st + '"><span class="mc-req-icon" aria-hidden="true">' + icon + '</span><span>' + label + (sub ? ' <span class="mc-req-sub">(' + sub + ')</span>' : '') + '</span></div>';
+  }
+  function n(list) { return list.length ? list.length + ' in your plan: ' + mcEsc(list.map(function (c) { return c.code; }).join(', ')) : 'none in your plan yet'; }
+  var eng = mcOssdCourses(function (c) { return c.subj === 'ela' && c.code !== 'EBT4O'; });
+  var engGrades = [9, 10, 11, 12].filter(function (g) { return eng.some(function (c) { return c.level === g; }); });
+  var engList = [9, 10, 11, 12].map(function (g) { return eng.filter(function (c) { return c.level === g; })[0]; }).filter(Boolean);
+  var math = mcOssdCourses(function (c) { return c.subj === 'math'; });
+  var mathSenior = math.filter(function (c) { return c.level >= 11; });
+  var sci = mcOssdCourses(function (c) { return c.subj === 'sci'; });
+  var tech910 = mcOssdCourses(function (c) { return c.subj === 'tech' && c.level <= 10; });
+  var tech = mcOssdCourses(function (c) { return c.subj === 'tech'; });
+  var cs = mcOssdCourses(function (c) { return c.subj === 'cs'; });
+  var h = '<div class="mc-filter" role="group" aria-label="Which requirements">' +
+    '<button type="button" aria-pressed="' + newSet + '" onclick="mcOssdView(\'2024\')">Started Grade 9 in 2024 or later</button>' +
+    '<button type="button" aria-pressed="' + !newSet + '" onclick="mcOssdView(\'pre2024\')">Started Grade 9 in 2023 or earlier</button></div>' +
+    '<p class="mc-hint">' + (y !== null && !mcOssdSetView ? 'Based on your grade, you ' + (y <= mcSchoolYearStart() ? 'started' : 'will start') + ' Grade 9 in fall ' + y + '. ' : '') +
+      'What you need depends on the year you started Grade 9. Your guidance counsellor can confirm which set applies to you.</p>' +
+    '<div class="mc-sub">Compulsory credits (' + (newSet ? '17' : '18') + ') — what My Courses can track</div>';
+  // English: 1 credit per grade
+  h += row(engGrades.length >= 4 ? mcOssdState(engList, 4) : 'gap', '4 English credits, one in each grade', engGrades.length ? 'grades in your plan: ' + engGrades.join(', ') : 'none in your plan yet');
+  if (newSet) {
+    var m9 = math.filter(function (c) { return c.level === 9; }), m10 = math.filter(function (c) { return c.level === 10; });
+    var mathReq = (m9.length ? 1 : 0) + (m10.length ? 1 : 0) + (mathSenior.length ? 1 : 0);
+    h += row(mathReq === 3 ? mcOssdState([m9[0], m10[0], mathSenior[0]], 3) : 'gap', '3 math credits: Grade 9, Grade 10 and one in Grade 11 or 12', n(math));
+  } else {
+    h += row(math.length >= 3 && mathSenior.length ? mcOssdState(math, 3) : 'gap', '3 math credits, at least one in Grade 11 or 12', n(math));
+  }
+  h += row(mcOssdState(sci, 2), '2 science credits', n(sci));
+  if (newSet) {
+    h += row(mcOssdState(tech910, 1), '1 technological education credit in Grade 9 or 10', n(tech910));
+    // STEM group: one more credit beyond the ones above
+    var extra = cs.slice();
+    if (math.length > 3) extra = extra.concat(math.slice(3));
+    if (sci.length > 2) extra = extra.concat(sci.slice(2));
+    extra = extra.concat(tech.filter(function (c) { return c !== tech910[0]; }));
+    h += row(extra.length ? mcOssdState(extra, 1) : 'info', '1 credit from the STEM-related group', 'business studies, computer studies, co-op, or a math, science or technological education credit beyond the ones above' + (extra.length ? '; in your plan: ' + mcEsc(extra.map(function (c) { return c.code; }).join(', ')) : ''));
+  } else {
+    var g3 = sci.filter(function (c) { return c.level >= 11; }).concat(tech, cs);
+    h += row(g3.length ? mcOssdState(g3, 1) : 'info', '1 credit from group 3', 'Grade 11 or 12 science, technological education, computer studies, French as a second language, co-op or ASL' + (g3.length ? '; in your plan: ' + mcEsc(g3.map(function (c) { return c.code; }).join(', ')) : ''));
+    h += row('info', '1 credit from group 1 and 1 from group 2', 'for example English, Canadian and world studies, social sciences, the arts, business studies, health and physical education, French or co-op');
+  }
+  h += '<div class="mc-sub" style="margin-top:12px">Also compulsory — plan these with your school</div>' +
+    '<ul class="mc-list"><li>Canadian geography (Grade 9) and Canadian history (Grade 10)</li><li>1 credit in the arts</li><li>1 credit in health and physical education</li><li>1 credit in French as a second language</li>' +
+    '<li>Career studies (0.5 credit) and civics and citizenship (0.5 credit)</li><li>' + (newSet ? '13' : '12') + ' optional credits from your school’s course calendar (up to 4 can be dual credits)</li></ul>' +
+    '<div class="mc-sub" style="margin-top:12px">Other requirements for everyone in this group</div>' +
+    '<ul class="mc-list"><li><strong>Literacy:</strong> for most students, the Ontario Secondary School Literacy Test (OSSLT). Your principal can explain other ways if you need them.</li>' +
+    '<li><strong>At least 2 online learning credits</strong> (for students who started Grade 9 in 2020–21 or later).</li>' +
+    '<li><strong>40 hours of community involvement</strong> (volunteering). You can start the summer before Grade 9.</li>' +
+    (newSet ? '<li><strong>Financial literacy:</strong> a mark of at least 70% on the financial literacy modules in Grade 10 Career Studies, with two attempts. Ontario’s page lists this for students who started Grade 9 in 2024 or later, and also says it takes effect in 2026–27 for students who began Grade 9 in 2025–26 or later, so ask your school whether it applies to you.</li>' : '') + '</ul>' +
+    '<div class="mc-source">Source: <a href="' + MC_OSSD_URL + '" target="_blank" rel="noopener">Ontario: Earning your high school diploma</a> (updated November 18, 2026) · checked ' + MC_OSSD_CHECKED + '</div>';
+  return h;
+}
+
 function mcDipTitle() { return mcIsOn() ? 'Ontario Secondary School Diploma (OSSD)' : 'Alberta High School Diploma'; }
 function mcDiplomaHtml() {
-  if (mcIsOn()) return '<p class="mc-hint" style="margin:0">An OSSD checklist is coming in a later update. Your guidance counsellor can confirm which diploma requirements apply to you.</p>';
+  if (mcIsOn()) return mcOssdHtml();
   var neutral = mcNeutral();
   var reqs = MC_DIPLOMA.reqs.map(function (q) {
     var st = neutral ? 'info' : mcReqState(q);
@@ -12684,7 +12760,7 @@ function mcPlanText() {
   if (d.warnings.length) { L.push(''); d.warnings.forEach(function (w) { L.push('Keep options open: ' + w); }); }
   if (mcPlan.activities.length) { L.push(''); L.push('Next activities: ' + mcPlan.activities.map(function (a) { return MC_ACTIVITIES.filter(function (x) { return x.id === a; })[0].label; }).join('; ')); }
   L.push('');
-  if (!mcIsOn()) L.push('Alberta High School Diploma requirements: ' + MC_DIPLOMA.url); else L.push('Ontario course descriptions and prerequisites: ' + MC_ON_SRC);
+  if (!mcIsOn()) L.push('Alberta High School Diploma requirements: ' + MC_DIPLOMA.url); else { L.push('Ontario diploma (OSSD) requirements: ' + MC_OSSD_URL); L.push('Ontario course descriptions and prerequisites: ' + MC_ON_SRC); }
   L.push('Admission and entrance requirements change and admission is often competitive. Confirm with each institution' + (mcIsOn() ? '' : ', Alberta Apprenticeship and Industry Training,') + ' and your school counsellor.');
   return L.join('\n');
 }
