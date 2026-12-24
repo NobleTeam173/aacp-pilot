@@ -2060,6 +2060,7 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <p style="font-size:15px;font-weight:600;color:var(--fg);max-width:480px;margin:0 auto 8px">Your pathway to aviation, aerospace, RPAS and defence careers starts here.</p>
       <p style="font-size:13px;color:var(--fg3);max-width:420px;margin:0 auto">Tell us how you'll use the Navigator so we can personalize your experience.</p>
     </div>
+    <div id="rolePickerError" role="alert" style="display:none;max-width:560px;margin:0 auto 18px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid var(--crimson);border-radius:var(--radius-sm);background:var(--surface);font-size:14px;line-height:1.5;color:var(--fg)"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:28px">
 
       <button onclick="setRole('student')" style="text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:border-color .15s">
@@ -2070,11 +2071,13 @@ body.fp-ask-onscreen .acia-fab{opacity:0;pointer-events:none;transform:translate
       <button onclick="setRole('teacher')" style="text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:border-color .15s">
         <div style="font-weight:700;font-size:15px;color:var(--fg);margin-bottom:4px">I'm a Teacher</div>
         <div style="font-size:13px;color:var(--fg3);line-height:1.5">Bring aviation and aerospace career exploration into your classroom.</div>
+        <div style="font-size:12px;color:var(--fg2);margin-top:8px">Needs a school or work email. Confirmed before educator tools open.</div>
       </button>
 
       <button onclick="setRole('advisor')" style="text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:border-color .15s">
         <div style="font-weight:700;font-size:15px;color:var(--fg);margin-bottom:4px">I'm a Career Advisor</div>
         <div style="font-size:13px;color:var(--fg3);line-height:1.5">Help students discover opportunities, compare pathways, and plan their next steps.</div>
+        <div style="font-size:12px;color:var(--fg2);margin-top:8px">Needs a school or work email. Confirmed before educator tools open.</div>
       </button>
 
       <button onclick="setRole('institution')" style="text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:border-color .15s">
@@ -6917,13 +6920,30 @@ function setRole(role, isSkip) {
     return;
   }
   var accountRole = role;
+  var rpErr = document.getElementById('rolePickerError'); if (rpErr) rpErr.style.display = 'none';
+  // Teacher / career advisor: the server checks the email (school or work address) before the type is saved.
+  if ((role === 'teacher' || role === 'advisor') && !setRole._checked) {
+    var p = saveRoleToBackend(role);
+    if (p && p.then) {
+      p.then(function (res) {
+        if (res && !res.ok) {
+          res.json().catch(function () { return {}; }).then(function (d) {
+            if (rpErr) { rpErr.textContent = d.error || 'We couldn’t save your account type. Please try again.'; rpErr.style.display = 'block'; rpErr.scrollIntoView({ block: 'center' }); }
+          });
+          return;
+        }
+        setRole._checked = true; try { setRole(role, isSkip); } finally { setRole._checked = false; }
+      });
+      return;
+    }
+  }
   // Educator accounts start in the student view until confirmed (checked right after saving).
   if (role === 'teacher' || role === 'advisor') role = navApplyEducatorStatus(role, 'pending');
   try { localStorage.setItem('navigatorRole', role); } catch(e) {}
   navigatorRole = role;
   const el = document.getElementById('rolePicker');
   if (el) el.style.display = 'none';
-  var saved = saveRoleToBackend(accountRole);
+  var saved = setRole._checked ? Promise.resolve() : saveRoleToBackend(accountRole);
   applyRole(role, false);
   showSignOutLink();
   showTab('dashboard');

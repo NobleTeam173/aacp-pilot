@@ -15409,6 +15409,7 @@ async function handleNavigatorAccountRegister(request, env, ctx) {
   if (!/[0-9]/.test(body.password)) return err('Password must contain at least one number');
 
   const navigatorRole = ['student', 'teacher', 'advisor'].includes(body.navigatorRole) ? body.navigatorRole : null;
+  if (NAV_EDUCATOR_ROLES.includes(navigatorRole) && navIsPersonalEmail(email)) return err(NAV_EDUCATOR_EMAIL_MSG, 400);
 
   const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (existing) return err('An account with this email already exists. Please sign in.', 409);
@@ -15463,6 +15464,21 @@ const NAV_EDUCATOR_ROLES = ['teacher', 'advisor'];
 const NAV_EDUCATOR_VERIFY_FROM = '2026-12-23T00:00:00.000Z';
 const NAV_EDUCATOR_OK = ['verified', 'legacy'];
 const NAV_DOMAIN_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+// Personal (consumer) email providers. Teacher and career advisor accounts need a school or work
+// address (owner decision 2026-12-24); these can't be educator accounts or approved domains.
+const NAV_PERSONAL_EMAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'outlook.com', 'outlook.ca', 'hotmail.com', 'hotmail.ca', 'hotmail.co.uk', 'live.com', 'live.ca', 'msn.com', 'passport.com',
+  'yahoo.com', 'yahoo.ca', 'yahoo.co.uk', 'ymail.com', 'rocketmail.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'aim.com',
+  'proton.me', 'protonmail.com', 'protonmail.ch', 'pm.me', 'gmx.com', 'gmx.net', 'gmx.ca', 'mail.com', 'email.com', 'inbox.com', 'yandex.com', 'yandex.ru',
+  'zoho.com', 'zohomail.com', 'hey.com', 'fastmail.com', 'fastmail.fm', 'tutanota.com', 'tuta.io', 'mailfence.com', 'hushmail.com', 'duck.com',
+  'shaw.ca', 'telus.net', 'rogers.com', 'sympatico.ca', 'bell.net', 'videotron.ca', 'cogeco.ca', 'eastlink.ca', 'sasktel.net', 'mts.net', 'xplornet.com', 'start.ca', 'teksavvy.com',
+  'comcast.net', 'verizon.net', 'att.net', 'sbcglobal.net', 'qq.com', '163.com', '126.com', 'naver.com', 'web.de', 'laposte.net', 'orange.fr', 'free.fr',
+]);
+function navIsPersonalEmail(email) {
+  const d = String(email || '').toLowerCase().trim().split('@')[1] || '';
+  return !d || NAV_PERSONAL_EMAIL_DOMAINS.has(d);
+}
+const NAV_EDUCATOR_EMAIL_MSG = 'Teacher and career advisor accounts need a school or work email address. Please sign up again with your school or organization email, or choose Student.';
 let navEduTablesReady = false;
 async function ensureNavEducatorTables(db) {
   if (navEduTablesReady) return;
@@ -15559,6 +15575,11 @@ async function handleNavigatorProfileUpdate(request, user, env) {
   if (existing && navigatorRole !== undefined && existing.navigator_role && navigatorRole !== existing.navigator_role) {
     const age = Date.now() - Date.parse(existing.created_at || 0);
     if (!(age >= 0 && age < 60 * 60 * 1000)) return err('Your account type can’t be changed here. Please contact support if it needs to change.', 403);
+  }
+  // Becoming a teacher / career advisor account needs a school or work email (existing accounts unchanged).
+  if (NAV_EDUCATOR_ROLES.includes(navigatorRole) && existing?.navigator_role !== navigatorRole) {
+    const u = await env.DB.prepare(`SELECT email FROM users WHERE id = ?`).bind(user.sub).first().catch(() => null);
+    if (navIsPersonalEmail(u?.email)) return json({ error: NAV_EDUCATOR_EMAIL_MSG, code: 'educator_email_required' }, 400);
   }
   if (existing) {
     const sets = []; const vals = [];
@@ -17353,7 +17374,7 @@ async function handleAdminNavEducatorDomains(request, user, env) {
     const b = await request.json().catch(() => ({}));
     const domain = String(b.domain || '').trim().toLowerCase().replace(/^@/, '');
     if (!NAV_DOMAIN_RE.test(domain)) return err('Enter a domain such as myschoolboard.ca (no @ or address).');
-    if (/^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|icloud|me|mac|aol|proton|protonmail|gmx|mail|yandex|shaw|telus)\.[a-z.]+$/.test(domain)) return err('Personal email providers can’t be approved. Add only school or school-board domains.');
+    if (NAV_PERSONAL_EMAIL_DOMAINS.has(domain) || /^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|icloud|me|mac|aol|proton|protonmail|gmx|mail|yandex|shaw|telus)\.[a-z.]+$/.test(domain)) return err('Personal email providers can’t be approved. Add only school or school-board domains.');
     const now = new Date().toISOString();
     if (b.action === 'remove') {
       await env.DB.prepare(`UPDATE navigator_educator_domains SET removed_at = ?, removed_by = ? WHERE domain = ? AND removed_at IS NULL`).bind(now, user.sub, domain).run();
