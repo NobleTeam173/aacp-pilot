@@ -562,6 +562,7 @@ async function doLookup() {
         <p class="muted" style="margin:0 0 8px">Confirm only after checking that this person works at a school or organization (for example, a reply from their school email, or a call to the school). Record how you checked in the ticket or note above.</p>
         <button class="btn btn-sm btn-primary" onclick="eduDecide('confirm')">Confirm educator account</button>
         <button class="btn btn-sm btn-danger" onclick="eduDecide('decline')">Not confirmed — student view only</button>
+        ${a.educatorVerification !== 'verified' ? `<button class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--fg2)" onclick="eduSendEmail({ q: document.getElementById('lookupQ').value.trim() }, 'info', 'eduMsg', 'lk')">Email: ask for details</button>` : ''}
         ${a.educatorVerification === 'verified' || a.educatorVerification === 'declined' ? `<button class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--fg2)" onclick="eduDecide('reset')">Reset to awaiting</button>` : ''}
         <span id="eduMsg" style="font-size:13px;margin-left:6px"></span></div>`
       : a.educatorVerification ? '<p class="muted" style="margin-top:10px">To confirm or decline this educator account, look it up with the reason “Account activation”.</p>'
@@ -575,13 +576,29 @@ async function doLookup() {
 }
 const EDU_LK = { pending: 'Awaiting confirmation (student view only)', legacy: 'Created before checks began — working, please confirm', verified: 'Confirmed', declined: 'Not confirmed (student view only)', reset: 'Awaiting confirmation (student view only)' };
 const EQ_TYPE = { teacher: 'Teacher', advisor: 'Career Advisor' };
+// Fixed-text educator emails: sent by the server to the address the account was created with.
+const EDU_EMAIL = { info: '“We need a little more information”', confirmed: '“Your account is confirmed”', declined: '“We couldn’t confirm the account”' };
+function eduEmailFields(src) {
+  return src === 'eq' ? { ticket: document.getElementById('eqTicket').value.trim(), note: document.getElementById('eqNote').value.trim() }
+    : { ticket: document.getElementById('lookupTicket').value.trim(), note: document.getElementById('lookupNote').value.trim() };
+}
+async function eduSendEmail(target, template, msgId, src, skipAsk) {
+  const m = document.getElementById(msgId); const f = eduEmailFields(src);
+  if (!f.ticket && f.note.length < 10) { m.className = 'bad'; m.textContent = 'Add a ticket reference, or a note (10+ characters), before sending.'; return; }
+  if (!skipAsk && !confirm('Send the ' + EDU_EMAIL[template] + ' email to the address this account was created with?')) return;
+  try { await adminApi('/admin/navigator/educator-email', 'POST', Object.assign({ template }, target, f)); m.className = 'ok'; m.textContent = (m.textContent ? m.textContent + ' ' : '') + 'Email sent: ' + EDU_EMAIL[template] + '.'; }
+  catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
+}
+function eduOfferEmail(target, template, msgId, src) {
+  if (confirm('Also send the ' + EDU_EMAIL[template] + ' email now?')) eduSendEmail(target, template, msgId, src, true);
+}
 async function eqLoad() {
   const m = document.getElementById('eqMsg'); m.textContent = '';
   try {
     const d = await adminApi('/admin/navigator/educator-queue');
     document.getElementById('eqTbody').innerHTML = d.accounts.length ? d.accounts.map(a => `<tr><td>${escHtml(a.accountId || '—')}</td><td>${escHtml(a.emailMasked)}${a.emailVerified ? '' : ' <span class="flag">email not verified</span>'}</td>
       <td>${escHtml(EQ_TYPE[a.type] || a.type)}</td><td style="font-size:12px">${lkDate(a.createdAt)}</td><td style="font-size:12px">${escHtml(EDU_LK[a.status] || a.status)}</td>
-      <td style="white-space:nowrap"><button class="btn btn-sm btn-primary" onclick="eqDecide('${escHtml(a.ref)}','confirm')">Confirm</button> <button class="btn btn-sm btn-danger" onclick="eqDecide('${escHtml(a.ref)}','decline')">Not confirmed</button></td></tr>`).join('')
+      <td style="white-space:nowrap"><button class="btn btn-sm btn-primary" onclick="eqDecide('${escHtml(a.ref)}','confirm')">Confirm</button> <button class="btn btn-sm btn-danger" onclick="eqDecide('${escHtml(a.ref)}','decline')">Not confirmed</button> <button class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--fg2)" onclick="eduSendEmail({ ref: '${escHtml(a.ref)}' }, 'info', 'eqMsg', 'eq')">Email: ask for details</button></td></tr>`).join('')
       : '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">No educator accounts are waiting for confirmation.</td></tr>';
   } catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
 }
@@ -590,7 +607,8 @@ async function eqDecide(ref, decision) {
   const ticket = document.getElementById('eqTicket').value.trim(), note = document.getElementById('eqNote').value.trim();
   if (!ticket && note.length < 10) { m.className = 'bad'; m.textContent = 'Add a ticket reference, or a note (10+ characters) on how you checked this educator.'; return; }
   if (decision === 'decline' && !confirm('Keep this account in the student view? Educator tools stay locked.')) return;
-  try { await adminApi('/admin/navigator/educator-verification', 'POST', { ref, decision, ticket, note }); m.className = 'ok'; m.textContent = decision === 'confirm' ? 'Confirmed.' : 'Saved: not confirmed.'; eqLoad(); }
+  try { await adminApi('/admin/navigator/educator-verification', 'POST', { ref, decision, ticket, note }); m.className = 'ok'; m.textContent = decision === 'confirm' ? 'Confirmed.' : 'Saved: not confirmed.'; eqLoad();
+    eduOfferEmail({ ref }, decision === 'confirm' ? 'confirmed' : 'declined', 'eqMsg', 'eq'); }
   catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
 }
 async function eduDecide(decision) {
@@ -603,6 +621,8 @@ async function eduDecide(decision) {
     const d = await adminApi('/admin/navigator/educator-verification', 'POST', { q: document.getElementById('lookupQ').value.trim(), decision,
       ticket: document.getElementById('lookupTicket').value.trim(), note: document.getElementById('lookupNote').value.trim() });
     m.className = 'ok'; m.textContent = d.accountType ? 'Done: now a confirmed ' + (d.accountType === 'teacher' ? 'teacher' : 'career advisor') + ' account. They’ll see educator tools next time they sign in.' : 'Saved: ' + (EDU_LK[d.educatorVerification] || d.educatorVerification) + '.';
+    const tpl = d.educatorVerification === 'verified' ? 'confirmed' : d.educatorVerification === 'declined' ? 'declined' : null;
+    if (tpl) eduOfferEmail({ q: document.getElementById('lookupQ').value.trim() }, tpl, 'eduMsg', 'lk');
   } catch (e) { if (adminToken) { m.className = 'bad'; m.textContent = e.message; } }
 }
 function clearLookup() { ['lookupQ', 'lookupTicket', 'lookupNote'].forEach(id => document.getElementById(id).value = ''); document.getElementById('lookupReason').value = ''; document.getElementById('lookupResult').innerHTML = ''; }

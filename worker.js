@@ -2953,7 +2953,7 @@ const CONTACT_EMAIL = 'info@aviationaerospacecompetency.com';
 const NAVIGATOR_URL = 'https://careers.aviationaerospacecompetency.com/career-navigator.html';
 
 // Core send — throws on failure so callers can log the actual Resend error.
-async function sendEmail(env, { event, to, subject, text, html, canada = false }) {
+async function sendEmail(env, { event, to, subject, text, html, canada = false, replyTo = null }) {
   const toMasked = to.replace(/(?<=.{2}).(?=.*@)/g, '*');
   console.log(`[email] EVENT=${event} TO=${toMasked} SUBJECT="${subject}"`);
 
@@ -2963,7 +2963,7 @@ async function sendEmail(env, { event, to, subject, text, html, canada = false }
   // unless EMAIL_CANADA_ONLY is 'true'.
   if (env.SEND_EMAIL_CANADA && (canada || String(event).startsWith('navigator_'))) {
     try {
-      const sesId = await env.SEND_EMAIL_CANADA({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject, text, html });
+      const sesId = await env.SEND_EMAIL_CANADA({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject, text, html, ...(replyTo ? { replyTo } : {}) });
       console.log(`[email] DELIVERED event=${event} to=${toMasked} via=ses-ca-central-1 ses_id=${sesId}`);
       return sesId;
     } catch (e) {
@@ -2983,7 +2983,7 @@ async function sendEmail(env, { event, to, subject, text, html, canada = false }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
-    body: JSON.stringify({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject, text, html }),
+    body: JSON.stringify({ from: `${FROM_NAME} <${FROM_ADDRESS}>`, to, subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
 
   const resBody = await res.text().catch(() => '');
@@ -17209,7 +17209,7 @@ async function navAdminPermissions(env, user) {
 }
 function navAdminRequiredPermission(path) {
   if (path === '/admin/navigator/me') return null;
-  if (path === '/admin/navigator/lookup' || path === '/admin/navigator/educator-verification' || path === '/admin/navigator/educator-queue') return 'support_lookup';
+  if (path === '/admin/navigator/lookup' || path === '/admin/navigator/educator-verification' || path === '/admin/navigator/educator-queue' || path === '/admin/navigator/educator-email') return 'support_lookup';
   if (path === '/admin/navigator/educator-domains') return 'owner';
   if (path.startsWith('/admin/navigator/privacy-requests') || path === '/admin/navigator-consent') return 'privacy_requests';
   if (path.startsWith('/admin/navigator/access') || path === '/admin/navigator/monitoring' || path === '/admin/navigator/audit' || path.startsWith('/admin/navigator-gateway/')) return 'owner';
@@ -17273,6 +17273,7 @@ async function routeNavigatorAdmin(request, user, env, ctx, path) {
   if (path === '/admin/navigator/lookup'                      && m === 'GET')  return handleAdminNavigatorLookup(request, user, env);
   if (path === '/admin/navigator/educator-verification'       && m === 'POST') return handleAdminNavEducatorDecision(request, user, env);
   if (path === '/admin/navigator/educator-queue'              && m === 'GET')  return handleAdminNavEducatorQueue(request, user, env);
+  if (path === '/admin/navigator/educator-email'              && m === 'POST') return handleAdminNavEducatorEmail(request, user, env);
   if (path === '/admin/navigator/educator-domains'            && (m === 'GET' || m === 'POST')) return handleAdminNavEducatorDomains(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'GET')  return handleAdminNavPrivacyList(request, user, env);
   if (path === '/admin/navigator/privacy-requests'            && m === 'POST') return handleAdminNavPrivacyCreate(request, user, env);
@@ -17306,6 +17307,91 @@ async function handleAdminNavigatorMe(request, user, env) {
     supportReasons: NAV_SUPPORT_REASONS, privacyTypes: NAV_PRIVACY_TYPES, identityMethods: NAV_PRIVACY_ID_METHODS, suppressBelow: NAV_SUPPRESS_BELOW });
 }
 
+// ── Educator confirmation emails (fixed text; admin clicks, server sends) ─────
+// Sent to the address the account was created with; the admin never sees or types it.
+// Replies go to partnerships@. No student information, no free text.
+const NAV_EDU_REPLY_TO = 'partnerships@aviationaerospacecompetency.com';
+const NAV_EDU_SIGN = 'AACP Career Navigator team<br>partnerships@aviationaerospacecompetency.com';
+const NAV_EDU_SIGN_TXT = 'AACP Career Navigator team\npartnerships@aviationaerospacecompetency.com';
+const eUlNav = items => `<ul style="margin:0 0 14px;padding-left:20px;font-size:15px;color:#374151;line-height:1.65">${items.map(i => `<li style="margin:0 0 6px">${i}</li>`).join('')}</ul>`;
+const NAV_EDU_EMAILS = {
+  info: {
+    label: 'We need a little more information', allowed: ['pending', 'legacy', 'declined'],
+    subject: 'Confirming your AACP Career Navigator educator account',
+    html: () => eP('Hello,') +
+      eP('Thank you for creating a teacher or career advisor account on AACP Career Navigator.') +
+      eP('To protect the students who use Career Navigator, we confirm every educator account before educator tools are turned on. These tools include Guided Career Discovery, plans that students share with you, and plan reviews.') +
+      eP('To help us confirm your account, please reply with:') +
+      eUlNav(['the name of your school or organization;', 'your role (for example, teacher, guidance counsellor or career advisor);',
+        'a way we can check your role, such as a reply from your school or organization email address, or a phone number for your school’s main office.']) +
+      eP('Until your account is confirmed, you can keep using Career Navigator in the student view.') + eP('Thank you,<br>' + NAV_EDU_SIGN),
+    text: () => `Hello,\n\nThank you for creating a teacher or career advisor account on AACP Career Navigator.\n\nTo protect the students who use Career Navigator, we confirm every educator account before educator tools are turned on. These tools include Guided Career Discovery, plans that students share with you, and plan reviews.\n\nTo help us confirm your account, please reply with:\n- the name of your school or organization;\n- your role (for example, teacher, guidance counsellor or career advisor);\n- a way we can check your role, such as a reply from your school or organization email address, or a phone number for your school's main office.\n\nUntil your account is confirmed, you can keep using Career Navigator in the student view.\n\nThank you,\n${NAV_EDU_SIGN_TXT}`,
+  },
+  confirmed: {
+    label: 'Your account is confirmed', allowed: ['verified'],
+    subject: 'Your AACP Career Navigator educator account is confirmed',
+    html: () => eP('Hello,') +
+      eP('Thank you for your patience. Your teacher or career advisor account on AACP Career Navigator is now confirmed.') +
+      eP('The next time you sign in, your educator tools will be turned on:') +
+      eUlNav(['<strong>Guided Career Discovery:</strong> a guided conversation to explore careers with a student. Nothing is saved or sent.',
+        '<strong>Shared plans:</strong> you can view the career plans that students choose to share with you. Students decide who sees their plan and can stop sharing at any time.',
+        '<strong>Plan reviews:</strong> when a student asks, you can leave encouraging feedback and suggested next steps.']) +
+      eP('If you’re already signed in, sign out and back in to see the changes.') + eBtn('Open Career Navigator', NAVIGATOR_URL) +
+      eP('Thank you for supporting students as they explore careers in aviation, aerospace, RPAS and the defence industry.') + eP(NAV_EDU_SIGN),
+    text: () => `Hello,\n\nThank you for your patience. Your teacher or career advisor account on AACP Career Navigator is now confirmed.\n\nThe next time you sign in, your educator tools will be turned on:\n- Guided Career Discovery: a guided conversation to explore careers with a student. Nothing is saved or sent.\n- Shared plans: you can view the career plans that students choose to share with you. Students decide who sees their plan and can stop sharing at any time.\n- Plan reviews: when a student asks, you can leave encouraging feedback and suggested next steps.\n\nIf you're already signed in, sign out and back in to see the changes: ${NAVIGATOR_URL}\n\nThank you for supporting students as they explore careers in aviation, aerospace, RPAS and the defence industry.\n\n${NAV_EDU_SIGN_TXT}`,
+  },
+  declined: {
+    label: 'We couldn’t confirm the account', allowed: ['declined'],
+    subject: 'About your AACP Career Navigator educator account',
+    html: () => eP('Hello,') +
+      eP('Thank you for your interest in AACP Career Navigator.') +
+      eP('We weren’t able to confirm your account as a teacher or career advisor account. To protect students, educator tools stay turned off for now. You can keep using Career Navigator in the student view, and your account and saved work are not affected.') +
+      eP('If you work at a school or organization that supports students, please reply with your school or organization name and a way for us to check your role, such as a reply from your school or organization email address. We’ll be glad to take another look.') +
+      eP('Thank you,<br>' + NAV_EDU_SIGN),
+    text: () => `Hello,\n\nThank you for your interest in AACP Career Navigator.\n\nWe weren't able to confirm your account as a teacher or career advisor account. To protect students, educator tools stay turned off for now. You can keep using Career Navigator in the student view, and your account and saved work are not affected.\n\nIf you work at a school or organization that supports students, please reply with your school or organization name and a way for us to check your role, such as a reply from your school or organization email address. We'll be glad to take another look.\n\nThank you,\n${NAV_EDU_SIGN_TXT}`,
+  },
+};
+async function navAdminResolveTarget(env, b) {
+  if (b.ref) {
+    const row = /^[A-Za-z0-9-]{1,64}$/.test(String(b.ref)) ? await env.DB.prepare(`SELECT id, email, role, status FROM users WHERE id = ?`).bind(String(b.ref)).first().catch(() => null) : null;
+    return { by: 'educator_list', row: row && NAVIGATOR_ROLES.has(row.role) && row.status !== 'deleted' ? row : null };
+  }
+  return navResolveAccount(env, b.q);
+}
+// POST /admin/navigator/educator-email — { ref | q, template: info|confirmed|declined, ticket?, note? }
+async function handleAdminNavEducatorEmail(request, user, env) {
+  const b = await request.json().catch(() => ({}));
+  const tpl = NAV_EDU_EMAILS[b.template];
+  if (!tpl) return err('Choose which email to send.');
+  const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
+  if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters), before sending.');
+  const r = await navAdminResolveTarget(env, b);
+  if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
+  const target = r.row, audit0 = { purpose: `account_activation${note ? ': ' + note : ''}`, ticket, target: target?.id ?? null };
+  if (!target) { await navAdminAudit(env, user, 'educator_email', { ...audit0, outcome: 'not_found', details: { template: b.template } }); return err('No Career Navigator account matches exactly.', 404); }
+  const st = await navEducatorState(env, target.id);
+  if (!tpl.allowed.includes(st.status)) {
+    return err(st.status === 'not_educator' ? 'This is not a teacher or career advisor account.'
+      : b.template === 'confirmed' ? 'Confirm the account first, then send this email.'
+      : b.template === 'declined' ? 'Mark the account “Not confirmed” first, then send this email.'
+      : 'This account is already confirmed.', 409);
+  }
+  if (isErasedEmail(target.email)) return err('This account has no email address to send to.', 409);
+  // One of each email per account per day, so a double click doesn't send twice.
+  const rlKey = `nav_edu_email:${b.template}:${target.id}`;
+  if (await countAllAttempts(env.DB, rlKey, 24 * 60 * 60 * 1000) >= 1) return err('This email was already sent to this account in the last 24 hours.', 429);
+  try {
+    await sendEmail(env, { event: 'navigator_educator_' + b.template, to: target.email, replyTo: NAV_EDU_REPLY_TO, subject: tpl.subject, text: tpl.text(),
+      html: emailLayout({ preheader: tpl.subject, body: tpl.html() }) });
+  } catch (e) {
+    await navAdminAudit(env, user, 'educator_email', { ...audit0, outcome: 'send_failed', details: { template: b.template } });
+    return err('The email couldn’t be sent just now. Please try again later.', 502);
+  }
+  await recordAttempt(env.DB, rlKey, true);
+  await navAdminAudit(env, user, 'educator_email', { ...audit0, outcome: 'sent', details: { template: b.template, by: r.by } });
+  return json({ success: true, sent: b.template });
+}
+
 // GET /admin/navigator/educator-queue — teacher / career advisor accounts that aren't confirmed yet.
 // Owner-approved exception (2026-12-24) to "no user lists": educator accounts only, never students;
 // masked email, no export, every view audited. Needs the Account Support Lookup permission.
@@ -17337,14 +17423,8 @@ async function handleAdminNavEducatorDecision(request, user, env) {
   if (!['confirm', 'decline', 'reset', 'make_teacher', 'make_advisor'].includes(decision)) return err('Choose confirm, decline or reset.');
   const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
   if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters) describing how the educator was confirmed.');
-  let r;
-  if (b.ref) {
-    const row = /^[A-Za-z0-9-]{1,64}$/.test(String(b.ref)) ? await env.DB.prepare(`SELECT id, email, role, status FROM users WHERE id = ?`).bind(String(b.ref)).first().catch(() => null) : null;
-    r = { by: 'educator_list', row: row && NAVIGATOR_ROLES.has(row.role) && row.status !== 'deleted' ? row : null };
-  } else {
-    r = await navResolveAccount(env, b.q);
-    if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
-  }
+  const r = await navAdminResolveTarget(env, b);
+  if (r.invalid) return err('Enter an exact email address or AACP™ Student ID (AACP-XXXX-XXXX).');
   const target = r.row;
   const state = target ? await navEducatorState(env, target.id) : null;
   // Case-by-case exception (owner decision 2026-12-24): an educator with only a personal email

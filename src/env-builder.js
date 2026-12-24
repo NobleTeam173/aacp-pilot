@@ -6,7 +6,7 @@ import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 // Career Navigator email via Amazon SES in Canada (Central). Credentials come from the
 // ECS task role (aacp-api-task-role, ses:SendEmail on the domain identity only).
 let sesClient = null;
-async function sendEmailCanada({ from, to, subject, text, html }) {
+async function sendEmailCanada({ from, to, subject, text, html, replyTo }) {
   sesClient ||= new SESv2Client({ region: 'ca-central-1' });
   const body = {};
   if (text) body.Text = { Data: text, Charset: 'UTF-8' };
@@ -14,6 +14,7 @@ async function sendEmailCanada({ from, to, subject, text, html }) {
   const r = await sesClient.send(new SendEmailCommand({
     FromEmailAddress: from,
     Destination: { ToAddresses: Array.isArray(to) ? to : [to] },
+    ...(replyTo ? { ReplyToAddresses: [replyTo] } : {}),
     Content: { Simple: { Subject: { Data: subject, Charset: 'UTF-8' }, Body: body } },
   }));
   return r.MessageId;

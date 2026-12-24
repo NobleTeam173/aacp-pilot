@@ -2,6 +2,8 @@
 
 For replies from partnerships@aviationaerospacecompetency.com to teachers and career advisors who ask to have their account confirmed.
 
+**Since 2026-12-24 these three emails are sent from the admin page** (Educator accounts to confirm, or Account Support Lookup): click the button and the server sends the fixed text below to the address the account was created with, with replies going to partnerships@. Each send needs a ticket or note, is audited, and can't be repeated for the same account within 24 hours. The text lives in `NAV_EDU_EMAILS` in worker.js; change both together.
+
 **Before you reply:**
 - Reply only to the address the account was created with.
 - Never mention any student, and never confirm whether a particular person has an account.
