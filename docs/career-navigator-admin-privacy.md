@@ -91,6 +91,10 @@ Anyone could choose "teacher" or "career advisor" at sign-up, so educator tools 
 - Needs the Account Support Lookup permission. Each time the list is opened it is recorded in the audit (`educator_queue_view`, with the count).
 - No export. At most 200 rows. The list is cleared on sign-out.
 
+**School or work email required (2026-12-24):** new teacher and career advisor accounts can't use a personal email provider (Gmail, Outlook, Yahoo, internet providers, and others). Those people can sign up as students.
+
+**Case-by-case exception (2026-12-24):** for a real educator who only has a personal email, an admin opens their account in Account Support Lookup (reason "Account activation"), checks the person, and chooses "Make teacher" or "Make career advisor". The account is switched and confirmed in one step, with a ticket or note, and recorded in the signed audit as `educator_exception`. Only accounts whose owner said they are 18 or older can be changed, so a student's account can never become an educator account. Refusals are audited too.
+
 **Existing accounts:** educator accounts created before 2026-12-23 keep working and appear in the list as "Created before checks began" until they are confirmed or declined.
 
 ## 4. Privacy requests

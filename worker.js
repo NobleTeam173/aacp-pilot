@@ -17334,7 +17334,7 @@ async function handleAdminNavEducatorQueue(request, user, env) {
 async function handleAdminNavEducatorDecision(request, user, env) {
   const b = await request.json().catch(() => ({}));
   const decision = String(b.decision || '');
-  if (!['confirm', 'decline', 'reset'].includes(decision)) return err('Choose confirm, decline or reset.');
+  if (!['confirm', 'decline', 'reset', 'make_teacher', 'make_advisor'].includes(decision)) return err('Choose confirm, decline or reset.');
   const ticket = navCleanTicket(b.ticket), note = navCleanNote(b.note);
   if (!ticket && note.length < 10) return err('Add a support ticket reference, or a short note (10+ characters) describing how the educator was confirmed.');
   let r;
@@ -17347,6 +17347,32 @@ async function handleAdminNavEducatorDecision(request, user, env) {
   }
   const target = r.row;
   const state = target ? await navEducatorState(env, target.id) : null;
+  // Case-by-case exception (owner decision 2026-12-24): an educator with only a personal email
+  // signs up as a student; after checking them, an admin switches that one account to teacher /
+  // career advisor and confirms it in the same step. Adults (18+) only, never a student's account.
+  if (decision === 'make_teacher' || decision === 'make_advisor') {
+    const newRole = decision === 'make_teacher' ? 'teacher' : 'advisor';
+    const audit0 = { purpose: `account_activation${note ? ': ' + note : ''}`, ticket, target: target?.id ?? null };
+    if (!target) { await navAdminAudit(env, user, 'educator_exception', { ...audit0, outcome: 'not_found' }); return err('No Career Navigator account matches exactly.', 404); }
+    if (state.status !== 'not_educator') return err('This is already a teacher or career advisor account. Use Confirm instead.', 409);
+    let band = null;
+    try { band = (await navigatorConsentState(env, target.id)).ageBand ?? null; } catch { return err('We couldn’t check this account’s age range just now. Please try again.', 503); }
+    if (band !== '18_plus') {
+      await navAdminAudit(env, user, 'educator_exception', { ...audit0, outcome: 'refused_not_adult', details: { ageBand: band } });
+      return err('Only accounts whose owner said they are 18 or older can become educator accounts. Ask the educator to create a new account and choose “18 or older”.', 409);
+    }
+    const now = new Date().toISOString(), db = env.DB;
+    const prof = await db.prepare(`SELECT navigator_role FROM navigator_profiles WHERE user_id = ?`).bind(target.id).first().catch(() => null);
+    if (prof) await db.prepare(`UPDATE navigator_profiles SET navigator_role = ?, updated_at = ? WHERE user_id = ?`).bind(newRole, now, target.id).run();
+    else await db.prepare(`INSERT INTO navigator_profiles (id, user_id, navigator_role, pathway_data, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)`).bind(crypto.randomUUID(), target.id, newRole, now, now).run();
+    await ensureNavEducatorTables(db);
+    await db.prepare(`INSERT INTO navigator_educator_verification (user_id, status, method, decided_by, decided_at, created_at)
+        VALUES (?, 'verified', 'admin_exception', ?, ?, ?)
+        ON CONFLICT (user_id) DO UPDATE SET status = 'verified', method = 'admin_exception', decided_by = excluded.decided_by, decided_at = excluded.decided_at`)
+      .bind(target.id, user.sub, now, now).run();
+    await navAdminAudit(env, user, 'educator_exception', { ...audit0, outcome: decision, details: { by: r.by, previousType: prof?.navigator_role || 'not_chosen' } });
+    return json({ success: true, accountType: newRole, educatorVerification: 'verified' });
+  }
   if (!target || state.status === 'not_educator') {
     await navAdminAudit(env, user, 'educator_verification', { purpose: `account_activation${note ? ': ' + note : ''}`, ticket, outcome: target ? 'not_educator' : 'not_found', target: target?.id ?? null, details: { decision } });
     return err(target ? 'This is not a teacher or career advisor account.' : 'No Career Navigator account matches exactly.', 404);
