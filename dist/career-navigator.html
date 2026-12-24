@@ -11346,14 +11346,14 @@ var MC_PROGRAMS = [
     return t;
   })(),
 
-  { id: 'navcan_atc', type: 'employer', name: 'Air Traffic Controller trainee', inst: 'NAV CANADA', careers: ['atc'],
+  { id: 'navcan_atc', type: 'employer', name: 'Air Traffic Controller trainee', inst: 'NAV CANADA', careers: ['atc'], checked: '2026-12-24',
     routes: [{ reqs: [ { diploma: true } ] }],
     notes: ['No specific high school courses are required.', 'You must be 18 or older when you apply and a Canadian citizen or permanent resident. NAV CANADA provides paid training.'],
     url: 'https://www.navcanada.ca/en/careers-in-aviation' },
 
-  { id: 'navcan_fss', type: 'employer', name: 'Flight Service Specialist trainee', inst: 'NAV CANADA', careers: ['fss'],
+  { id: 'navcan_fss', type: 'employer', name: 'Flight Service Specialist trainee', inst: 'NAV CANADA', careers: ['fss'], checked: '2026-12-24',
     routes: [{ reqs: [ { diploma: true } ] }],
-    notes: ['No specific high school courses are required; aviation experience isn’t required.', 'You must be 18 or older when you apply, and meet Transport Canada medical, security and drug-screening requirements.'],
+    notes: ['No specific high school courses are required; aviation experience isn’t required.', 'You must be 18 or older when you apply and a Canadian citizen or permanent resident, meet Transport Canada’s medical requirements, and complete a security check and drug screening. NAV CANADA provides the training.'],
     url: 'https://www.navcanada.ca/en/careers/flight-service-specialist.aspx' },
 
   { id: 'tc_drone', type: 'certification', name: 'Drone Pilot Certificate (Basic & Advanced)', inst: 'Transport Canada', careers: ['uav'],
@@ -11466,7 +11466,8 @@ var MC_PROGRAMS_ON = [
     routes: [{ reqs: [ { any: ['on_eng4u'], min: 65 }, { any: ['on_mcv4u'], min: 65 }, { any: ['on_mhf4u'], min: 65 }, { any: ['on_sph4u'], min: 65 } ] }],
     notes: ['OSSD (or equivalent, or a mature applicant), including six Grade 12 U or M courses with an overall average of at least 65%, and an average of at least 70% across the four required courses.',
             'Before starting, you need a Transport Canada Category 1 medical certificate and must meet Transport Canada’s Aviation Language Proficiency requirements. You may also be asked to complete an online supplemental assessment (a fee applies).',
-            'A Transport Canada approved Integrated Airline Transport Pilot training program; flight training is included in tuition. From fall 2027 it runs at Seneca’s Peterborough Campus.'],
+            'All applicants must also meet the Bachelor of Aviation English Proficiency requirement.',
+            'A Transport Canada approved Integrated Airline Transport Pilot training program; flight training is included in the per-semester tuition. Four years; from fall 2027 it runs at Seneca’s Peterborough Campus from semester one.'],
     url: 'https://www.senecapolytechnic.ca/programs/fulltime/FPR/admission-requirements.html' },
   { id: 'on_centennial_ame', type: 'college', name: 'Aircraft Maintenance – Aviation Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['ame'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
@@ -11477,7 +11478,7 @@ var MC_PROGRAMS_ON = [
   { id: 'on_centennial_avionics', type: 'college', name: 'Avionics Maintenance – Aviation Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['avionics'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
     notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.',
-            'At the Downsview Campus (Bombardier Centre for Aerospace and Aviation).'],
+            'Two years at the Downsview Campus (Bombardier Centre for Aerospace and Aviation). Accredited by Transport Canada and the Canadian Council for Aviation and Aerospace (CCAA).'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/avionics-maintenance-aviation-technician' },
   { id: 'on_tmu_aero', type: 'university', name: 'Aerospace Engineering – BEng (Hons)', inst: 'Toronto Metropolitan University', careers: ['aerospace_eng', 'eng_professional'], checked: MC_ON_PROG_CHECKED,
@@ -11489,28 +11490,28 @@ var MC_PROGRAMS_ON = [
   // Added 2026-12-24 (more programs): each read on the institution's own program page.
   { id: 'on_centennial_amt', type: 'college', name: 'Aerospace Manufacturing Engineering Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['aerospace_mfg'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
-    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'At the Downsview Campus (Bombardier Centre for Aerospace and Aviation).'],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'Two years, using both the Downsview Campus (Bombardier Centre for Aerospace and Aviation) and the Progress Campus.'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/aerospace-manufacturing-engineering-technician' },
   { id: 'on_centennial_amtech', type: 'college', name: 'Aerospace Manufacturing Engineering Technology (Ontario College Advanced Diploma)', inst: 'Centennial College', careers: ['aerospace_mfg'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
-    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'At the Downsview Campus (Bombardier Centre for Aerospace and Aviation). An optional co-op of three consecutive paid work terms is available by application.'],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'Three years, using both the Downsview Campus (Bombardier Centre for Aerospace and Aviation) and the Progress Campus. An optional co-op of three consecutive work terms as an employee in the field; you apply in the fourth semester.'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/aerospace-manufacturing-engineering-technology' },
   { id: 'on_centennial_airframe', type: 'college', name: 'Airframe Assembly (Ontario College Certificate)', inst: 'Centennial College', careers: ['aerospace_mfg'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ MC_ON_ENG12CU, MC_ON_MATH_CENTENNIAL ] }],
-    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'You’ll need CSA-approved safety shoes or boots and safety glasses, plus hearing protection. At the Downsview Campus (Bombardier Centre for Aerospace and Aviation).'],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'You’ll need CSA-approved safety shoes or boots and safety glasses, plus hearing protection. One semester at the Downsview Campus (Bombardier Centre for Aerospace and Aviation).'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial College Airframe Assembly Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/airframe-assembly' },
   { id: 'on_centennial_eet', type: 'college', name: 'Electronics Engineering Technician (Ontario College Diploma)', inst: 'Centennial College', careers: ['defence_tech'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
-    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'At the Progress Campus.',
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'Two years at the Progress Campus.',
             'Some defence-industry jobs also need a Government of Canada security screening, which the employer requests through the Contract Security Program.'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/electronics-engineering-technician' },
   { id: 'on_centennial_met', type: 'college', name: 'Mechanical Engineering Technology – Design and Industrial (Ontario College Advanced Diploma)', inst: 'Centennial College', careers: ['eng_technologist'], checked: MC_ON_PROG_CHECKED,
     routes: [{ reqs: [ Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_ENG12CU), Object.assign({ minText: 'minimum grade set by Centennial' }, MC_ON_MATH_CENTENNIAL) ] }],
-    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'At the Progress Campus. An optional co-op is available by application.'],
+    notes: ['OSSD or equivalent, or mature student status (19 or older). Applicants must also meet English language proficiency requirements.', 'Three years at the Progress Campus. An optional co-op is available; you apply in the fourth semester.'],
     alts: [{ text: 'Instead of the English course, you can take the Centennial English Admission Test; instead of the math course, the Centennial Engineering Math Skills Assessment for Admission.' }],
     url: 'https://www.centennialcollege.ca/programs-courses/full-time/mechanical-engineering-technology-design' },
   { id: 'on_seneca_avo', type: 'college', name: 'Aviation Operations (Ontario College Diploma)', inst: 'Seneca Polytechnic', careers: ['airport_ops', 'ground_ops'], checked: MC_ON_PROG_CHECKED,
@@ -11520,6 +11521,30 @@ var MC_PROGRAMS_ON = [
     alts: [{ text: 'Canadian citizens and permanent residents can meet the English and/or math requirement through Seneca pre-admission testing.' }],
     url: 'https://www.senecapolytechnic.ca/programs/fulltime/AVO/admission-requirements.html' }
 ].concat(MC_PROGRAMS.filter(function (p) { return ['navcan_atc', 'navcan_fss', 'tc_drone'].indexOf(p.id) >= 0; }));
+
+// Ontario flight training units (FTUs) — from Transport Canada's Flight Training Units search
+// (province Ontario, authorized training Commercial Pilot, category Aeroplane), each unit's own record
+// read MC_ON_FTU_CHECKED. Names, locations and aerodromes are written as Transport Canada records them.
+var MC_ON_FTU_CHECKED = '2026-12-24';
+var MC_ON_FTU_URL = 'https://wwwapps.tc.gc.ca/saf-sec-sur/2/CAS-SAC/ftaefveasr.aspx?typ=gs&res=t&st=1&sttxt=Flight+Training+Unit&sc=&rid=&rtxt=&pid=O&ptxt=Ontario&aid=C&atxt=Commercial+Pilot&cid=A&ctxt=Aeroplane&GoCTemplateCulture=en-CA';
+var MC_ON_FTU = [{"id":"7130","n":"Aspen Aviation Inc","c":"North York","b":"Toronto / Billy Bishop Toronto City Airport (CYTZ)","t":["CPL","ME","IR"]},{"id":"5910","n":"Global Flight Training Solutions","c":"Kingston","b":"Kingston (CYGK)","t":["CPL","ME","IR"],"s":"Smiths Falls-Montague (Russ Beach) (CYSH)"},{"id":"6830","n":"Canadian M.A.P. Aviation Academy Inc.","c":"Scarborough","b":"Peterborough (CYPQ)","t":["CPL"]},{"id":"6410","n":"Eagle Air Flight Academy Inc.","c":"North Lindsay","b":"Lindsay (CNF4)","t":["CPL"]},{"id":"5630","n":"Flight 6IX, Guelph Flight Centre","c":"Guelph","b":"Guelph (CNC4)","t":["CPL","IR"]},{"id":"4868","n":"Genesis Flight College/Genesis Flight Centre","c":"Collingwood","b":"Collingwood (CNY3)","t":["CPL","ME","IR","ATP","CPLI","CPLIR"]},{"id":"5168","n":"KBM Resources Group","c":"Thunder Bay","b":"Thunder Bay (CYQT)","t":["CPL","ME","IR"]},{"id":"6730","n":"OCBT Flight Centre","c":"Burlington","b":"Burlington Airpark (CZBA)","t":["CPL"]},{"id":"0999","n":"Maple Wings Flight Centre","c":"St. Thomas","b":"St. Thomas Muni (CYQS)","t":["CPL","ME","IR"]},{"id":"6070","n":"Toronto Aero","c":"Stayner","b":"Edenvale (CNV8)","t":["CPL"]},{"id":"6890","n":"Lake Country Airways","c":"Lindsay","b":"Lindsay (CNF4)","t":["CPL","IR","SEA"],"s":"Orillia/Lake Couchiching (CLA2)"},{"id":"3548","n":"Tillsonburg Flying School","c":"Tillsonburg","b":"Tillsonburg (CNQ4)","t":["CPL","IR"]},{"id":"6310","n":"Canadian Pilot Academy","c":"London","b":"London (CYXU)","t":["CPL","IR"]},{"id":"6150","n":"Ontario Flight Centre","c":"Oro Medonte","b":"Barrie Orillia Regional Airport (CYLS)","t":["CPL","ME","IR"]},{"id":"0204","n":"Spectrum Airways","c":"Burlington","b":"Burlington Airpark (CZBA)","t":["CPL","ME","IR"],"s":"Parry Sound Area Muni (CNK4)"},{"id":"5670","n":"Aeolus Flight Academy Inc.","c":"London","b":"London (CYXU)","t":["CPL"]},{"id":"0060","n":"Brantford Flying Club","c":"Brantford","b":"Brantford (CYFD)","t":["CPL","IR"]},{"id":"0198","n":"Seneca College of Applied Arts and Technology","c":"Peterborough","b":"Peterborough (CYPQ)","t":["CPL","ME","IR","ATP","CPLI","CPLIR"]},{"id":"2147","n":"Owen Sound Flight Services Inc.","c":"Owen Sound","b":"Owen Sound / Billy Bishop Regional (CYOS)","t":["CPL","IR"]},{"id":"0187","n":"The Ottawa Flying Club","c":"Ottawa","b":"Ottawa / Macdonald-Cartier Intl (CYOW)","t":["CPL","ME","IR"]},{"id":"0196","n":"The Sault College of Applied Arts and Technology","c":"Sault Ste. Marie","b":"Sault Ste. Marie (CYAM)","t":["CPL","ME","IR","ATP","CPLI","CPLIR"]},{"id":"0366","n":"The First Nations Technical Institute","c":"Tyendinaga Mohawk Territory","b":"Tyendinaga (Mohawk) (CPU6)","t":["CPL","ME","IR"]},{"id":"6630","n":"944685 Ontario Limited","c":"Merlin","b":"Chatham-Kent (CYCK)","t":["CPL"]},{"id":"7010","n":"Full Throttle Aviation Inc","c":"Cambridge","b":"Cambridge / Reid's Field (CPE4)","t":["CPL"]},{"id":"0179","n":"Kingston Flying Club","c":"Kingston","b":"Kingston (CYGK)","t":["CPL","ME","IR"]},{"id":"1104","n":"Durham Flight Centre Inc.","c":"Oshawa","b":"Oshawa (CYOO)","t":["CPL","ME","IR"]},{"id":"2042","n":"Journey Air Ltd.","c":"Windsor","b":"Windsor (CYQG)","t":["CPL","ME","IR"]},{"id":"2527","n":"B.P Flight Training Inc.","c":"Sequin","b":"Parry Sound Area Muni (CNK4)","t":["CPL","ME","IR"],"s":"York (CPP6)"},{"id":"5189","n":"1432377 Ontario Ltd.","c":"Sarnia","b":"Sarnia (Chris Hadfield) (CYZR)","t":["CPL","IR","SEA"]},{"id":"3328","n":"Diamond Flight Centre London Inc.","c":"London","b":"London (CYXU)","t":["CPL","ME","IR","ATP","CPLIR"]},{"id":"3088","n":"W.M. Aeroflight Inc.","c":"Cavan","b":"Peterborough (CYPQ)","t":["CPL","ME","IR"],"s":"Lindsay (CNF4)"},{"id":"0205","n":"St. Catharines Flying Club","c":"Niagara on the Lake","b":"St. Catharines / Niagara District (CYSN)","t":["CPL","IR"]},{"id":"0162","n":"Cornwall Aviation (1979) Ltd.","c":"Summerstown","b":"Cornwall Regional (CYCC)","t":["CPL","ME","IR"]},{"id":"0017","n":"Confederation College of Applied Arts & Technology","c":"Thunder Bay","b":"Thunder Bay (CYQT)","t":["CPL","IR","SEA"]},{"id":"6250","n":"Queens Aviation Inc.","c":"Ramara","b":"Orillia (CNJ4)","t":["CPL","IR"]},{"id":"2828","n":"Smiths Falls Flying Club 2017","c":"Smiths Falls","b":"Smiths Falls-Montague (Russ Beach) (CYSH)","t":["CPL","IR"]},{"id":"0219","n":"Windsor Flying Club","c":"Windsor","b":"Windsor (CYQG)","t":["CPL","IR"]},{"id":"0215","n":"Waterloo-Wellington Flying Club","c":"Breslau","b":"Kitchener / Waterloo (CYKF)","t":["CPL","ME","IR","ATP","CPLI","CPLIR"]},{"id":"0212","n":"Toronto Airways Inc.","c":"Peterborough","b":"Peterborough (CYPQ)","t":["CPL","ME","IR","ATP","CPLI","CPLIR"]},{"id":"0815","n":"Island Air Flight School & Charters Inc.","c":"Toronto","b":"Toronto / Billy Bishop Toronto City Airport (CYTZ)","t":["CPL","ME","IR"]},{"id":"0598","n":"Chapman Aviation Ltd.","c":"Arnprior","b":"Arnprior / South Renfrew Muni (CNP3)","t":["CPL"]},{"id":"0207","n":"Stratford Air Services Ltd.","c":"Stratford","b":"Stratford Municipal (CYSA)","t":["CPL","ME","IR"]},{"id":"6650","n":"Cygnet Aviation Academy LP","c":"Kingston","b":"Kingston (CYGK)","t":["CPL","ME","IR","ATP"],"s":"North Bay (CYYB)"},{"id":"0059","n":"Brampton Flying Club","c":"Caledon","b":"Brampton (CNC3)","t":["CPL","ME","IR","ATP"]},{"id":"0195","n":"Rockcliffe Flying Club (1961)","c":"Ottawa","b":"Ottawa / Rockcliffe (CYRO)","t":["CPL","ME","IR"]}];
+var MC_FTU_TAGS = { ME: 'Multi-engine rating', IR: 'Instrument rating', SEA: 'Seaplane rating', ATP: 'ATP(A) integrated course', CPLI: 'CPL(A) integrated course', CPLIR: 'CPL(A)/IR integrated course' };
+function mcFtuHtml() {
+  var list = MC_ON_FTU.slice().sort(function (a, b) { return a.c.localeCompare(b.c) || a.n.localeCompare(b.n); });
+  return '<details class="mc-details"><summary>Flight training units in Ontario (' + list.length + ')</summary>' +
+    '<p class="mc-hint" style="margin:8px 0">These are the active flight training units in Transport Canada’s records that are authorized to train for the Commercial Pilot Licence on aeroplanes. Each shows where it’s based and the other training it’s authorized for. Contact a school to ask what it offers now and what it costs.</p>' +
+    '<ul class="mc-list">' + list.map(function (f) {
+      var tags = f.t.filter(function (t) { return MC_FTU_TAGS[t]; }).map(function (t) { return MC_FTU_TAGS[t]; });
+      return '<li><strong>' + mcEsc(f.n) + '</strong> — ' + mcEsc(f.c) + '<br><span class="mc-req-sub">Main base: ' + mcEsc(f.b) + (f.s ? ' · Also trains at: ' + mcEsc(f.s) : '') +
+        (tags.length ? ' · Also authorized: ' + mcEsc(tags.join(', ')) : '') + ' · FTU ID ' + mcEsc(f.id) + '</span></li>';
+    }).join('') + '</ul>' +
+    '<div class="mc-source">Source: <a href="' + MC_ON_FTU_URL + '" target="_blank" rel="noopener">Transport Canada: Flight Training Units search</a> (Ontario · Commercial Pilot · Aeroplane) · checked ' + MC_ON_FTU_CHECKED + '</div></details>';
+}
+function mcCareerExtraHtml(cid) {
+  if (!mcIsOn()) return '';
+  if (cid === 'pilot') return mcFtuHtml();
+  return '';
+}
 
 var MC_COURSES_AB = MC_COURSES, MC_PROGRAMS_AB = MC_PROGRAMS, MC_DIPLOMA_AB = MC_DIPLOMA;
 var MC_PROVINCES = { AB: 'Alberta', ON: 'Ontario' };
@@ -12570,7 +12595,7 @@ function mcRenderStage3() {
       var progs = mcProgramsFor(cid);
       var body = progs.length ? progs.map(mcProgramHtml).join('') :
         '<p class="mc-empty">We haven’t verified an ' + mcProvName() + ' route for this career yet, so we’re not showing requirements. Ask your counsellor, or explore the Education &amp; Training tab.</p>';
-      return '<div class="mc-career" data-career="' + cid + '"><div class="mc-career-title">' + mcEsc(mcCareerTitle(cid)) + '</div>' + body + mcCareerActionsHtml(cid, 'routes') + '</div>';
+      return '<div class="mc-career" data-career="' + cid + '"><div class="mc-career-title">' + mcEsc(mcCareerTitle(cid)) + '</div>' + body + mcCareerExtraHtml(cid) + mcCareerActionsHtml(cid, 'routes') + '</div>';
     }).join(''), mcNeutral() ? 'What you’ll need by the end of Grade 12. Mark courses in step 2 to see how you’re tracking.' : '');
     html += mcSection('Keep my options open', mcOptionsHtml());
   }
