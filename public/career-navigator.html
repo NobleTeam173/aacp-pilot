@@ -11468,6 +11468,53 @@ function mcApplyProvince() {
   MC_PROGRAMS = on ? [] : MC_PROGRAMS_AB;
   MC_DIPLOMA = on ? { reqs: [], other: [] } : MC_DIPLOMA_AB;
 }
+// Ontario Specialist High Skills Major (SHSM) — Aviation and Aerospace. From the Ministry's
+// SHSM policy and implementation guide (sector page updated August 28, 2026; overview updated
+// October 20, 2025), checked MC_SHSM_CHECKED. The approved major-credit course list isn't public
+// (schools get it from their board's SHSM lead), so we never say which courses count as majors.
+var MC_SHSM_CHECKED = '2026-12-24';
+var MC_SHSM = {
+  url: 'https://www.ontario.ca/document/specialist-high-skills-major-shsm-policy-and-implementation-guide/aviation-and-aerospace',
+  overview: 'https://www.ontario.ca/document/specialist-high-skills-major-shsm-policy-and-implementation-guide',
+  compulsory: ['CPR Level C, including automated external defibrillation (AED)', 'Intermediate First Aid', 'WHMIS (Workplace Hazardous Materials Information System)'],
+  electives: ['advanced training in a technique', 'advanced training in a technology', 'anti-oppression and allyship training', 'basic electrical safety', 'compass, map and GPS',
+    'CAD/CAM (computer-aided design and manufacturing)', 'confined space awareness', 'customer service', 'elevated work platforms', 'environmental compliance', 'environmental spill',
+    'ergonomics', 'fall protection', 'fire safety and fire extinguisher use', 'first aid/CPR/AED awareness', 'health and safety – basic', 'infection control', 'leadership skills',
+    'lockout/tagging', 'portfolio development', 'project management', 'propane safety', 'sector-specific vehicle operation and safety', 'transit security', 'working at heights'],
+  focus: ['aircraft maintenance and engineering', 'flight operations and air traffic control', 'aerospace design and manufacturing', 'avionics and systems technology', 'airport services and logistics']
+};
+function mcShsmHas(subj) {
+  return Object.keys(mcPlan.courses).some(function (id) { var c = MC_COURSE_BY_ID[id]; return c && c.code && c.subj === subj && c.level >= 11; });
+}
+function mcShsmHtml() {
+  if (!mcIsOn()) return '';
+  function row(st, label, sub) {
+    var icon = { ok: '✓', plan: '◷', gap: '+', info: '•' }[st];
+    return '<div class="mc-req ' + st + '"><span class="mc-req-icon" aria-hidden="true">' + icon + '</span><span>' + label + (sub ? ' <span class="mc-req-sub">(' + sub + ')</span>' : '') + '</span></div>';
+  }
+  function st(subj) { var ids = Object.keys(mcPlan.courses).filter(function (id) { var c = MC_COURSE_BY_ID[id]; return c && c.code && c.subj === subj && c.level >= 11; });
+    return !ids.length ? 'gap' : ids.some(function (id) { return mcPlan.courses[id] === 'taken'; }) ? 'ok' : 'plan'; }
+  var sci = st('sci');
+  return '<p class="mc-hint">A Specialist High Skills Major lets you focus your Grade 11 and 12 courses on aviation and aerospace while you work toward your diploma. ' +
+      'Students who complete it get a diploma with an embossed SHSM seal, an SHSM record of their credits, certifications and placements, and recognition on their Ontario Student Transcript.</p>' +
+    '<p class="mc-hint">Not every school offers it. Ask your guidance counsellor or your school board’s SHSM lead. Schools can also give it a focus, such as ' + mcEsc(mcJoinWords(MC_SHSM.focus.slice(0, 3))) + '.</p>' +
+    '<div class="mc-sub">A bundle of 9 Grade 11 and 12 credits</div>' +
+    row('info', '4 major credits in aviation and aerospace', 'from the Ministry’s approved course list for this SHSM, which your school’s SHSM lead has') +
+    row(st('ela'), '1 English credit', mcShsmHas('ela') ? 'Grade 11 or 12 English in your plan' : 'a Grade 11 or 12 English course') +
+    row(st('math'), '1 mathematics credit', mcShsmHas('math') ? 'Grade 11 or 12 math in your plan' : 'a Grade 11 or 12 math course') +
+    row(sci === 'gap' ? 'info' : sci, '1 more credit: science, business studies, Canadian and world studies, an extra major credit or an extra co-op credit', mcShsmHas('sci') ? 'Grade 11 or 12 science in your plan' : '') +
+    row('info', '2 cooperative education (co-op) credits', 'learning in an aviation or aerospace workplace') +
+    '<div class="mc-sub" style="margin-top:14px">Certifications and training</div>' +
+    '<p class="mc-hint" style="margin:0 0 6px">All 3 of these: ' + mcEsc(MC_SHSM.compulsory.join('; ')) + '.</p>' +
+    '<details class="mc-details"><summary>Plus any 4 of ' + MC_SHSM.electives.length + ' electives your school chooses from</summary><p class="mc-hint" style="margin:8px 0 0">' + mcEsc(MC_SHSM.electives.join(', ')) + '.</p></details>' +
+    '<div class="mc-sub" style="margin-top:14px">Experiences along the way</div>' +
+    '<ul class="mc-list"><li><strong>Career exploration:</strong> for example job shadowing, a work experience, an aviation trade show or competition, or touring an airport, aviation museum, air force base or manufacturing facility.</li>' +
+    '<li><strong>Reach ahead:</strong> a next step toward your pathway, such as visiting an apprenticeship training provider or sitting in on a college or university aviation class.</li>' +
+    '<li><strong>Sector partner experience:</strong> working with an aviation or aerospace partner on innovation, creativity and entrepreneurship, coding or math literacy.</li></ul>' +
+    '<p class="mc-hint" style="margin-top:10px">The guide lists careers it can lead to across apprenticeship, college, university and the workplace, including aircraft maintenance and avionics, pilots, air traffic controllers, and aerospace engineers.</p>' +
+    '<div class="mc-source">Source: Ontario Ministry of Education, <a href="' + MC_SHSM.url + '" target="_blank" rel="noopener">SHSM guide: Aviation and aerospace</a> (updated August 28, 2026) and <a href="' + MC_SHSM.overview + '" target="_blank" rel="noopener">SHSM overview</a> · checked ' + MC_SHSM_CHECKED + '</div>';
+}
+
 function mcOnNoteHtml(what) {
   return '<div class="mc-note" style="margin:0 0 10px">' + what + '</div>';
 }
@@ -11797,6 +11844,7 @@ function mcCoursesFirstHtml() {
     '<section class="mc-step mc-next-card"><div><div class="mc-q-title">' + (n ? 'Your ' + n + ' course' + (n > 1 ? 's' : '') + ' already meet the course requirements for ' + open + ' career' + (open === 1 ? '' : 's') + '.' : 'Mark a few courses to see which careers they open.') + '</div>' +
       '<p class="mc-hint" style="margin:4px 0 0">See every career and the courses each one asks for.</p></div>' +
       '<button class="btn-primary" type="button" onclick="mcGoStage(2, true)">See careers my courses open</button></section>') +
+    (mcIsOn() ? mcSection('Specialist High Skills Major: Aviation and Aerospace', mcShsmHtml()) : '') +
     mcSection(mcDipTitle(), mcDiplomaHtml()) +
     mcSection('My grade-by-grade journey', grHtml('mc') + '<div class="mc-sub" style="margin-top:22px">Year by year</div>' + mcJourneyHtml());
 }
@@ -12112,9 +12160,10 @@ function mcRenderStage2() {
     diploma: mcSection(mcDipTitle(), mcDiplomaHtml()),
     tracker: mcSection('My high school courses', mcCoursesHtml(), 'Mark the ' + mcProvName() + ' courses you’ve taken and the ones you’re planning.')
   };
-  var html = exploring ? parts.plan + parts.journey + parts.diploma +
+  var shsm = (mcIsOn() ? mcSection('Specialist High Skills Major: Aviation and Aerospace', mcShsmHtml()) : '');
+  var html = exploring ? parts.plan + parts.journey + shsm + parts.diploma +
       '<section class="mc-step"><details class="mc-details" style="margin:0;border:0;padding:0"><summary>Already choosing courses? Mark them here</summary><div style="margin-top:12px">' + mcCoursesHtml() + '</div></details></section>'
-    : parts.tracker + parts.diploma + parts.plan + parts.journey;
+    : parts.tracker + shsm + parts.diploma + parts.plan + parts.journey;
   document.getElementById('mcStage2').innerHTML = html;
 }
 // ── Connected course planning ──
@@ -13487,7 +13536,7 @@ var GR_GRADES = [
   { g: 10, phase: 'Build foundations', theme: 'Explore the subjects that connect to your future', missions: [
     { id: 'g10_mark', on: { s: 'My Courses shows each course’s prerequisite.' }, t: 'Mark your Grade 10 courses', s: 'My Courses shows which careers each course connects to.', auto: function (c) { return c.at[10]; }, go: "showTab('courses')" },
     { id: 'g10_plan11', on: { s: 'Choose Grade 11 courses that lead to the Grade 12 courses your careers ask for.' }, t: 'Plan your Grade 11 courses', s: 'Choose 20-level courses that lead to the ones your careers ask for.', auto: function (c) { return c.at[20]; }, go: "showTab('courses')" },
-    { id: 'g10_rap', on: { t: 'Find out about co-op and the Ontario Youth Apprenticeship Program (OYAP)', s: 'Ask your guidance counsellor what your school offers.', url: null }, t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
+    { id: 'g10_rap', on: { t: 'Find out about the Aviation and Aerospace SHSM, co-op and OYAP', s: 'Ask your guidance counsellor what your school offers. My Courses explains the SHSM.', url: null, go: "showTab('courses')" }, t: 'Find out about the Registered Apprenticeship Program', s: 'Open to senior high students aged 15+ with a parent or guardian’s consent.', url: 'https://tradesecrets.alberta.ca/get-started/start-in-high-school/registered-apprenticeship-program/' },
     { id: 'g10_sch', t: 'Look through scholarships and funding', s: 'Some awards are open to high school students.', go: "showTab('scholarships')" },
     { id: 'g10_review', t: 'Ask for a pathway review', s: 'Get written feedback and next steps on your plan.', auto: function (c) { return c.review; }, go: "showTab('subscribe')" }
   ], nextOn: { h: 'Getting ready for Grade 11', b: 'Grade 11 courses are university (U), college (C), university/college (M) or workplace (E) courses, and they lead to the Grade 12 courses many programs ask for. Check what your careers need before you choose.' }, next: { h: 'Getting ready for Grade 11', b: 'Grade 11 (20-level) courses lead to the Grade 12 (30-level) courses that many programs ask for. Check what your careers need before you choose.' } },
